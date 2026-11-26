@@ -20,12 +20,14 @@ import { sanitizeSceneLayout } from './layout';
 import type { BackupImage, BackupFont } from './backup';
 import { readImage, MAX_FONT_BYTES_IN_FILE } from './backup';
 import { SKIN_MAX_BYTES } from './media';
+import { sanitizeText } from '../lib/sanitize';
 import type { FontExt } from './font-files';
 import { FONT_MAX_BYTES, fontExtOf, importedIdOf, isFontId } from './font-files';
 
 export const THEME_FORMAT = 'nuzka-draft-theme';
 export const THEME_VERSION = 1;
 export const THEME_MAX_FILE_BYTES = 64 * 1024 * 1024;
+export const THEME_NAME_MAX = 60;
 
 // The draft page reads only these image slots (data-skin-slots: the plate behind the cards, the one in
 // front of them, and its texture).
@@ -43,6 +45,8 @@ type DraftThemeKey = typeof DRAFT_THEME_KEYS[number];
 export interface DraftThemeFile {
   format: typeof THEME_FORMAT;
   version: number;
+  // ชื่อที่แสดงในคลังธีม (เพิ่ม 2026-11-26) ไฟล์เก่าไม่มี อ่านแล้วได้ '' ไม่ต้องขึ้นเวอร์ชัน
+  name: string;
   app: string;
   exportedAt: string;
   theme: Pick<Theme, DraftThemeKey>;
@@ -132,6 +136,7 @@ export function readDraftTheme(raw: unknown): ReadTheme {
   const file: DraftThemeFile = {
     format: THEME_FORMAT,
     version,
+    name: sanitizeText(source.name, THEME_NAME_MAX),
     app: typeof source.app === 'string' ? source.app.slice(0, 32) : '',
     exportedAt: typeof source.exportedAt === 'string' ? source.exportedAt.slice(0, 40) : '',
     theme: pickTheme(source.theme),
@@ -153,11 +158,13 @@ export function buildDraftTheme(
   images: Partial<Record<ThemeImageSlot, BackupImage>>,
   fontFiles: BackupFont[],
   app: string,
+  name = '',
   now = new Date()
 ): DraftThemeFile {
   return {
     format: THEME_FORMAT,
     version: THEME_VERSION,
+    name,
     app,
     exportedAt: now.toISOString(),
     theme: pickTheme(state.theme),

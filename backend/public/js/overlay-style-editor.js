@@ -66,8 +66,12 @@
             fxSec: 'Animation', fxHint: 'How the draft bar moves. Saved in the theme file too.',
             fxPick: 'Pick entrance', fxBan: 'Ban entrance', fxGlow: 'Card glow', fxSweep: 'Light sweep',
             fxOpts: { default: 'Default', flip: 'Flip', zoom: 'Zoom', slide: 'Slide in', fade: 'Fade', drop: 'Drop', shake: 'Shake', off: 'Off', pulse: 'Pulse', breathe: 'Breathe', slow: 'Slow', fast: 'Fast' },
-            themeSec: 'Theme file', themeHint: 'Save this bar’s whole look (colours, sizes, fonts, layout, background images and animation) to one file, or load one. Loading replaces the current look. Colours are shared, so other pages that use them change too.',
-            exportTheme: 'Export…', importTheme: 'Import…', importAsk: 'Replace the draft bar’s current look with this theme?',
+            themeSec: 'Themes', themeHint: 'A theme is this bar’s whole look (colours, sizes, fonts, layout, background images and animation). Themes you import or save stay in this list, so you can switch back any time. Using one replaces the current look. Colours are shared, so other pages that use them change too.',
+            exportTheme: 'Export current…', importTheme: 'Import…', importAsk: 'Theme added to the list. Use it now? It replaces the draft bar’s current look.',
+            builtIn: 'Nuzka built-in', builtInHint: 'The look Nuzka comes with', noThemes: 'No saved themes yet.',
+            useTheme: 'Use', syncTheme: 'Update', exportOne: 'Export', deleteTheme: 'Delete', saveCurrent: 'Save current look…',
+            useAsk: 'Replace the draft bar’s current look with “{0}”?', syncAsk: 'Save the current look over “{0}”?',
+            deleteAsk: 'Delete “{0}” from the list? The look on air does not change.', namePrompt: 'Name this theme',
             themeLoaded: 'Theme loaded.', fontsMissing: ' {0} font(s) are not on this PC, so that text shows in Kanit.', notTheme: 'This file could not be read.',
             images: 'Background images', useImages: 'Use these images', keepPanels: 'Keep the built-in panels',
             upload: 'Upload…', clear: 'Clear', hasImage: 'Image set', noImage: 'No image',
@@ -107,8 +111,12 @@
             fxSec: 'แอนิเมชัน', fxHint: 'การเคลื่อนไหวของแถบดราฟต์ บันทึกไปกับไฟล์ธีมด้วย',
             fxPick: 'ตอนพิค', fxBan: 'ตอนแบน', fxGlow: 'การ์ดเรืองแสง', fxSweep: 'แสงกวาด',
             fxOpts: { default: 'ตามเดิม', flip: 'พลิก', zoom: 'ซูม', slide: 'เลื่อนเข้า', fade: 'ค่อยๆ ขึ้น', drop: 'ตกลงมา', shake: 'สั่น', off: 'ปิด', pulse: 'กะพริบ', breathe: 'หายใจ', slow: 'ช้า', fast: 'เร็ว' },
-            themeSec: 'ไฟล์ธีม', themeHint: 'บันทึกหน้าตาทั้งหมดของแถบนี้ (สี ขนาด ฟอนต์ ตำแหน่ง ภาพพื้นหลัง และแอนิเมชัน) เป็นไฟล์เดียว หรือเปิดไฟล์ธีม การเปิดจะแทนหน้าตาปัจจุบัน สีใช้ร่วมกับหน้าอื่น หน้าที่ใช้สีเดียวกันจะเปลี่ยนตามด้วย',
-            exportTheme: 'ส่งออก…', importTheme: 'นำเข้า…', importAsk: 'แทนหน้าตาปัจจุบันของแถบดราฟต์ด้วยธีมนี้ใช่ไหม',
+            themeSec: 'ธีม', themeHint: 'ธีมคือหน้าตาทั้งหมดของแถบนี้ (สี ขนาด ฟอนต์ ตำแหน่ง ภาพพื้นหลัง และแอนิเมชัน) ธีมที่นำเข้าหรือบันทึกไว้จะอยู่ในรายการนี้ สลับกลับมาใช้ได้ตลอด การใช้ธีมจะแทนหน้าตาปัจจุบัน สีใช้ร่วมกับหน้าอื่น หน้าที่ใช้สีเดียวกันจะเปลี่ยนตามด้วย',
+            exportTheme: 'ส่งออกหน้าตาปัจจุบัน…', importTheme: 'นำเข้า…', importAsk: 'เพิ่มธีมเข้ารายการแล้ว ใช้เลยไหม จะแทนหน้าตาปัจจุบันของแถบดราฟต์',
+            builtIn: 'แบบเดิมของ Nuzka', builtInHint: 'หน้าตาที่มากับแอพ', noThemes: 'ยังไม่มีธีมที่บันทึกไว้',
+            useTheme: 'ใช้', syncTheme: 'อัปเดต', exportOne: 'ส่งออก', deleteTheme: 'ลบ', saveCurrent: 'บันทึกหน้าตาปัจจุบัน…',
+            useAsk: 'แทนหน้าตาปัจจุบันของแถบดราฟต์ด้วย “{0}” ใช่ไหม', syncAsk: 'บันทึกหน้าตาปัจจุบันทับ “{0}” ใช่ไหม',
+            deleteAsk: 'ลบ “{0}” ออกจากรายการใช่ไหม หน้าตาบนจอตอนนี้ไม่เปลี่ยน', namePrompt: 'ตั้งชื่อธีมนี้',
             themeLoaded: 'โหลดธีมแล้ว', fontsMissing: ' มี {0} ฟอนต์ที่ไม่มีในเครื่องนี้ ข้อความนั้นจะใช้ Kanit แทน', notTheme: 'อ่านไฟล์นี้ไม่ได้',
             images: 'ภาพพื้นหลัง', useImages: 'ใช้ภาพชุดนี้', keepPanels: 'คงกรอบเดิมของแอพไว้',
             upload: 'อัปโหลด…', clear: 'ล้าง', hasImage: 'มีภาพแล้ว', noImage: 'ยังไม่มีภาพ',
@@ -598,18 +606,72 @@
             });
         }
 
-        // ---- theme file (ผู้ใช้ขอ 2026-11-26) ส่งออก/นำเข้าทั้งชุดผ่าน /api/draft-theme
+        // ---- themes (ผู้ใช้ขอ 2026-11-26) คลังธีมที่ /api/draft-themes บวกแถว "แบบเดิมของ Nuzka" (id builtin)
+        // ธีมที่นำเข้าถูกเก็บไว้เสมอ ผู้ใช้ไม่ต้องหาไฟล์เดิมอีกเวลาจะสลับกลับ "อัปเดต" เขียนหน้าตาปัจจุบันทับธีมนั้น
         if (page.fx) {
             const sec = section(T.themeSec, T.themeHint);
-            const exp = el('button', 'st-btn small', T.exportTheme);
-            exp.addEventListener('click', () => {
+            const list = el('div');
+            sec.appendChild(list);
+
+            const call = async (url, init) => {
+                const res = await fetch(url, init);
+                const out = await res.json().catch(() => ({}));
+                if (!res.ok) { window.alert(T.failed + (out.error || res.statusText)); return null; }
+                return out;
+            };
+            const download = (href) => {
                 const a = /** @type {HTMLAnchorElement} */ (el('a'));
-                a.href = '/api/draft-theme';
+                a.href = href;
                 a.download = '';
                 document.body.appendChild(a);
                 a.click();
                 a.remove();
-            });
+            };
+            const applied = (out) => {
+                if (out) window.alert(T.themeLoaded + (out.fontsMissing ? fmt(T.fontsMissing, out.fontsMissing) : ''));
+            };
+            const use = async (id, name) => {
+                if (!window.confirm(fmt(T.useAsk, name))) return;
+                applied(await call('/api/draft-themes/' + id + '/apply', { method: 'POST' }));
+            };
+            const button = (text, onClick, cls) => {
+                const b = el('button', 'st-btn small' + (cls ? ' ' + cls : ''), text);
+                b.addEventListener('click', onClick);
+                return b;
+            };
+            const themeRow = (name, hint, buttons) => {
+                const r = el('div', 'st-image');
+                const info = el('div', 'st-imageinfo');
+                info.append(el('b', '', name), el('span', 'st-hint', hint));
+                const box = el('div', 'st-buttons');
+                box.append(...buttons);
+                r.append(info, box);
+                list.appendChild(r);
+            };
+
+            const render = async () => {
+                const out = await call('/api/draft-themes');
+                list.replaceChildren();
+                themeRow(T.builtIn, T.builtInHint, [button(T.useTheme, () => use('builtin', T.builtIn))]);
+                const themes = (out && out.themes) || [];
+                if (!themes.length) list.appendChild(el('p', 'st-hint', T.noThemes));
+                themes.forEach((th) => {
+                    const when = th.savedAt ? new Date(th.savedAt).toLocaleDateString() : '';
+                    themeRow(th.name, when, [
+                        button(T.useTheme, () => use(th.id, th.name)),
+                        button(T.syncTheme, async () => {
+                            if (!window.confirm(fmt(T.syncAsk, th.name))) return;
+                            if (await call('/api/draft-themes/' + th.id, { method: 'PUT' })) render();
+                        }),
+                        button(T.exportOne, () => download('/api/draft-themes/' + th.id + '/file')),
+                        button(T.deleteTheme, async () => {
+                            if (!window.confirm(fmt(T.deleteAsk, th.name))) return;
+                            if (await call('/api/draft-themes/' + th.id, { method: 'DELETE' })) render();
+                        }, 'danger')
+                    ]);
+                });
+            };
+
             const input = /** @type {HTMLInputElement} */ (el('input'));
             input.type = 'file';
             input.accept = '.json,application/json';
@@ -620,19 +682,27 @@
                 if (!picked) return;
                 let body;
                 try { body = JSON.parse(await picked.text()); } catch { window.alert(T.notTheme); return; }
-                if (!window.confirm(T.importAsk)) return;
-                const res = await fetch('/api/draft-theme', {
+                // ไฟล์เก่าไม่มีชื่อในตัว ใช้ชื่อไฟล์แทน
+                const name = picked.name.replace(/\.json$/i, '');
+                const out = await call('/api/draft-themes?name=' + encodeURIComponent(name), {
                     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
                 });
-                const out = await res.json().catch(() => ({}));
-                if (!res.ok) { window.alert(T.failed + (out.error || res.statusText)); return; }
-                window.alert(T.themeLoaded + (out.fontsMissing ? fmt(T.fontsMissing, out.fontsMissing) : ''));
+                if (!out) return;
+                await render();
+                if (window.confirm(T.importAsk)) applied(await call('/api/draft-themes/' + out.theme.id + '/apply', { method: 'POST' }));
             });
-            const imp = el('button', 'st-btn small', T.importTheme);
-            imp.addEventListener('click', () => input.click());
+            const save = button(T.saveCurrent, async () => {
+                const name = window.prompt(T.namePrompt, '');
+                if (name === null) return;
+                const out = await call('/api/draft-themes/current', {
+                    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name })
+                });
+                if (out) render();
+            });
             const buttons = el('div', 'st-buttons');
-            buttons.append(exp, imp, input);
+            buttons.append(save, button(T.importTheme, () => input.click()), button(T.exportTheme, () => download('/api/draft-theme')), input);
             sec.appendChild(buttons);
+            render();
         }
 
         // ---- texture (ผู้ใช้ขอ 2026-09-30) ทุกหน้ามี ภาพอยู่ในช่อง skin ชื่อ texture<Scene>

@@ -1613,3 +1613,7 @@ redesign of the Mae Sai bar using the event logo and mascot, with permission to 
 - Verified: 525 backend tests, `typecheck:web`, `npm run check`; in a browser on a throwaway backend with heroes picked and banned:
   frames stay over the art, the text styles apply without `?edit=1` (glows measured), the watermark stays at banner x 1337 across a
   fresh load, and the v3 file re-imports (2 images). Not seen in OBS; 1440p plates not made.
+
+### Draft theme library (2026-11-26)
+
+User asked for themes to "sync or replace built-in" and a place that keeps every theme uploaded once. Style tab > Themes now lists **Nuzka built-in** (applies an empty theme file, so the sanitisers' defaults are the one source of the default look) and every stored theme with Use / Update (write the current look over it: the "sync") / Export / Delete, plus Save current look, Import (always added to the list, then asks to use it) and Export current. Stored as `<DATA_DIR>/draft-themes/<id>.json` in the export format, with a new optional `name` field (old files read as ''). Routes in `server/http/api-draft-theme.ts`, store in `server/store/draft-themes.ts`, test in `tests/draft-theme.test.ts`. Open: the library is not in backups; listing reads every file whole (fine for a handful of themes).

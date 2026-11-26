@@ -1,4 +1,5 @@
 // ไฟล์ธีมของแถบดราฟต์: ส่งออกและนำเข้า (ผู้ใช้ขอ 2026-11-26) รูปแบบไฟล์อยู่ที่ domain/draft-theme.ts
+// และคลังธีม (/api/draft-themes) ที่เก็บธีมที่เคยนำเข้าหรือบันทึกไว้ให้เลือกใช้ใหม่ได้ พร้อมรายการ "แบบเดิมของ Nuzka"
 //
 // mount ก่อนตัวกลาง JSON 64kb เหมือน api-backup เพราะไฟล์มีภาพและฟอนต์ฝังมาด้วย
 // นำเข้าแล้ว "แทน" หน้าตาของแถบดราฟต์ทั้งชุด ช่องภาพที่ไฟล์ไม่มีถูกล้าง ไม่ใช่ปล่อยของเก่าค้างไว้
@@ -12,10 +13,13 @@ import { getState, emitState } from '../store/live-state';
 import { SKIN_DIR, SKIN_SLOTS, IMAGE_EXTS, skinFilePath, removeSkinFiles } from '../domain/media';
 import type { BackupImage, BackupFont } from '../domain/backup';
 import {
-  THEME_IMAGE_SLOTS, THEME_MAX_FILE_BYTES, buildDraftTheme, readDraftTheme, usedFontIds, effectiveDraftFonts
+  THEME_IMAGE_SLOTS, THEME_MAX_FILE_BYTES, THEME_FORMAT, THEME_NAME_MAX,
+  buildDraftTheme, readDraftTheme, usedFontIds, effectiveDraftFonts
 } from '../domain/draft-theme';
-import type { ThemeImageSlot } from '../domain/draft-theme';
+import type { ThemeImageSlot, DraftThemeFile, ThemeFont } from '../domain/draft-theme';
+import { sanitizeText } from '../lib/sanitize';
 import { findFont, restoreFont, FONT_DIR } from '../store/font-files';
+import { listThemes, readStoredTheme, writeStoredTheme, deleteStoredTheme, isThemeId } from '../store/draft-themes';
 import { appVersion, takeBackup } from '../services/auto-backup';
 import { notifyData } from '../services/sync';
 
@@ -29,78 +33,148 @@ function readSlotImage(slot: ThemeImageSlot): BackupImage | null {
   return null;
 }
 
-export function draftThemeRoutes(): Router {
-  const router = express.Router();
+// หน้าตาปัจจุบันของแถบดราฟต์เป็นไฟล์ธีม (ภาพและฟอนต์นำเข้าที่ใช้ฝังมาด้วย)
+function currentTheme(name = ''): DraftThemeFile {
+  const state = getState();
+  const images: Partial<Record<ThemeImageSlot, BackupImage>> = {};
+  THEME_IMAGE_SLOTS.forEach((slot) => {
+    if (!state.skin.slots[slot]) return;
+    const image = readSlotImage(slot);
+    if (image) images[slot] = image;
+  });
+  const fontFiles: BackupFont[] = [];
+  usedFontIds(effectiveDraftFonts(state.fonts), state.layout.draft || {}).forEach((id) => {
+    const font = findFont(id);
+    if (!font) return;
+    try {
+      const bytes = fs.readFileSync(path.join(FONT_DIR, font.file)).toString('base64');
+      fontFiles.push({ id: font.id, name: font.name, thai: font.thai, bytes });
+    } catch { /* ไฟล์หายไประหว่างทาง ธีมยังใช้ได้ ตัวอักษรกลับเป็น Kanit */ }
+  });
+  return buildDraftTheme(state, images, fontFiles, appVersion(), name);
+}
 
-  router.get('/api/draft-theme', requireControl, (_req, res) => {
-    const state = getState();
-    const images: Partial<Record<ThemeImageSlot, BackupImage>> = {};
-    THEME_IMAGE_SLOTS.forEach((slot) => {
-      if (!state.skin.slots[slot]) return;
-      const image = readSlotImage(slot);
-      if (image) images[slot] = image;
-    });
-    const fontFiles: BackupFont[] = [];
-    usedFontIds(effectiveDraftFonts(state.fonts), state.layout.draft || {}).forEach((id) => {
-      const font = findFont(id);
-      if (!font) return;
-      try {
-        const bytes = fs.readFileSync(path.join(FONT_DIR, font.file)).toString('base64');
-        fontFiles.push({ id: font.id, name: font.name, thai: font.thai, bytes });
-      } catch { /* ไฟล์หายไประหว่างทาง ธีมยังใช้ได้ ตัวอักษรกลับเป็น Kanit */ }
-    });
-    const file = buildDraftTheme(state, images, fontFiles, appVersion());
-    const stamp = new Date().toISOString().slice(0, 10);
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="nuzka-draft-theme-${stamp}.json"`);
-    res.send(JSON.stringify(file));
+// readDraftTheme แยกไบต์ฟอนต์ออกมา ประกอบกลับเข้าไปก่อนเก็บลงคลัง ไฟล์ในคลังจึงเอาไปเปิดเครื่องอื่นได้ตรงๆ
+function storable(file: DraftThemeFile, fonts: ThemeFont[]): DraftThemeFile {
+  return { ...file, fontFiles: fonts.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: f.body.toString('base64') })) };
+}
+
+// "แทน" หน้าตาของแถบดราฟต์ทั้งชุด ใช้ทั้งนำเข้า เลือกจากคลัง และกลับไปแบบเดิมของ Nuzka
+function applyTheme(file: DraftThemeFile, fonts: ThemeFont[]): { images: number; fontsAdded: number; fontsMissing: number } {
+  // ก่อนแตะอะไร: สำรองข้อมูลอัตโนมัติ (ข้ามเองถ้าเครื่องยังไม่มีทีมหรือทัวร์นาเมนต์)
+  takeBackup('before-restore');
+
+  // ฟอนต์ใช้ id เดิมจากเครื่องต้นทาง ชื่อ family nzf-<id> ในธีมจึงชี้ถูกตัวโดยไม่ต้องแปลง
+  // มีอยู่แล้ว (นำเข้าธีมเดิมซ้ำ) ก็ไม่เขียนซ้ำ restoreFont ไม่เขียนทับของที่มี
+  let fontsAdded = 0;
+  fonts.forEach((f) => { if (restoreFont(f.id, f.name, f.thai, f.ext, f.body)) fontsAdded += 1; });
+  if (fontsAdded) notifyData({ topic: 'fonts' });
+
+  const state = getState();
+  fs.mkdirSync(SKIN_DIR, { recursive: true });
+  THEME_IMAGE_SLOTS.forEach((slot) => {
+    removeSkinFiles(slot);
+    const image = file.images[slot];
+    if (image) {
+      fs.writeFileSync(skinFilePath(slot, image.ext), Buffer.from(image.bytes, 'base64'));
+      state.skin.slots[slot] = Date.now();
+    } else {
+      state.skin.slots[slot] = 0;
+    }
   });
 
-  router.post('/api/draft-theme', requireControl, express.json({ limit: THEME_MAX_FILE_BYTES }), (req, res) => {
+  state.theme = { ...state.theme, ...file.theme };
+  if (Object.keys(file.fonts).length) state.fonts.pages.draft = { ...file.fonts };
+  else delete state.fonts.pages.draft;
+  if (Object.keys(file.layout).length) state.layout.draft = file.layout;
+  else delete state.layout.draft;
+  state.skin.enabled = file.skin.enabled;
+  state.skin.showPanels = file.skin.showPanels;
+  if (file.texture) state.textures.draft = file.texture;
+  else delete state.textures.draft;
+  state.draftShowTag = file.draftShowTag;
+  state.draftFx = file.draftFx;
+  emitState();
+
+  const missing = usedFontIds(file.fonts, file.layout).filter((id) => !findFont(id)).length;
+  return { images: Object.keys(file.images).length, fontsAdded, fontsMissing: missing };
+}
+
+function sendThemeFile(res: express.Response, file: unknown, name: string): void {
+  // ชื่อไฟล์ดาวน์โหลดใช้แค่ตัวอักษรปลอดภัย ชื่อไทยอยู่ในไฟล์อยู่แล้ว
+  const safe = name.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+    || new Date().toISOString().slice(0, 10);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="nuzka-draft-theme-${safe}.json"`);
+  res.send(JSON.stringify(file));
+}
+
+const NOT_FOUND = { error: 'Theme not found.' };
+
+export function draftThemeRoutes(): Router {
+  const router = express.Router();
+  const big = express.json({ limit: THEME_MAX_FILE_BYTES });
+  const small = express.json({ limit: '4kb' });
+
+  router.get('/api/draft-theme', requireControl, (_req, res) => {
+    sendThemeFile(res, currentTheme(), '');
+  });
+
+  // นำเข้าแล้วใช้ทันทีโดยไม่เก็บลงคลัง (ทางของ beta.1)
+  router.post('/api/draft-theme', requireControl, big, (req, res) => {
     const read = readDraftTheme(req.body);
-    if (read.error !== undefined) {
-      res.status(400).json({ error: read.error });
-      return;
-    }
-    const { file, fonts } = read;
+    if (read.error !== undefined) { res.status(400).json({ error: read.error }); return; }
+    res.json({ ok: true, ...applyTheme(read.file, read.fonts) });
+  });
 
-    // ก่อนแตะอะไร: สำรองข้อมูลอัตโนมัติ (ข้ามเองถ้าเครื่องยังไม่มีทีมหรือทัวร์นาเมนต์)
-    takeBackup('before-restore');
+  // ---- คลังธีม ----
+  router.get('/api/draft-themes', requireControl, (_req, res) => {
+    res.json({ themes: listThemes() });
+  });
 
-    // ฟอนต์ใช้ id เดิมจากเครื่องต้นทาง ชื่อ family nzf-<id> ในธีมจึงชี้ถูกตัวโดยไม่ต้องแปลง
-    // มีอยู่แล้ว (นำเข้าธีมเดิมซ้ำ) ก็ไม่เขียนซ้ำ restoreFont ไม่เขียนทับของที่มี
-    let fontsAdded = 0;
-    fonts.forEach((f) => { if (restoreFont(f.id, f.name, f.thai, f.ext, f.body)) fontsAdded += 1; });
-    if (fontsAdded) notifyData({ topic: 'fonts' });
+  // เก็บไฟล์ที่อัปโหลดลงคลัง ?apply=1 ใช้เลยด้วย ไฟล์เสียถูกปฏิเสธก่อนเขียนอะไรทั้งนั้น
+  router.post('/api/draft-themes', requireControl, big, (req, res) => {
+    const read = readDraftTheme(req.body);
+    if (read.error !== undefined) { res.status(400).json({ error: read.error }); return; }
+    const name = read.file.name || sanitizeText(req.query.name, THEME_NAME_MAX) || 'Theme';
+    const theme = writeStoredTheme(storable({ ...read.file, name }, read.fonts));
+    const applied = req.query.apply === '1' ? applyTheme(read.file, read.fonts) : {};
+    res.json({ ok: true, theme, ...applied });
+  });
 
-    const state = getState();
-    fs.mkdirSync(SKIN_DIR, { recursive: true });
-    THEME_IMAGE_SLOTS.forEach((slot) => {
-      removeSkinFiles(slot);
-      const image = file.images[slot];
-      if (image) {
-        fs.writeFileSync(skinFilePath(slot, image.ext), Buffer.from(image.bytes, 'base64'));
-        state.skin.slots[slot] = Date.now();
-      } else {
-        state.skin.slots[slot] = 0;
-      }
-    });
+  // บันทึกหน้าตาปัจจุบันเป็นธีมใหม่ในคลัง
+  router.post('/api/draft-themes/current', requireControl, small, (req, res) => {
+    const name = sanitizeText(req.body && req.body.name, THEME_NAME_MAX) || 'Theme';
+    res.json({ ok: true, theme: writeStoredTheme(currentTheme(name)) });
+  });
 
-    state.theme = { ...state.theme, ...file.theme };
-    if (Object.keys(file.fonts).length) state.fonts.pages.draft = { ...file.fonts };
-    else delete state.fonts.pages.draft;
-    if (Object.keys(file.layout).length) state.layout.draft = file.layout;
-    else delete state.layout.draft;
-    state.skin.enabled = file.skin.enabled;
-    state.skin.showPanels = file.skin.showPanels;
-    if (file.texture) state.textures.draft = file.texture;
-    else delete state.textures.draft;
-    state.draftShowTag = file.draftShowTag;
-    state.draftFx = file.draftFx;
-    emitState();
+  // sync: เขียนหน้าตาปัจจุบันทับธีมในคลัง ชื่อเดิม
+  router.put('/api/draft-themes/:id', requireControl, (req, res) => {
+    const id = String(req.params.id);
+    const old = readDraftTheme(readStoredTheme(id));
+    if (old.error !== undefined) { res.status(404).json(NOT_FOUND); return; }
+    res.json({ ok: true, theme: writeStoredTheme(currentTheme(old.file.name), id) });
+  });
 
-    const missing = usedFontIds(file.fonts, file.layout).filter((id) => !findFont(id)).length;
-    res.json({ ok: true, images: Object.keys(file.images).length, fontsAdded, fontsMissing: missing });
+  // ใช้ธีมจากคลัง 'builtin' = แบบเดิมของ Nuzka: ไฟล์เปล่าผ่าน sanitiser ได้ค่าเริ่มต้นทุกตัว
+  // จึงไม่มีสำเนาค่าเริ่มต้นชุดที่สองให้ต้องตามแก้
+  router.post('/api/draft-themes/:id/apply', requireControl, (req, res) => {
+    const id = String(req.params.id);
+    const read = readDraftTheme(id === 'builtin' ? { format: THEME_FORMAT, version: 1 } : readStoredTheme(id));
+    if (read.error !== undefined) { res.status(404).json(NOT_FOUND); return; }
+    res.json({ ok: true, ...applyTheme(read.file, read.fonts) });
+  });
+
+  router.get('/api/draft-themes/:id/file', requireControl, (req, res) => {
+    const raw = readStoredTheme(String(req.params.id)) as { name?: unknown } | null;
+    if (!raw) { res.status(404).json(NOT_FOUND); return; }
+    sendThemeFile(res, raw, typeof raw.name === 'string' ? raw.name : '');
+  });
+
+  router.delete('/api/draft-themes/:id', requireControl, (req, res) => {
+    const id = String(req.params.id);
+    if (!isThemeId(id) || !deleteStoredTheme(id)) { res.status(404).json(NOT_FOUND); return; }
+    res.json({ ok: true });
   });
 
   return router;

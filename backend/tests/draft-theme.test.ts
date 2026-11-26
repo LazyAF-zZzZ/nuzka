@@ -168,3 +168,47 @@ test('API: export, wipe the look, import puts every piece back', async () => {
   });
   assert.strictEqual((await again.json() as { fontsAdded: number }).fontsAdded, 0, 'importing twice does not duplicate the font');
 });
+
+test('API: theme library keeps imports, switches between them, syncs, and Built-in restores the default look', async () => {
+  const state = getState();
+  const json = { 'content-type': 'application/json' };
+  type Entry = { id: string; name: string };
+
+  // A look to keep: an imported file without a name takes the file name
+  state.theme.blue = '#112233';
+  state.draftFx = { pick: 'zoom', ban: 'drop', glow: 'off', sweep: 'slow' };
+  const file = await (await fetch(`${base}/api/draft-theme`)).json() as Record<string, unknown>;
+  delete file.name;
+  const bad = await fetch(`${base}/api/draft-themes`, { method: 'POST', headers: json, body: JSON.stringify({ format: 'nope' }) });
+  assert.strictEqual(bad.status, 400);
+  const added = await (await fetch(`${base}/api/draft-themes?name=Mae%20Sai`, { method: 'POST', headers: json, body: JSON.stringify(file) })).json() as { theme: Entry };
+  assert.strictEqual(added.theme.name, 'Mae Sai');
+
+  // Built-in puts back every default the draft bar reads
+  const builtin = await fetch(`${base}/api/draft-themes/builtin/apply`, { method: 'POST' });
+  assert.strictEqual(builtin.status, 200);
+  assert.strictEqual(getState().theme.blue, settings.THEME_DEFAULTS.blue);
+  assert.deepStrictEqual(getState().draftFx, settings.DRAFT_FX_DEFAULT);
+  assert.strictEqual(getState().layout.draft, undefined);
+
+  // Picking the stored theme brings it back
+  await fetch(`${base}/api/draft-themes/${added.theme.id}/apply`, { method: 'POST' });
+  assert.strictEqual(getState().theme.blue, '#112233');
+
+  // Sync: edit, update the stored copy, wander off, come back to the edit
+  getState().theme.blue = '#445566';
+  assert.strictEqual((await fetch(`${base}/api/draft-themes/${added.theme.id}`, { method: 'PUT' })).status, 200);
+  await fetch(`${base}/api/draft-themes/builtin/apply`, { method: 'POST' });
+  await fetch(`${base}/api/draft-themes/${added.theme.id}/apply`, { method: 'POST' });
+  assert.strictEqual(getState().theme.blue, '#445566');
+
+  // Save current as a second theme, list newest first, download, delete
+  const saved = await (await fetch(`${base}/api/draft-themes/current`, { method: 'POST', headers: json, body: JSON.stringify({ name: 'Second' }) })).json() as { theme: Entry };
+  const list = await (await fetch(`${base}/api/draft-themes`)).json() as { themes: Entry[] };
+  assert.deepStrictEqual(list.themes.map((t) => t.name).sort(), ['Mae Sai', 'Second']);
+  const dl = await fetch(`${base}/api/draft-themes/${saved.theme.id}/file`);
+  assert.strictEqual(((await dl.json()) as { name: string }).name, 'Second', 'a downloaded theme carries its name');
+  assert.strictEqual((await fetch(`${base}/api/draft-themes/${saved.theme.id}`, { method: 'DELETE' })).status, 200);
+  assert.strictEqual((await fetch(`${base}/api/draft-themes/${saved.theme.id}/apply`, { method: 'POST' })).status, 404);
+  assert.strictEqual((await fetch(`${base}/api/draft-themes/..%2Fstate/apply`, { method: 'POST' })).status, 404, 'ids never reach the file system');
+});
