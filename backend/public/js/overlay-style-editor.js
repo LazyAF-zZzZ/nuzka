@@ -11,7 +11,7 @@
 (function () {
     // สีและขนาดที่แต่ละหน้าอ่านจริง (ยกมาจาก DesignPages ของแอพเดิม ซึ่งไล่จากสไตล์ชีตแล้ว)
     const PAGES = {
-        draft: { colours: ['blue', 'red', 'text', 'label'], sizes: true, images: ['overlayBottom'],
+        draft: { colours: ['blue', 'red', 'text', 'label'], sizes: true, images: ['overlayBottom'], fx: true,
             text: ['tournament', 'title', 'names', 'tags', 'scores', 'players'] },
         teams: { colours: [], teamList: true },
         standings: { colours: ['accent', 'text', 'label'] },
@@ -62,6 +62,12 @@
             typeTimer: 'Timer', typePlayer: 'Player name', typeCaption: 'Labels (BAN, phase, VS)', logoSize: 'Logo size',
             logoInset: 'Logo distance from centre', resetTheme: 'Reset colours and sizes',
             resetThemeAsk: 'Put every colour and size back to the original, on every page?',
+            fxSec: 'Animation', fxHint: 'How the draft bar moves. Saved in the theme file too.',
+            fxPick: 'Pick entrance', fxBan: 'Ban entrance', fxGlow: 'Card glow', fxSweep: 'Light sweep',
+            fxOpts: { default: 'Default', flip: 'Flip', zoom: 'Zoom', slide: 'Slide in', fade: 'Fade', drop: 'Drop', shake: 'Shake', off: 'Off', pulse: 'Pulse', breathe: 'Breathe', slow: 'Slow', fast: 'Fast' },
+            themeSec: 'Theme file', themeHint: 'Save this bar’s whole look (colours, sizes, fonts, layout, background images and animation) to one file, or load one. Loading replaces the current look. Colours are shared, so other pages that use them change too.',
+            exportTheme: 'Export…', importTheme: 'Import…', importAsk: 'Replace the draft bar’s current look with this theme?',
+            themeLoaded: 'Theme loaded.', fontsMissing: ' {0} font(s) are not on this PC, so that text shows in Kanit.', notTheme: 'This file could not be read.',
             images: 'Background images', useImages: 'Use these images', keepPanels: 'Keep the built-in panels',
             upload: 'Upload…', clear: 'Clear', hasImage: 'Image set', noImage: 'No image',
             overlayBottom: 'Banner', resultTop: 'Top half (blue team)', resultBottom: 'Bottom half (red team)',
@@ -97,6 +103,12 @@
             typeTimer: 'นาฬิกา', typePlayer: 'ชื่อผู้เล่น', typeCaption: 'ป้ายกำกับ (BAN, เฟส, VS)', logoSize: 'ขนาดโลโก้',
             logoInset: 'ระยะโลโก้จากกึ่งกลาง', resetTheme: 'คืนสีและขนาดเดิม',
             resetThemeAsk: 'คืนสีและขนาดทั้งหมดกลับเป็นค่าเดิม ทุกหน้า ใช่ไหม',
+            fxSec: 'แอนิเมชัน', fxHint: 'การเคลื่อนไหวของแถบดราฟต์ บันทึกไปกับไฟล์ธีมด้วย',
+            fxPick: 'ตอนพิค', fxBan: 'ตอนแบน', fxGlow: 'การ์ดเรืองแสง', fxSweep: 'แสงกวาด',
+            fxOpts: { default: 'ตามเดิม', flip: 'พลิก', zoom: 'ซูม', slide: 'เลื่อนเข้า', fade: 'ค่อยๆ ขึ้น', drop: 'ตกลงมา', shake: 'สั่น', off: 'ปิด', pulse: 'กะพริบ', breathe: 'หายใจ', slow: 'ช้า', fast: 'เร็ว' },
+            themeSec: 'ไฟล์ธีม', themeHint: 'บันทึกหน้าตาทั้งหมดของแถบนี้ (สี ขนาด ฟอนต์ ตำแหน่ง ภาพพื้นหลัง และแอนิเมชัน) เป็นไฟล์เดียว หรือเปิดไฟล์ธีม การเปิดจะแทนหน้าตาปัจจุบัน สีใช้ร่วมกับหน้าอื่น หน้าที่ใช้สีเดียวกันจะเปลี่ยนตามด้วย',
+            exportTheme: 'ส่งออก…', importTheme: 'นำเข้า…', importAsk: 'แทนหน้าตาปัจจุบันของแถบดราฟต์ด้วยธีมนี้ใช่ไหม',
+            themeLoaded: 'โหลดธีมแล้ว', fontsMissing: ' มี {0} ฟอนต์ที่ไม่มีในเครื่องนี้ ข้อความนั้นจะใช้ Kanit แทน', notTheme: 'อ่านไฟล์นี้ไม่ได้',
             images: 'ภาพพื้นหลัง', useImages: 'ใช้ภาพชุดนี้', keepPanels: 'คงกรอบเดิมของแอพไว้',
             upload: 'อัปโหลด…', clear: 'ล้าง', hasImage: 'มีภาพแล้ว', noImage: 'ยังไม่มีภาพ',
             overlayBottom: 'แบนเนอร์', resultTop: 'ครึ่งบน (ทีมน้ำเงิน)', resultBottom: 'ครึ่งล่าง (ทีมแดง)',
@@ -539,7 +551,7 @@
                 info.appendChild(status);
                 const input = /** @type {HTMLInputElement} */ (el('input'));
                 input.type = 'file';
-                input.accept = 'image/png,image/jpeg,image/webp';
+                input.accept = 'image/png,image/jpeg,image/webp,image/gif';
                 input.hidden = true;
                 input.addEventListener('change', async () => {
                     const picked = input.files && input.files[0];
@@ -566,6 +578,62 @@
             }));
         }
 
+        // ---- animation (ผู้ใช้ขอ 2026-11-26) ค่าต้องตรงกับ DRAFT_FX_OPTIONS ใน server/domain/settings.ts (เทสต์ตรวจ)
+        if (page.fx) {
+            const sec = section(T.fxSec, T.fxHint);
+            const FX = {
+                pick: ['default', 'flip', 'zoom', 'slide', 'fade'],
+                ban: ['default', 'drop', 'shake', 'fade'],
+                glow: ['off', 'pulse', 'breathe'],
+                sweep: ['off', 'slow', 'fast']
+            };
+            const LABEL = { pick: T.fxPick, ban: T.fxBan, glow: T.fxGlow, sweep: T.fxSweep };
+            Object.entries(FX).forEach(([key, options]) => {
+                const sel = /** @type {HTMLSelectElement} */ (el('select', 'st-input'));
+                options.forEach((v) => { const o = /** @type {HTMLOptionElement} */ (el('option', '', T.fxOpts[v])); o.value = v; sel.appendChild(o); });
+                sel.addEventListener('change', () => emit('updateDraftFx', { [key]: sel.value }));
+                row(sec, LABEL[key], sel);
+                updaters.push(() => { if (idle(sel)) sel.value = (state && state.draftFx && state.draftFx[key]) || options[0]; });
+            });
+        }
+
+        // ---- theme file (ผู้ใช้ขอ 2026-11-26) ส่งออก/นำเข้าทั้งชุดผ่าน /api/draft-theme
+        if (page.fx) {
+            const sec = section(T.themeSec, T.themeHint);
+            const exp = el('button', 'st-btn small', T.exportTheme);
+            exp.addEventListener('click', () => {
+                const a = /** @type {HTMLAnchorElement} */ (el('a'));
+                a.href = '/api/draft-theme';
+                a.download = '';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            });
+            const input = /** @type {HTMLInputElement} */ (el('input'));
+            input.type = 'file';
+            input.accept = '.json,application/json';
+            input.hidden = true;
+            input.addEventListener('change', async () => {
+                const picked = input.files && input.files[0];
+                input.value = '';
+                if (!picked) return;
+                let body;
+                try { body = JSON.parse(await picked.text()); } catch { window.alert(T.notTheme); return; }
+                if (!window.confirm(T.importAsk)) return;
+                const res = await fetch('/api/draft-theme', {
+                    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+                });
+                const out = await res.json().catch(() => ({}));
+                if (!res.ok) { window.alert(T.failed + (out.error || res.statusText)); return; }
+                window.alert(T.themeLoaded + (out.fontsMissing ? fmt(T.fontsMissing, out.fontsMissing) : ''));
+            });
+            const imp = el('button', 'st-btn small', T.importTheme);
+            imp.addEventListener('click', () => input.click());
+            const buttons = el('div', 'st-buttons');
+            buttons.append(exp, imp, input);
+            sec.appendChild(buttons);
+        }
+
         // ---- texture (ผู้ใช้ขอ 2026-09-30) ทุกหน้ามี ภาพอยู่ในช่อง skin ชื่อ texture<Scene>
         // ค่าวิธีปูไปที่ updateTexture ของหน้านี้เท่านั้น overlay-size.js เป็นคนปูจริง
         // หน้าใหม่สี่หน้า (own) ไม่มีช่อง texture ในเซิร์ฟเวอร์ (TEXTURE_SCENES) จึงไม่แสดงช่องที่ใช้ไม่ได้
@@ -581,7 +649,7 @@
             info.append(el('b', '', T.texture), status);
             const input = /** @type {HTMLInputElement} */ (el('input'));
             input.type = 'file';
-            input.accept = 'image/png,image/jpeg,image/webp';
+            input.accept = 'image/png,image/jpeg,image/webp,image/gif';
             input.hidden = true;
             input.addEventListener('change', async () => {
                 const picked = input.files && input.files[0];

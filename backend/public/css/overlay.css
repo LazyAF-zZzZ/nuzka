@@ -1622,3 +1622,143 @@ body[data-size="1440"] .overlay-container {
     padding-bottom: 24px;
     box-sizing: border-box;
 }
+
+/* ============================================================
+   Draft bar animations (state.draftFx, 2026-11-26, user's request:
+   themes with animation). overlay.js mirrors the four settings onto
+   body[data-fx-pick|ban|glow|sweep]; 'default' / 'off' match nothing
+   here, so the bar moves exactly as it did before.
+   ============================================================ */
+
+/* Pick entrance. Same element and cleanup as heroPickIn, so the
+   active-slot pulse on the slot itself keeps running underneath.
+   Every duration stays under ANIM_CLEANUP_MS (1200) in overlay.js. */
+body[data-fx-pick="flip"] .pick-slot.just-picked .hero-image {
+    animation: fxPickFlip 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+body[data-fx-pick="zoom"] .pick-slot.just-picked .hero-image {
+    animation: fxPickZoom 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+body[data-fx-pick="slide"] .blue-team .pick-slot.just-picked .hero-image {
+    animation: fxPickSlideL 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+body[data-fx-pick="slide"] .red-team .pick-slot.just-picked .hero-image {
+    animation: fxPickSlideR 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+body[data-fx-pick="fade"] .pick-slot.just-picked .hero-image {
+    animation: fxFade 0.7s ease both;
+}
+
+@keyframes fxPickFlip {
+    from { opacity: 0; transform: perspective(700px) rotateY(80deg) translateZ(0); }
+    to   { opacity: 1; transform: perspective(700px) rotateY(0) translateZ(0); }
+}
+@keyframes fxPickZoom {
+    from { opacity: 0; transform: scale(1.6) translateZ(0); filter: brightness(1.8); }
+    to   { opacity: 1; transform: scale(1) translateZ(0); filter: brightness(1); }
+}
+@keyframes fxPickSlideL {
+    from { opacity: 0; transform: translateX(-40px) translateZ(0); }
+    to   { opacity: 1; transform: translateX(0) translateZ(0); }
+}
+@keyframes fxPickSlideR {
+    from { opacity: 0; transform: translateX(40px) translateZ(0); }
+    to   { opacity: 1; transform: translateX(0) translateZ(0); }
+}
+@keyframes fxFade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Ban entrance */
+body[data-fx-ban="drop"] .ban-slot.just-banned .ban-icon {
+    animation: fxBanDrop 0.45s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+body[data-fx-ban="shake"] .ban-slot.just-banned .ban-icon {
+    animation: fxBanShake 0.5s ease-out both;
+}
+body[data-fx-ban="fade"] .ban-slot.just-banned .ban-icon {
+    animation: fxFade 0.5s ease both;
+}
+
+@keyframes fxBanDrop {
+    from { opacity: 0; transform: translateY(-28px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fxBanShake {
+    0%   { opacity: 0; transform: scale(1.2); filter: brightness(2); }
+    25%  { opacity: 1; transform: translateX(-5px) rotate(-6deg); }
+    50%  { transform: translateX(5px) rotate(6deg); }
+    75%  { transform: translateX(-3px) rotate(-3deg); }
+    100% { opacity: 1; transform: none; filter: brightness(1); }
+}
+
+/* Idle glow on the pick cards in the team colour. Not on the slot that is
+   picking now: that one runs activePulse, and a second animation on the same
+   element would replace it instead of layering. An animation's box-shadow
+   also wins over panels-off's "box-shadow: none", so it shows on a skin. */
+body[data-fx-glow="pulse"] .pick-slot:not(.active):not(.picking),
+body[data-fx-glow="breathe"] .pick-slot:not(.active):not(.picking) {
+    --fx-glow: rgba(var(--ov-blue-rgb), 0.75);
+    animation: fxGlowPulse 1.8s ease-in-out infinite;
+}
+body[data-fx-glow="pulse"] .red-team .pick-slot:not(.active):not(.picking),
+body[data-fx-glow="breathe"] .red-team .pick-slot:not(.active):not(.picking) {
+    --fx-glow: rgba(var(--ov-red-rgb), 0.75);
+}
+body[data-fx-glow="breathe"] .pick-slot:not(.active):not(.picking) {
+    animation: fxGlowBreathe 4.2s ease-in-out infinite;
+}
+
+@keyframes fxGlowPulse {
+    0%, 100% { box-shadow: 0 0 4px 0 var(--fx-glow); }
+    50%      { box-shadow: 0 0 18px 3px var(--fx-glow); }
+}
+@keyframes fxGlowBreathe {
+    0%, 100% { box-shadow: 0 0 0 0 transparent; }
+    50%      { box-shadow: 0 0 26px 6px var(--fx-glow); }
+}
+
+/* A light sweep across the whole bar, over the art. overlay.js adds the
+   element; it is not part of the layout editor (no data-layout). */
+.fx-sweep {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 40;
+}
+body[data-fx-sweep="slow"] .fx-sweep,
+body[data-fx-sweep="fast"] .fx-sweep {
+    display: block;
+}
+.fx-sweep::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    left: 0;
+    width: 18%;
+    background: linear-gradient(100deg, transparent 15%, rgba(255, 255, 255, 0.24) 50%, transparent 85%);
+    mix-blend-mode: screen;
+    transform: translateX(-120%) skewX(-18deg);
+    animation: fxSweep 7s ease-in-out infinite;
+}
+body[data-fx-sweep="fast"] .fx-sweep::before {
+    animation-duration: 3.6s;
+}
+
+@keyframes fxSweep {
+    0%        { transform: translateX(-120%) skewX(-18deg); }
+    60%, 100% { transform: translateX(680%) skewX(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body[data-fx-pick] .pick-slot.just-picked .hero-image,
+    body[data-fx-ban] .ban-slot.just-banned .ban-icon,
+    body[data-fx-glow] .pick-slot,
+    .fx-sweep::before {
+        animation: none;
+    }
+}

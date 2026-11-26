@@ -332,7 +332,7 @@ test('a logo upload must really be the type it claims', async () => {
   assert.strictEqual(bad.status, 400);
   assert.match(bad.body.error, /do not match/i);
 
-  const wrongType = await send('POST', `/api/teams/${id}/logo`, undefined, { body: PNG, type: 'image/gif' });
+  const wrongType = await send('POST', `/api/teams/${id}/logo`, undefined, { body: PNG, type: 'image/bmp' });
   assert.strictEqual(wrongType.status, 415);
 });
 

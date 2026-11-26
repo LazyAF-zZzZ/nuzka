@@ -27,6 +27,8 @@ import {
   sanitizeTeamListPerSet,
   sanitizeTeamListAutoText,
   sanitizeDraftShowTag,
+  sanitizeDraftFx,
+  DRAFT_FX_DEFAULT,
   sanitizeTextures,
   emptyFonts,
   sanitizeFonts,
@@ -34,7 +36,7 @@ import {
   sanitizeTeamListScrollSpeed,
   sanitizeTeamListStyle
 } from './settings';
-import type { Fonts, TeamListStyle } from './settings';
+import type { Fonts, TeamListStyle, DraftFx } from './settings';
 import type { Broadcast } from './broadcast';
 import { defaultBroadcast, sanitizeBroadcast } from './broadcast';
 import {
@@ -137,6 +139,8 @@ export interface GameState {
   fonts: Fonts;
   // overlay ดราฟต์แสดงแท็กทีมเป็นชิ้นแยกจากชื่อ ดู sanitizeDraftShowTag
   draftShowTag: boolean;
+  // แอนิเมชันของแถบดราฟต์ (พิค แบน กรอบเรือง แสงกวาด) ดู sanitizeDraftFx
+  draftFx: DraftFx;
   // พื้นผิวทับพื้นเดิมของแต่ละหน้า ดู sanitizeTextures (ตัวภาพอยู่ใน skin.slots.texture*)
   textures: ReturnType<typeof sanitizeTextures>;
   // ฉากคั่นรายการ lower third และพื้นหลังเคลื่อนไหว ดู domain/broadcast.ts
@@ -214,6 +218,7 @@ export const defaultState: GameState = {
   teamListColumns: TEAM_LIST_COLUMNS_DEFAULT,
   fonts: emptyFonts(),
   draftShowTag: false,
+  draftFx: { ...DRAFT_FX_DEFAULT },
   textures: {},
   broadcast: defaultBroadcast()
 };
@@ -384,6 +389,7 @@ export function sanitizeState(state: unknown): GameState {
     teamListColumns: sanitizeTeamListColumns(source.teamListColumns),
     fonts: sanitizeFonts(source.fonts),
     draftShowTag: sanitizeDraftShowTag(source.draftShowTag),
+    draftFx: sanitizeDraftFx(source.draftFx),
     textures: sanitizeTextures(source.textures),
     broadcast: sanitizeBroadcast(source.broadcast)
   });

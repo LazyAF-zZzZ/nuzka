@@ -253,7 +253,27 @@ function isBoardSwap(state) {
     return roundChanged || countIncomingHeroes(state) > 2;
 }
 
+// แอนิเมชันของแถบดราฟต์ (ผู้ใช้ขอ 2026-11-26) เป็นแค่ data-fx-* บน body ส่วนท่าทางจริงอยู่ใน overlay.css
+// ชั้นแสงกวาดสร้างจากที่นี่ ไม่ใส่ใน overlay.html กับ overlay-1440.html เหตุผลเดียวกับไอคอนตำแหน่ง
+function applyDraftFx(fx) {
+    const body = document.body;
+    const value = fx || {};
+    ['pick', 'ban', 'glow', 'sweep'].forEach((key) => {
+        const v = typeof value[key] === 'string' ? value[key] : '';
+        const attr = 'fx' + key[0].toUpperCase() + key.slice(1);
+        if (body.dataset[attr] !== v) body.dataset[attr] = v;
+    });
+    const bar = document.querySelector('.pick-section');
+    if (bar && !bar.querySelector('.fx-sweep')) {
+        const sweep = document.createElement('div');
+        sweep.className = 'fx-sweep';
+        sweep.setAttribute('aria-hidden', 'true');
+        bar.appendChild(sweep);
+    }
+}
+
 function updateOverlay(state) {
+    applyDraftFx(state.draftFx);
     // Update team names
     document.getElementById('blueTeamName').textContent = state.teamBlue.name;
     document.getElementById('redTeamName').textContent = state.teamRed.name;

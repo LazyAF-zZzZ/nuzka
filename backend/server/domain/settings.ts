@@ -299,6 +299,30 @@ export function sanitizeTeamListScrollSpeed(value: unknown): number {
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
+// Draft bar animations (2026-11-26, user's request: themes with animation). Each is a named preset the
+// overlay maps to CSS in overlay.css (body[data-fx-*]); 'default'/'off' is exactly the old look, so a
+// state file without this key draws what it always drew.
+export const DRAFT_FX_OPTIONS = {
+  pick: ['default', 'flip', 'zoom', 'slide', 'fade'],
+  ban: ['default', 'drop', 'shake', 'fade'],
+  glow: ['off', 'pulse', 'breathe'],
+  sweep: ['off', 'slow', 'fast']
+} as const;
+export type DraftFx = { [K in keyof typeof DRAFT_FX_OPTIONS]: typeof DRAFT_FX_OPTIONS[K][number] };
+export const DRAFT_FX_DEFAULT: DraftFx = { pick: 'default', ban: 'default', glow: 'off', sweep: 'off' };
+
+export function sanitizeDraftFx(value: unknown): DraftFx {
+  const source = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
+  const fx = { ...DRAFT_FX_DEFAULT };
+  (Object.keys(DRAFT_FX_OPTIONS) as (keyof DraftFx)[]).forEach((key) => {
+    const options = DRAFT_FX_OPTIONS[key] as readonly string[];
+    if (typeof source[key] === 'string' && options.includes(source[key] as string)) {
+      (fx as Record<string, string>)[key] = source[key] as string;
+    }
+  });
+  return fx;
+}
+
 export function sanitizeTheme(value: unknown): Theme {
   const source = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
   const theme = {} as Theme;
@@ -379,7 +403,7 @@ export function sanitizeSfx(value: unknown): SfxLevels {
 export const CARRIED_OVER_KEYS = [
   'overlayVisible', 'overlaySize', 'theme', 'hotkeys', 'skin', 'sfx', 'globalHotkeys', 'swapSidesEachRound', 'layout', 'teamListPerSet',
   'teamListStyle', 'teamListScrollSpeed', 'teamListAutoText', 'teamListColumns', 'fonts',
-  'draftShowTag', 'textures', 'broadcast'
+  'draftShowTag', 'textures', 'broadcast', 'draftFx'
 ] as const;
 
 export type CarriedOverKey = typeof CARRIED_OVER_KEYS[number];

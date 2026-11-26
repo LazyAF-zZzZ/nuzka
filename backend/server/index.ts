@@ -22,6 +22,7 @@ import { tournamentRoutes } from './http/api-tournaments';
 import { teamRoutes } from './http/api-teams';
 import { hotkeyRoutes } from './http/api-hotkeys';
 import { backupRoutes } from './http/api-backup';
+import { draftThemeRoutes } from './http/api-draft-theme';
 import { supporterRoutes } from './http/api-supporter';
 import { startAutoBackups } from './services/auto-backup';
 import { supporterStatus, onSupporterChange, startSupporterWatch } from './store/supporter';
@@ -61,6 +62,8 @@ export function createApp(): Express {
   // ถ้าปล่อยให้ตัวกลางเจอก่อน มันจะปฏิเสธไปตั้งแต่ต้นทางโดยที่เราเตอร์ไม่ได้เห็นเลย
   // body-parser ตัวหลังจะข้ามไปเองเมื่อ body ถูกแยกวิเคราะห์ไปแล้ว
   app.use(backupRoutes());
+  // ไฟล์ธีมของแถบดราฟต์มีภาพและฟอนต์ฝังมาด้วย เหตุผลเดียวกับข้างบน
+  app.use(draftThemeRoutes());
 
   app.use(express.json({ limit: '64kb' }));
 

@@ -22,7 +22,7 @@ export type UploadCheck =
 export function validateUpload(req: Request): UploadCheck {
   const contentType = String(req.get('content-type')).split(';')[0]!.trim();
   const ext = SKIN_TYPES[contentType];
-  if (!ext) return { status: 415, error: 'Use a PNG, JPG or WEBP image' };
+  if (!ext) return { status: 415, error: 'Use a PNG, JPG, WEBP or GIF image' };
 
   const body = req.body as unknown;
   if (!Buffer.isBuffer(body) || body.length === 0) {

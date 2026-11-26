@@ -190,7 +190,7 @@
         .filter(([base, sel]) => base && sel);
 
     // นามสกุลไฟล์ไม่ได้เก็บไว้ใน state จึงลองทีละแบบจนกว่าจะโหลดได้
-    const EXTS = ['png', 'jpg', 'webp'];
+    const EXTS = ['png', 'jpg', 'webp', 'gif'];
     const resolved = {};
 
     function findSkinUrl(slot, version) {

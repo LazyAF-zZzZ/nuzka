@@ -198,7 +198,7 @@ function asNullableInt(value: unknown): number | null {
 // ไบต์ต้นไฟล์คือสิ่งเดียวที่ตัดสิน (กฎเดียวกับตอนอัปโหลดผ่านหน้าเว็บ)
 //
 // ไม่รับ svg โดยตั้งใจ มันเป็นเอกสารที่ฝังสคริปต์ได้ SKIN_TYPES ไม่มีมันอยู่แล้ว
-export function readImage(value: unknown): BackupImage | null {
+export function readImage(value: unknown, maxBytes = LOGO_MAX_BYTES): BackupImage | null {
   const source = asRecord(value);
   const ext = Object.values(SKIN_TYPES).includes(source.ext as ImageExt)
     ? source.ext as ImageExt
@@ -206,7 +206,7 @@ export function readImage(value: unknown): BackupImage | null {
   if (!ext) return null;
   if (typeof source.bytes !== 'string' || source.bytes.length === 0) return null;
   // base64 พองขึ้นราวหนึ่งในสาม เทียบก่อนถอดรหัสเพื่อไม่ให้ต้องกางไฟล์ยักษ์ในหน่วยความจำก่อน
-  if (source.bytes.length > Math.ceil(LOGO_MAX_BYTES * 4 / 3) + 4) return null;
+  if (source.bytes.length > Math.ceil(maxBytes * 4 / 3) + 4) return null;
 
   let buffer: Buffer;
   try {
@@ -214,7 +214,7 @@ export function readImage(value: unknown): BackupImage | null {
   } catch {
     return null;
   }
-  if (buffer.length === 0 || buffer.length > LOGO_MAX_BYTES) return null;
+  if (buffer.length === 0 || buffer.length > maxBytes) return null;
   if (!SKIN_MAGIC[ext](buffer)) return null;
 
   return { ext, bytes: source.bytes };

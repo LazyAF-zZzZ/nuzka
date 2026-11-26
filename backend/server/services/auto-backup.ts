@@ -57,7 +57,7 @@ export type TakeResult =
 export const backupDir = (): string => path.join(DATA_DIR, 'backups');
 const indexPath = (): string => path.join(backupDir(), 'index.json');
 
-function appVersion(): string {
+export function appVersion(): string {
   try {
     return String((JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as { version?: string }).version || 'unknown');
   } catch {

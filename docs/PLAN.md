@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-11-26: draft bar theme file (export/import) and bar animations, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -401,6 +401,9 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
+
+- **Draft bar animations need the user's eyes in OBS** (2026-11-26). Presets were checked by computed style only. Also: backups
+  still drop any skin picture over 4 MB (`readImage` defaulted to the logo cap; skins allow 8 MB). Pre-existing, not changed.
 
 - **Landing page so Google can find Nuzka** (2026-11-03). `site/` is a one-page Thai/English site, published by
   `.github/workflows/pages.yml` to `https://lazyaf-zzzz.github.io/nuzka/` (only `site/` is uploaded, so this plan
@@ -1560,3 +1563,36 @@ It was pushed before the user had confirmed 3.3.1 installs and updates cleanly f
 **3.3.1-beta.2 release deleted (2026-10-09, user's request).** `gh release delete v3.3.1-beta.2 --cleanup-tag`: the pre-release and its tag are gone from GitHub (the tag was the one left on `1f59418`, a commit that never matched its build).
 beta.3 and 3.3.1 are untouched; Latest is still v3.3.1; `releases.beta.json` on beta.3 still reads. A copy still installed on beta.2 updates to beta.3 by the delta as before. Someone going straight from beta.1 to beta.3 may now download the
 full package instead of a delta chain, since the beta.2 delta file is gone. The beta.2 packages remain in the local `releases/` folder (gitignored) if it ever needs republishing.
+
+### Draft bar theme file and bar animations (2026-11-26, UNRELEASED, version not bumped)
+
+User's request: "make draft bar able to import and export theme with animation". Asked what "animation" covers; the user chose
+**new bar animations too**, and **embedded fonts**. Prompted by a one-event theme (Mae Sai Games 2569) built from the existing
+background slot; its files are outside the repo in `rov overlay project/maesai-games-2569/` (skin PNG, its HTML source, and
+`maesai-draft-theme.json` exported with this feature).
+- **Bar animations: `state.draftFx` `{ pick, ban, glow, sweep }`** (`DRAFT_FX_OPTIONS` / `sanitizeDraftFx` in `domain/settings.ts`,
+  carried over). Pick entrance default|flip|zoom|slide|fade, ban default|drop|shake|fade, card glow off|pulse|breathe, light sweep
+  off|slow|fast. `default`/`off` match no CSS, so an old state file draws what it always drew. Socket `updateDraftFx` (patch; an
+  unknown value resets that key). `overlay.js` `applyDraftFx` mirrors them onto `body[data-fx-*]` and adds the `.fx-sweep` layer to
+  `.pick-section` (from JS, not in both HTML files, same reason as the position icons); the CSS is the last block of `overlay.css`.
+  Pick/ban variants replace `heroPickIn`/`banStampIn` on the same child elements and stay under `ANIM_CLEANUP_MS`. The glow runs on
+  `.pick-slot:not(.active):not(.picking)` so the active pulse is never replaced, and an animated box-shadow beats panels-off's
+  `box-shadow: none`, so it shows on a skin.
+- **Theme file: `GET /api/draft-theme`** downloads `nuzka-draft-theme-<date>.json`; **`POST /api/draft-theme`** imports one (mounted
+  before the 64kb JSON parser like backups, 64 MB cap). Format in `domain/draft-theme.ts` (`nuzka-draft-theme`, version 1): the draft's
+  theme keys only (blue, red, text, label, type*, logo*; not teamCard*), effective draft fonts, `layout.draft` (so text styles and their
+  entrance/loop effects travel), skin switches, draft texture settings, `draftShowTag`, `draftFx`, the pictures of `overlayBottom1080`,
+  `overlayBottom1440`, `textureDraft` as base64, and the imported fonts it uses. **Fonts keep their id** (`restoreFont`, as backups do),
+  so `nzf-<id>` in the theme points at the right font with no remapping, and importing twice adds nothing. Installed Windows fonts are
+  names only; the import reports how many are missing. Import **replaces** the look: an image slot the file lacks is cleared. Any bad
+  picture or font fails the whole file before anything changes. An automatic backup (`before-restore`) is taken first.
+- **GIF backgrounds**: `ImageExt` gains `gif` (`SKIN_TYPES`, `SKIN_MAGIC` GIF87a/89a, exported `IMAGE_EXTS` now also used by
+  `store/backup.ts`, `overlay-size.js` EXTS, the editor's file pickers). This also lets team logos be GIF through the web uploads; the
+  desktop picker still offers png/jpg/webp only. `domain/backup.ts` `readImage` takes an optional size cap.
+- **Style tab** (draft page only, `PAGES.draft.fx`): **Animation** (four selects) and **Theme file** (Export…, Import… with a confirm).
+- Verified: 523 backend tests (was 518; `tests/draft-theme.test.ts` adds 5: the sanitiser, editor and CSS lists kept equal to the server's,
+  GIF, refused files, and an export → wipe → import round trip incl. a GIF and a font), `typecheck:web`, `npm run check`. In a browser on
+  a throwaway backend: the sections render, selecting presets sets `data-fx-*`, the computed animations are `fxPickFlip`, `fxGlowPulse`,
+  `fxSweep 3.6s`, the active slot keeps `activePulse`; the Mae Sai theme exported, its picture deleted, re-imported and drew correctly.
+  **Not seen moving**: the browser pane does not composite animations, so how they look needs the user in OBS (refresh cache first).
+  The desktop app was not touched and not rebuilt.

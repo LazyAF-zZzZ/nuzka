@@ -64,7 +64,7 @@ test('isSafeMediaId rejects anything that could climb out of a folder', () => {
 
 test('sanitizeLogo only trusts known extensions', () => {
   assert.deepStrictEqual(sanitizeLogo({ v: 123, ext: 'png' }), { v: 123, ext: 'png' });
-  assert.deepStrictEqual(sanitizeLogo({ v: 123, ext: 'gif' }), { v: 0, ext: '' });
+  assert.deepStrictEqual(sanitizeLogo({ v: 123, ext: 'bmp' }), { v: 0, ext: '' });
   assert.deepStrictEqual(sanitizeLogo({ v: 0, ext: 'png' }), { v: 0, ext: '' });
   assert.deepStrictEqual(sanitizeLogo(null), { v: 0, ext: '' });
 });

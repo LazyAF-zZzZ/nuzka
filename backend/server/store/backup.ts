@@ -25,12 +25,11 @@ import { fontExtOf } from '../domain/font-files';
 import { fontsForBackup, restoreFont } from './font-files';
 import type { ImageExt, SkinSlot } from '../domain/media';
 import {
-  SKIN_DIR, LOGO_DIR, SKIN_SLOTS, isSkinSlot, isTeamLogoId,
+  SKIN_DIR, LOGO_DIR, SKIN_SLOTS, IMAGE_EXTS, isSkinSlot, isTeamLogoId,
   teamLogoFilePath, skinFilePath, removeTeamLogoFiles, removeSkinFiles
 } from '../domain/media';
 import { USER_MEDIA_DIR } from '../config';
 
-const IMAGE_EXTS: ImageExt[] = ['png', 'jpg', 'webp'];
 
 export type RestoreMode = 'merge' | 'replace';
 

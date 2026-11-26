@@ -28,6 +28,7 @@ import {
   sanitizeHotkeys,
   sanitizeSfx,
   sanitizeGlobalHotkeys,
+  sanitizeDraftFx,
   GLOBAL_HOTKEY_DEFAULTS
 } from '../domain/settings';
 import { deepClone } from '../lib/json';
@@ -159,6 +160,13 @@ export function registerHandlers(socket: Socket): void {
 
   controlEvent(socket, 'updateDraftShowTag', ({ enabled }) => {
     getState().draftShowTag = sanitizeDraftShowTag(enabled);
+    emitState();
+  });
+
+  // patch: { pick?, ban?, glow?, sweep? } unknown values fall back to the default for that key
+  controlEvent(socket, 'updateDraftFx', (data) => {
+    const state = getState();
+    state.draftFx = sanitizeDraftFx({ ...state.draftFx, ...data });
     emitState();
   });
 
