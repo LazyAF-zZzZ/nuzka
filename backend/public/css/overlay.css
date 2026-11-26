@@ -1762,3 +1762,17 @@ body[data-fx-sweep="fast"] .fx-sweep::before {
         animation: none;
     }
 }
+
+/* Front layer (2026-11-26): a transparent picture laid over the cards, so a
+   theme's frames and ornaments stay visible on top of hero art. Below the
+   light sweep (z 40), above everything else in the banner. Empty until an
+   overlayFront picture is uploaded and the skin switch is on. */
+.pick-front {
+    position: absolute;
+    inset: 0;
+    z-index: 38;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+}

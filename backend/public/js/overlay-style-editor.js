@@ -11,7 +11,7 @@
 (function () {
     // สีและขนาดที่แต่ละหน้าอ่านจริง (ยกมาจาก DesignPages ของแอพเดิม ซึ่งไล่จากสไตล์ชีตแล้ว)
     const PAGES = {
-        draft: { colours: ['blue', 'red', 'text', 'label'], sizes: true, images: ['overlayBottom'], fx: true,
+        draft: { colours: ['blue', 'red', 'text', 'label'], sizes: true, images: ['overlayBottom', 'overlayFront'], fx: true,
             text: ['tournament', 'title', 'names', 'tags', 'scores', 'players'] },
         teams: { colours: [], teamList: true },
         standings: { colours: ['accent', 'text', 'label'] },
@@ -38,6 +38,7 @@
     // ขนาดภาพที่แนะนำ ต้องตรงกับ SKIN_SLOTS ใน server/domain/media.ts
     const IMAGE_SIZES = {
         overlayBottom1080: [1920, 430], overlayBottom1440: [2560, 573],
+        overlayFront1080: [1920, 430], overlayFront1440: [2560, 573],
         resultTop1080: [1920, 540], resultTop1440: [2560, 720],
         resultBottom1080: [1920, 540], resultBottom1440: [2560, 720]
     };
@@ -70,7 +71,7 @@
             themeLoaded: 'Theme loaded.', fontsMissing: ' {0} font(s) are not on this PC, so that text shows in Kanit.', notTheme: 'This file could not be read.',
             images: 'Background images', useImages: 'Use these images', keepPanels: 'Keep the built-in panels',
             upload: 'Upload…', clear: 'Clear', hasImage: 'Image set', noImage: 'No image',
-            overlayBottom: 'Banner', resultTop: 'Top half (blue team)', resultBottom: 'Bottom half (red team)',
+            overlayBottom: 'Banner', overlayFront: 'Front layer (over the cards, use transparency)', resultTop: 'Top half (blue team)', resultBottom: 'Bottom half (red team)',
             teamList: 'Team list', perSet: 'Teams per set', style: 'List style', sets: 'Sets', scroll: 'Scrolling',
             speed: 'Scroll speed (px/s)', columns: 'Columns', auto: 'Auto', cardColour: 'Card colour',
             cardBg: 'Card background', radius: 'Corner radius', autoText: 'Dark text on a light card',
@@ -111,7 +112,7 @@
             themeLoaded: 'โหลดธีมแล้ว', fontsMissing: ' มี {0} ฟอนต์ที่ไม่มีในเครื่องนี้ ข้อความนั้นจะใช้ Kanit แทน', notTheme: 'อ่านไฟล์นี้ไม่ได้',
             images: 'ภาพพื้นหลัง', useImages: 'ใช้ภาพชุดนี้', keepPanels: 'คงกรอบเดิมของแอพไว้',
             upload: 'อัปโหลด…', clear: 'ล้าง', hasImage: 'มีภาพแล้ว', noImage: 'ยังไม่มีภาพ',
-            overlayBottom: 'แบนเนอร์', resultTop: 'ครึ่งบน (ทีมน้ำเงิน)', resultBottom: 'ครึ่งล่าง (ทีมแดง)',
+            overlayBottom: 'แบนเนอร์', overlayFront: 'ชั้นหน้า (ทับการ์ด ใช้ภาพพื้นใส)', resultTop: 'ครึ่งบน (ทีมน้ำเงิน)', resultBottom: 'ครึ่งล่าง (ทีมแดง)',
             teamList: 'รายชื่อทีม', perSet: 'จำนวนทีมต่อชุด', style: 'รูปแบบ', sets: 'สลับชุด', scroll: 'เลื่อนวน',
             speed: 'ความเร็วเลื่อน (px/วินาที)', columns: 'จำนวนคอลัมน์', auto: 'อัตโนมัติ', cardColour: 'สีการ์ด',
             cardBg: 'สีพื้นการ์ด', radius: 'ความมนของมุม', autoText: 'ตัวหนังสือเข้มบนการ์ดสีอ่อน',

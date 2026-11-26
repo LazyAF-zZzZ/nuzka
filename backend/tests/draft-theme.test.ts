@@ -61,6 +61,26 @@ test('reading a theme refuses foreign, newer and damaged files', () => {
   assert.ok(theme.readDraftTheme(badFont).error);
 });
 
+test('every server skin slot has a file name in overlay-size.js, and the draft pages declare the front layer', () => {
+  const size = fs.readFileSync(path.join(PUBLIC, 'js', 'overlay-size.js'), 'utf8');
+  (Object.entries(media.SKIN_SLOTS) as [string, string][]).forEach(([slot, file]) => {
+    assert.ok(size.includes(`${slot}: '${file}'`), `overlay-size.js maps ${slot}`);
+  });
+  ['overlay.html', 'overlay-1440.html'].forEach((page) => {
+    const html = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
+    assert.ok(html.includes('overlayFront:.pick-front'), `${page} declares the front slot`);
+    assert.ok(html.includes('class="pick-front"'), `${page} has the front element`);
+  });
+  assert.ok((theme.THEME_IMAGE_SLOTS as readonly string[]).includes('overlayFront1080'), 'the front plate travels in a theme');
+});
+
+test('overlay-layout.js declares depthOf before the OBS early return, so text styles reach air', () => {
+  // Declared after `if (!editing) return;`, two styled parts threw a TDZ error in OBS (found 2026-11-26).
+  const js = fs.readFileSync(path.join(PUBLIC, 'js', 'overlay-layout.js'), 'utf8');
+  const decl = js.indexOf('const depthOf');
+  assert.ok(decl > -1 && decl < js.indexOf('if (!editing) return;'));
+});
+
 let server: Server;
 let base = '';
 

@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="css/overlay.css">
     <link rel="stylesheet" href="css/overlay-1440.css" id="size1440" disabled>
 </head>
-<body data-layout-scene="draft" data-skin-slots="overlayBottom:.pick-section">
+<body data-layout-scene="draft" data-skin-slots="overlayBottom:.pick-section,overlayFront:.pick-front">
     <div class="overlay-container">
         <!-- Bottom Section: Pick Phase -->
         <div data-layout="banner" class="pick-section" data-watermark-slot>
@@ -147,6 +147,8 @@
                     </div>
                 </div>
             </div>
+            <!-- ชั้นหน้า: ภาพพื้นใสทับการ์ด (data-skin-slots overlayFront) กรอบจึงยังอยู่เหนือภาพฮีโร่ -->
+            <div class="pick-front" aria-hidden="true"></div>
         </div>
     </div>
     

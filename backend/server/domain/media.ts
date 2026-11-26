@@ -119,6 +119,9 @@ export const SKIN_SLOTS = {
   overlayTop1440: 'overlay-top-1440',
   overlayBottom1080: 'overlay-bottom-1080',
   overlayBottom1440: 'overlay-bottom-1440',
+  // a transparent plate drawn OVER the draft cards (2026-11-26): frames that stay visible on top of hero art
+  overlayFront1080: 'overlay-front-1080',
+  overlayFront1440: 'overlay-front-1440',
   resultTop1080: 'result-top-1080',
   resultTop1440: 'result-top-1440',
   resultBottom1080: 'result-bottom-1080',

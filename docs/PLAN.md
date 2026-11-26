@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-11-26: draft bar theme file (export/import) and bar animations, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -1596,3 +1596,20 @@ background slot; its files are outside the repo in `rov overlay project/maesai-g
   `fxSweep 3.6s`, the active slot keeps `activePulse`; the Mae Sai theme exported, its picture deleted, re-imported and drew correctly.
   **Not seen moving**: the browser pane does not composite animations, so how they look needs the user in OBS (refresh cache first).
   The desktop app was not touched and not rebuilt.
+
+**Front layer and an on-air text-style fix (2026-11-26, after 3.4.0-beta.1, uncommitted when written).** User asked for a full
+redesign of the Mae Sai bar using the event logo and mascot, with permission to change anything.
+- **New skin slots `overlayFront1080` / `overlayFront1440`** (`SKIN_SLOTS`, `SKIN_FILES` in `overlay-size.js`, editor label
+  "Front layer"): a transparent picture on `.pick-front`, a new element inside the draft banner (both overlay HTML files, z 38: over
+  the cards and hero art, under the light sweep). The background plate sits behind the cards, so a frame drawn there vanished as soon
+  as a hero was picked; frames, corner brackets and the mascot now go in the front plate. Theme files carry it (`THEME_IMAGE_SLOTS`).
+- **Bug fixed (pre-existing since 3.3.0's text styling):** `overlay-layout.js` declared `depthOf` after `if (!editing) return;`, and
+  `applyText` sorts with it, so in OBS any page with **two or more text-styled parts threw a TDZ error and no text style reached air**
+  (they only worked with the editor open). Moved up beside `partByKey`; a test pins the order.
+- The redesign itself is outside the repo: `rov overlay project/maesai-games-2569/skin-v3.html` (both plates, canvas),
+  `v3-back-1080.png`, `v3-front-1080.png`, `maesai-draft-theme-v3.json`. It hides the tournament text (the logo badge says it), shrinks
+  the team boxes to 0.85 and moves them 9px outward around the mascot, styles score/timer/title/names/ban labels, and leaves the sky
+  strip's right side free for the watermark (`placeInBanner` moved it centre when the match title was put there; kept clear).
+- Verified: 525 backend tests, `typecheck:web`, `npm run check`; in a browser on a throwaway backend with heroes picked and banned:
+  frames stay over the art, the text styles apply without `?edit=1` (glows measured), the watermark stays at banner x 1337 across a
+  fresh load, and the v3 file re-imports (2 images). Not seen in OBS; 1440p plates not made.

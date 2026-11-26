@@ -60,6 +60,14 @@
     const parts = () => Array.from(document.querySelectorAll('[data-layout]'));
     /** @type {(key: string) => HTMLElement | null} */
     const partByKey = (key) => document.querySelector(`[data-layout="${key}"]`);
+    // Here, not with the editor code below: applyText sorts by it on every page, and OBS (no ?edit=1)
+    // returns before the editor part runs. Declared down there, two styled parts threw a TDZ error
+    // in OBS and no text style reached air (found 2026-11-26).
+    const depthOf = (el) => {
+        let d = 0;
+        for (let p = el.parentElement; p; p = p.parentElement) if (p.dataset && p.dataset.layout) d++;
+        return d;
+    };
     const entryOf = (key) => ({ x: 0, y: 0, s: 1, h: false, ...(layout[key] || {}) });
     const isDefault = (e) => e.x === 0 && e.y === 0 && e.s === 1 && !e.h && !(e.tx && Object.keys(e.tx).length) && !e.k;
 
@@ -681,11 +689,6 @@
         }
     }
 
-    const depthOf = (el) => {
-        let d = 0;
-        for (let p = el.parentElement; p; p = p.parentElement) if (p.dataset && p.dataset.layout) d++;
-        return d;
-    };
     /** @type {(el: HTMLElement | null) => HTMLElement | null} */
     const parentPart = (el) => (el && el.parentElement && el.parentElement.closest('[data-layout]')) || null;
 

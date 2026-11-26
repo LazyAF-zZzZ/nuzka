@@ -27,8 +27,9 @@ export const THEME_FORMAT = 'nuzka-draft-theme';
 export const THEME_VERSION = 1;
 export const THEME_MAX_FILE_BYTES = 64 * 1024 * 1024;
 
-// The draft page reads only these image slots (data-skin-slots="overlayBottom:..." plus its texture).
-export const THEME_IMAGE_SLOTS = ['overlayBottom1080', 'overlayBottom1440', 'textureDraft'] as const;
+// The draft page reads only these image slots (data-skin-slots: the plate behind the cards, the one in
+// front of them, and its texture).
+export const THEME_IMAGE_SLOTS = ['overlayBottom1080', 'overlayBottom1440', 'overlayFront1080', 'overlayFront1440', 'textureDraft'] as const;
 export type ThemeImageSlot = typeof THEME_IMAGE_SLOTS[number];
 
 // Theme keys the draft overlay paints with (see the style editor's PAGES.draft). Shared colours also
