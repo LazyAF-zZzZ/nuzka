@@ -52,7 +52,7 @@ export function plansFor(env) {
   return PLANS.map((plan) => {
     const price = Number(env[plan.variable] || plan.satang);
     if (!Number.isInteger(price) || price < 2000) throw new Error(`${plan.variable} must be whole satang, at least 2000`);
-    return { id: plan.id, months: plan.months, price, productName: plan.productName };
+    return { id: plan.id, months: plan.months, price, defaultPrice: plan.satang, productName: plan.productName };
   });
 }
 
@@ -77,7 +77,9 @@ async function buy(url, env, fetcher, lang) {
       label: { type: 'custom', custom: lang === 'th' ? 'ชื่อบนคีย์ (ทีม / รายการ / ชื่อคุณ)' : 'Name on your key (team, event or you)' },
       text: { maximum_length: 50 }
     }],
-    metadata: { product: PRODUCT, plan: plan.id, months: String(months) },
+    // satang: the price charged, so /done can check the payment against it even after the
+    // price changes (a lost key must stay recoverable when the plan costs more today).
+    metadata: { product: PRODUCT, plan: plan.id, months: String(months), satang: String(price) },
     locale: lang === 'th' ? 'th' : 'en',
     success_url: `${origin}/done?session_id={CHECKOUT_SESSION_ID}&lang=${lang}`,
     cancel_url: `${origin}/cancelled?lang=${lang}`
@@ -95,7 +97,11 @@ async function done(url, env, fetcher, lang) {
 
   // The amount must cover the price of the plan the session says it is for. That is what ties
   // the length of the key to the money: a 1-month payment cannot be presented as a year.
-  if (session.metadata?.product !== PRODUCT || !plan || session.currency !== 'thb' || !(session.amount_total >= plan.price)) {
+  // The price is the one this session was made with, never today's: only this shop (with the
+  // secret key) writes metadata. Sessions from before metadata.satang were all sold at the
+  // PLANS table's prices.
+  const owed = plan && (Number(session.metadata?.satang) || plan.defaultPrice);
+  if (session.metadata?.product !== PRODUCT || !plan || session.currency !== 'thb' || !(session.amount_total >= owed)) {
     return html(errorPage(lang, 'notOurs'), 403);
   }
   if (session.payment_status !== 'paid') return html(waitingPage(lang), 202);

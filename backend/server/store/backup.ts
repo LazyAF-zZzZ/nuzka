@@ -26,12 +26,9 @@ import { fontsForBackup, restoreFont } from './font-files';
 import type { ImageExt, SkinSlot } from '../domain/media';
 import {
   SKIN_DIR, LOGO_DIR, SKIN_SLOTS, IMAGE_EXTS, isSkinSlot, isTeamLogoId,
-  teamLogoFilePath, skinFilePath, removeTeamLogoFiles, removeSkinFiles
+  teamLogoFilePath, skinFilePath, removeTeamLogoFiles
 } from '../domain/media';
 import { USER_MEDIA_DIR } from '../config';
-
-
-export type RestoreMode = 'merge' | 'replace';
 
 export interface RestoreReport {
   teamsAdded: number;
@@ -43,12 +40,12 @@ export interface RestoreReport {
   logosWritten: number;
   skinsWritten: number;
   fontsWritten: number;
-  mode: RestoreMode;
 }
 
 export interface BackupStore {
   exportAll(appVersion: string): BackupFile;
-  restore(file: BackupFile, mode: RestoreMode): RestoreReport;
+  // Adds back only what is missing here; never overwrites or deletes anything current.
+  restore(file: BackupFile): RestoreReport;
   /** อะไรอยู่ในเครื่องตอนนี้บ้าง ใช้เทียบกับไฟล์ก่อนถามยืนยัน */
   existing(): { teamIds: Set<string>; tournamentIds: Set<string> };
 }
@@ -131,18 +128,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     hasTeam: db.prepare('SELECT 1 AS n FROM teams WHERE id = ?'),
     hasTournament: db.prepare('SELECT 1 AS n FROM tournaments WHERE id = ?'),
     hasMatch: db.prepare('SELECT 1 AS n FROM matches WHERE id = ?'),
-    hasGame: db.prepare('SELECT 1 AS n FROM games WHERE id = ?'),
-    wipe: [
-      'DELETE FROM game_players',
-      'DELETE FROM game_slots',
-      'DELETE FROM games',
-      'DELETE FROM matches',
-      'DELETE FROM tournament_teams',
-      'DELETE FROM tournaments',
-      'DELETE FROM team_players',
-      'DELETE FROM teams',
-      'DELETE FROM live_match'
-    ]
+    hasGame: db.prepare('SELECT 1 AS n FROM games WHERE id = ?')
   };
 
   function collect(): BackupData {
@@ -276,7 +262,10 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     return { teams, tournaments, matches, games, logos, skins, fonts: fonts.fonts, fontsLeftOut: fonts.leftOut, state: null };
   }
 
-  function writeImages(data: BackupData): { logos: number; skins: number } {
+  // Only logos of teams this restore added, and only backgrounds this PC does not have:
+  // a merge must never replace an image the operator changed after the backup was taken
+  // (a different extension would also leave the team's logo_ext pointing at a deleted file).
+  function writeImages(data: BackupData, addedTeams: ReadonlySet<string>): { logos: number; skins: number } {
     let logosWritten = 0;
     let skinsWritten = 0;
 
@@ -284,7 +273,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     fs.mkdirSync(SKIN_DIR, { recursive: true });
 
     Object.entries(data.logos).forEach(([teamId, image]) => {
-      if (!isTeamLogoId(teamId)) return;
+      if (!isTeamLogoId(teamId) || !addedTeams.has(teamId)) return;
       // ลบของเดิมทุกนามสกุลก่อน ไม่งั้นทีมที่เคยเป็น .jpg แล้วไฟล์สำรองเป็น .png
       // จะเหลือสองไฟล์ แล้วตัวเลือกภาพจะหยิบอันเก่าตามลำดับที่ค้นหา
       removeTeamLogoFiles(teamId);
@@ -294,8 +283,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     });
 
     Object.entries(data.skins).forEach(([slot, image]) => {
-      if (!isSkinSlot(slot)) return;
-      removeSkinFiles(slot);
+      if (!isSkinSlot(slot) || findImage(SKIN_DIR, SKIN_SLOTS[slot])) return;
       const target = assertInsideMediaDir(skinFilePath(slot, image.ext));
       fs.writeFileSync(target, Buffer.from(image.bytes, 'base64'));
       skinsWritten += 1;
@@ -342,24 +330,22 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     //
     // ภาพเขียนหลังฐานผ่านแล้ว ไฟล์ภาพย้อนกลับไม่ได้เหมือนแถวในฐาน
     // เขียนทีหลังจึงแปลว่าถ้าฐานพัง จะยังไม่มีไฟล์ไหนถูกแตะเลย
-    restore(file, mode) {
+    restore(file) {
       const data = file.data;
       const report: RestoreReport = {
         teamsAdded: 0, teamsSkipped: 0,
         tournamentsAdded: 0, tournamentsSkipped: 0,
         matchesAdded: 0, gamesAdded: 0,
-        logosWritten: 0, skinsWritten: 0, fontsWritten: 0,
-        mode
+        logosWritten: 0, skinsWritten: 0, fontsWritten: 0
       };
+      const addedTeams = new Set<string>();
 
       const has = (stmt: typeof q.hasTeam, id: string) => Boolean(stmt.get(id));
 
       db.exec('BEGIN');
       try {
-        if (mode === 'replace') q.wipe.forEach((sql) => db.exec(sql));
-
         data.teams.forEach((team) => {
-          if (mode === 'merge' && has(q.hasTeam, team.id)) { report.teamsSkipped += 1; return; }
+          if (has(q.hasTeam, team.id)) { report.teamsSkipped += 1; return; }
           q.insertTeam.run(
             team.id, team.name, team.tag, team.logoV, team.logoExt,
             team.createdAt, team.updatedAt
@@ -367,6 +353,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
           team.players.forEach((p) => {
             q.insertPlayer.run(team.id, p.slot, p.name, p.position, p.isCaptain ? 1 : 0);
           });
+          addedTeams.add(team.id);
           report.teamsAdded += 1;
         });
 
@@ -376,7 +363,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         );
 
         data.tournaments.forEach((t) => {
-          if (mode === 'merge' && has(q.hasTournament, t.id)) {
+          if (has(q.hasTournament, t.id)) {
             report.tournamentsSkipped += 1;
             return;
           }
@@ -433,7 +420,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         throw error;
       }
 
-      const written = writeImages(data);
+      const written = writeImages(data, addedTeams);
       report.logosWritten = written.logos;
       report.skinsWritten = written.skins;
       report.fontsWritten = writeFonts(data);

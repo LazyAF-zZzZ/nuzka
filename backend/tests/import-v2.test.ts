@@ -107,7 +107,6 @@ test('a v2 folder imports into v3, and v2 is left exactly as it was', async () =
     assert.strictEqual(done.body.report.matchesAdded, 1);
     assert.strictEqual(done.body.report.gamesAdded, 1);
     assert.strictEqual(done.body.report.logosWritten, 1);
-    assert.strictEqual(done.body.report.mode, 'merge');
 
     // The data is really here now.
     const teams = await request(base, 'GET', '/api/teams');

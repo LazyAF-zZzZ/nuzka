@@ -14,7 +14,8 @@
 //  - A backup identical to the newest one is not written (the index keeps a fingerprint).
 //  - An EMPTY state (no teams, no tournaments) is never written. If data disappears again,
 //    empty backups must not push the good ones out of the rotation.
-// The newest 30 are kept.
+// The newest 30 are kept, plus the last one of each day for 14 days: on a busy day a backup
+// a minute fills 30 in half an hour, and a mistake noticed after lunch must still be undoable.
 //
 // Timers start in start() only, never in createApp(), so tests never write backups on
 // their own.
@@ -31,6 +32,8 @@ import { onDataChange, notifyData } from './sync';
 import { loadJson, writeJson } from '../lib/json';
 
 export const KEEP = 30;
+const DAILY_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const AFTER_CHANGE_MS = 60 * 1000;
 const EVERY_MS = 15 * 60 * 1000;
 const NAME = /^auto-\d{8}-\d{6}(-\d+)?\.json$/;
@@ -143,17 +146,31 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
       name, at: now, reason, fingerprint: print, bytes: Buffer.byteLength(text),
       teams: s.teams, tournaments: s.tournaments, matches: s.matches, drafts: s.drafts
     };
-    const kept = [entry, ...existing].sort((a, b) => b.at - a.at);
-    for (const old of kept.slice(KEEP)) {
+    const all = [entry, ...existing].sort((a, b) => b.at - a.at);
+    const kept = toKeep(all, now);
+    for (const old of all) {
+      if (kept.includes(old)) continue;
       try { fs.rmSync(path.join(backupDir(), old.name), { force: true }); } catch { /* next time */ }
     }
-    writeJson(indexPath(), kept.slice(0, KEEP));
+    writeJson(indexPath(), kept);
     checkpoint();
     return { written: true, entry };
   } catch (error) {
     console.warn(`Automatic backup failed: ${(error as Error).message}`);
     return { written: false, skipped: 'failed', error: (error as Error).message };
   }
+}
+
+// Newest first in, newest first out: the newest KEEP, plus each day's newest for DAILY_DAYS.
+// Days are UTC days, the same calendar as the file names.
+function toKeep(newestFirst: AutoBackupEntry[], now: number): AutoBackupEntry[] {
+  const days = new Set<string>();
+  return newestFirst.filter((e, i) => {
+    const day = new Date(e.at).toISOString().slice(0, 10);
+    const dayNewest = !days.has(day);
+    days.add(day);
+    return i < KEEP || (dayNewest && now - e.at < DAILY_DAYS * DAY_MS);
+  });
 }
 
 // Folds the WAL into the main file. TRUNCATE also empties the WAL, so the main file alone
@@ -183,7 +200,7 @@ export function restoreBackup(name: string): { report: RestoreReport } | { error
   if (read.error !== undefined) return { error: read.error, status: 400 };
 
   takeBackup('before-restore');
-  const report = getStores().backup.restore(read.file, 'merge');
+  const report = getStores().backup.restore(read.file);
   notifyData({ topic: 'teams' });
   notifyData({ topic: 'tournaments' });
   notifyData({ topic: 'fonts' });

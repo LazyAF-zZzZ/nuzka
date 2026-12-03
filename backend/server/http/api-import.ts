@@ -70,7 +70,7 @@ export function importRoutes(): Router {
     let report;
     try {
       // Merge only. A v2 import must never be able to wipe what is already here.
-      report = getStores().backup.restore(checked.file, 'merge');
+      report = getStores().backup.restore(checked.file);
     } catch (error) {
       res.status(500).json({ error: `Import failed: ${(error as Error).message}` });
       return;

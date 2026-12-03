@@ -143,7 +143,7 @@ test('API: list and restore', async () => {
   const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   try {
     const list = await (await fetch(`${base}/api/backup/auto`)).json() as { folder: string; backups: { name: string; teams: number; fingerprint?: string }[] };
-    assert.strictEqual(list.backups.length, auto.KEEP);
+    assert.strictEqual(list.backups.length, auto.listBackups().length);
     assert.ok(list.folder.endsWith('backups'));
     assert.strictEqual(list.backups[0].fingerprint, undefined, 'internals stay internal');
 
@@ -157,4 +157,29 @@ test('API: list and restore', async () => {
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+test('past the newest 30, the last backup of each day is kept for 14 days', () => {
+  const s = getStores();
+  // A year past the real clock: earlier tests' backups (and the API test's before-restore one,
+  // stamped with the real time) are all far older than 14 days by then.
+  const DAY = 24 * 60 * 60 * 1000;
+  const base = (Math.floor(Date.now() / DAY) + 365) * DAY + 12 * 60 * 60 * 1000; // noon UTC, so 35 minutes stay on one day
+  const day = (n: number, minute = 0) => base + n * DAY + minute * 60 * 1000;
+  // Day 10 and day 20 each get one backup, then day 30 gets 35 busy minutes.
+  for (const n of [10, 20]) {
+    s.teams.create({ name: `Day ${n}` });
+    assert.ok(auto.takeBackup('change', day(n)).written);
+  }
+  for (let i = 0; i < 35; i++) {
+    s.teams.create({ name: `Busy ${i}` });
+    auto.takeBackup('change', day(30, i));
+  }
+  const kept = auto.listBackups();
+  const days = kept.map((e) => new Date(e.at).toISOString().slice(0, 10));
+  assert.strictEqual(days.filter((d) => d === new Date(day(30)).toISOString().slice(0, 10)).length, auto.KEEP);
+  assert.ok(days.includes(new Date(day(20)).toISOString().slice(0, 10)), 'day 20 is 10 days old: kept');
+  assert.ok(!days.includes(new Date(day(10)).toISOString().slice(0, 10)), 'day 10 is 20 days old: gone');
+  assert.strictEqual(kept.length, auto.KEEP + 1);
+  assert.strictEqual(fs.readdirSync(auto.backupDir()).filter((f) => f.startsWith('auto-')).length, kept.length, 'no file left behind');
 });

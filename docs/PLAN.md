@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-03: audit fixes to backups and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -520,7 +520,8 @@ docs/v2/            v2's plan, guide and notes, for reference
   (`sync.onDataChange`, new), every 15 min, on clean shutdown (`lifecycle.shutdown`), and before
   any restore. Never written when identical to the newest (sha256 fingerprint in
   `backups/index.json`, rebuilt from the files if lost) or when there are no teams and no
-  tournaments, so an empty moment can never evict good backups. Newest 30 kept. Every backup ends
+  tournaments, so an empty moment can never evict good backups. Newest 30 kept, plus each UTC day's
+  newest for 14 days (2026-12-03). Every backup ends
   with `PRAGMA wal_checkpoint(TRUNCATE)`, so the main file is complete: the loss happened because
   the main file had not been written since 07:31 and the data lived only in the WAL. No backup
   creates a database that does not exist yet. API: `GET /api/backup/auto` (list, no
@@ -1617,3 +1618,22 @@ redesign of the Mae Sai bar using the event logo and mascot, with permission to 
 ### Draft theme library (2026-11-26)
 
 User asked for themes to "sync or replace built-in" and a place that keeps every theme uploaded once. Style tab > Themes now lists **Nuzka built-in** (applies an empty theme file, so the sanitisers' defaults are the one source of the default look) and every stored theme with Use / Update (write the current look over it: the "sync") / Export / Delete, plus Save current look, Import (always added to the list, then asks to use it) and Export current. Stored as `<DATA_DIR>/draft-themes/<id>.json` in the export format, with a new optional `name` field (old files read as ''). Routes in `server/http/api-draft-theme.ts`, store in `server/store/draft-themes.ts`, test in `tests/draft-theme.test.ts`. Open: the library is not in backups; listing reads every file whole (fine for a handful of themes).
+
+### Audit fixes (2026-12-03, app UNRELEASED, version not bumped; key shop deployed by the user the same day)
+
+From a whole-repo audit of v3. Four fixes, each with a test:
+- **Bug, data loss: a merge restore overwrote current images.** `store/backup.ts` `writeImages` wrote every logo and
+  overlay background in the file, deleting the current ones first, even for teams the restore skipped. A logo changed
+  after the backup (say .png to .jpg) was replaced by the old one, and the team's `logo_ext` then pointed at a deleted
+  file: logo gone on air. Now only logos of teams the restore added are written, and a background only when this PC has
+  none. Test: "merge never replaces the logo or background of what is already here".
+- **Restore is merge only.** The `replace` mode wiped every table without a before-restore backup and nothing sent it
+  (desktop and `home.js` both send `mode: 'merge'`, which is now ignored). Gone: `RestoreMode`, the wipe queries, the
+  replace branch in `api-backup.ts`, `report.mode` (and `Mode` in the desktop's `RestoreReport`). The rollback test now
+  breaks the restore with a duplicated player slot.
+- **Backups: each day's newest is kept for 14 days** beside the newest 30 (`toKeep` in `services/auto-backup.ts`). A busy
+  day writes one a minute, so 30 alone covered half an hour.
+- **Key shop: a price rise no longer locks old buyers out of `/done`.** `buy` writes `metadata.satang` (the price charged);
+  `done` checks `amount_total` against it, and sessions without it against the `PLANS` table's price (what every key so far
+  was sold at), never today's variable. Test: "a price rise does not lock out people who paid the old price".
+Verified: 527 backend tests, 21 shop tests, `dotnet build` clean. Not clicked through in the app.

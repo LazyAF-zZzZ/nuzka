@@ -14,7 +14,7 @@ process.env.ROV_USER_DATA_DIR = path.join(TMP, 'data');
 process.env.ROV_USER_MEDIA_DIR = path.join(TMP, 'media');
 process.env.CONTROL_TOKEN = '';
 
-const { LOGO_DIR, teamLogoFilePath } = require('../server/domain/media') as
+const { LOGO_DIR, teamLogoFilePath, skinFilePath } = require('../server/domain/media') as
   typeof import('../server/domain/media');
 
 import { openDatabase } from '../server/store/db';
@@ -152,7 +152,7 @@ test('a backup restores onto an empty machine and nothing is missing', () => {
   // เครื่องใหม่ ว่างเปล่า และผ่านตัวอ่านไฟล์เหมือนที่ผู้ใช้นำเข้าจริง
   const target = build();
   const parsed = must(readBackup(JSON.parse(JSON.stringify(file))).file);
-  const report = target.backup.restore(parsed, 'merge');
+  const report = target.backup.restore(parsed);
 
   assert.strictEqual(report.teamsAdded, 4);
   assert.strictEqual(report.tournamentsAdded, 1);
@@ -186,8 +186,8 @@ test('restoring the same backup twice does not duplicate anything', () => {
   const file = must(readBackup(JSON.parse(JSON.stringify(s.backup.exportAll('x')))).file);
 
   const fresh = build();
-  fresh.backup.restore(file, 'merge');
-  const second = fresh.backup.restore(file, 'merge');
+  fresh.backup.restore(file);
+  const second = fresh.backup.restore(file);
 
   assert.strictEqual(second.teamsAdded, 0);
   assert.strictEqual(second.teamsSkipped, 4, 'the second pass recognised them all');
@@ -207,31 +207,43 @@ test('merge keeps what is already here', () => {
 
   const target = build();
   const mine = must(target.teams.create({ name: 'MY OWN TEAM' }).team);
-  target.backup.restore(file, 'merge');
+  target.backup.restore(file);
 
   assert.ok(target.teams.get(mine.id), 'my team is still here');
   assert.strictEqual(target.teams.list().length, 5, 'four imported plus mine');
   target.db.close();
 });
 
-// กู้แบบแทนที่ คือทางของ "เครื่องเก่าพัง" ต้องได้ของในไฟล์เป๊ะๆ ไม่มีของเก่าปน
-test('replace leaves exactly what the file held', () => {
+// A merge after the operator changed a logo must keep the new logo. The backup's old one
+// once replaced it, and with a different extension the team pointed at a deleted file.
+test('merge never replaces the logo or background of what is already here', () => {
   const s = build();
-  populate(s);
+  const made = populate(s);
   const file = must(readBackup(JSON.parse(JSON.stringify(s.backup.exportAll('x')))).file);
+  // The backup also carries an overlay background.
+  file.data.skins = { ...file.data.skins, overlayTop1080: { ext: 'png', bytes: PNG.toString('base64') } };
   s.db.close();
+  fs.rmSync(LOGO_DIR, { recursive: true, force: true });
 
+  // This PC already has the team, with a newer logo of another type, and its own background.
   const target = build();
-  must(target.teams.create({ name: 'STALE TEAM' }).team);
-  must(target.tournaments.create({ name: 'Stale Cup', format: 'single_elim', bestOf: 1 }).tournament);
+  const restoredOnce = target.backup.restore(file);
+  assert.strictEqual(restoredOnce.logosWritten, 1);
+  assert.strictEqual(restoredOnce.skinsWritten, 1, 'a background missing here is added');
+  fs.rmSync(teamLogoFilePath(made.logoTeam, 'png'));
+  const newer = Buffer.from('newer logo');
+  fs.writeFileSync(teamLogoFilePath(made.logoTeam, 'jpg'), newer);
+  target.teams.setLogo(made.logoTeam, { v: 9, ext: 'jpg' });
+  const background = skinFilePath('overlayTop1080', 'png');
+  fs.writeFileSync(background, 'mine');
 
-  const report = target.backup.restore(file, 'replace');
+  const report = target.backup.restore(file);
 
-  assert.strictEqual(report.mode, 'replace');
-  assert.strictEqual(target.teams.list().length, 4, 'the stale team is gone');
-  assert.ok(!target.teams.list().some((t) => t.name === 'STALE TEAM'));
-  assert.strictEqual(target.tournaments.list().length, 1);
-  assert.strictEqual(must(target.tournaments.list()[0]).name, 'Season Cup');
+  assert.strictEqual(report.logosWritten, 0);
+  assert.strictEqual(report.skinsWritten, 0);
+  assert.deepStrictEqual(fs.readFileSync(teamLogoFilePath(made.logoTeam, 'jpg')), newer, 'the newer logo is untouched');
+  assert.ok(!fs.existsSync(teamLogoFilePath(made.logoTeam, 'png')), 'the old logo did not come back');
+  assert.strictEqual(fs.readFileSync(background, 'utf8'), 'mine', 'my background is untouched');
   target.db.close();
 });
 
@@ -248,17 +260,20 @@ test('a restore that fails partway leaves the database untouched', () => {
   const target = build();
   const mine = must(target.teams.create({ name: 'KEEP ME' }).team);
 
-  // ทีมสองใบที่ id เดียวกันในไฟล์เดียว ใบที่สองจะชน PRIMARY KEY
+  // The last team in the file lists the same player slot twice: its second insert hits
+  // the PRIMARY KEY after the other teams are already written.
+  const last = must(file.data.teams[file.data.teams.length - 1]);
+  const twice = { ...last, players: [...last.players, must(last.players[0])] };
   const broken = {
     ...file,
-    data: { ...file.data, teams: [...file.data.teams, must(file.data.teams[0])] }
+    data: { ...file.data, teams: [...file.data.teams.slice(0, -1), twice] }
   };
 
-  assert.throws(() => target.backup.restore(broken, 'replace'), /UNIQUE|constraint/i);
+  assert.throws(() => target.backup.restore(broken), /UNIQUE|constraint/i);
 
-  // replace ล้างของเก่าไปแล้วก่อนจะล้ม ทรานแซกชันต้องย้อนกลับมาให้ครบ
-  assert.ok(target.teams.get(mine.id), 'the rollback put my data back');
-  assert.strictEqual(target.teams.list().length, 1);
+  // The teams written before the failure must be rolled back too.
+  assert.ok(target.teams.get(mine.id), 'my data is still here');
+  assert.strictEqual(target.teams.list().length, 1, 'nothing from the file stayed');
   target.db.close();
 });
 
@@ -297,7 +312,7 @@ test('the side played and the players in each row survive a backup and restore',
   source.db.close();
 
   const target = build();
-  target.backup.restore(must(readBackup(JSON.parse(JSON.stringify(file))).file), 'merge');
+  target.backup.restore(must(readBackup(JSON.parse(JSON.stringify(file))).file));
   assert.strictEqual(must(target.games.get(made.gameId)).sidesSwapped, true, 'the side played survives');
   assert.deepStrictEqual(players(target), before, 'and so does every player in every row');
   target.db.close();
@@ -312,7 +327,7 @@ test('a backup made before sides and players were recorded still restores, with 
   raw.data.games.forEach((g) => { delete g.sidesSwapped; delete g.players; });
 
   const target = build();
-  const report = target.backup.restore(must(readBackup(raw).file), 'merge');
+  const report = target.backup.restore(must(readBackup(raw).file));
   assert.ok(report.gamesAdded >= 1);
   assert.strictEqual(must(target.games.get(made.gameId)).sidesSwapped, null, 'unknown, not guessed');
   assert.deepStrictEqual(target.games.playersFor(made.gameId), []);

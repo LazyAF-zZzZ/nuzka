@@ -14,14 +14,9 @@ import path from 'path';
 import express, { Router } from 'express';
 import { ROOT_DIR } from '../config';
 import { readBackup, summarise, MAX_FILE_BYTES } from '../domain/backup';
-import type { RestoreMode } from '../store/backup';
 import { getStores } from '../store/index';
 import { requireControl } from './auth';
 import { notifyData } from '../services/sync';
-import { getState, setState, emitState } from '../store/live-state';
-import { defaultState, sanitizeState } from '../domain/match';
-import { carryOverSettings } from '../domain/settings';
-import { releaseLiveMatch } from '../services/live-match';
 import { backupDir, listBackups, restoreBackup } from '../services/auto-backup';
 
 // อ่านผ่าน ROOT_DIR ของ config ไม่ใช่นับ ../ เอาเอง
@@ -96,33 +91,21 @@ export function backupRoutes(): Router {
   });
 
   router.post('/api/backup/restore', requireControl, bigJson, (req, res) => {
-    const body = (req.body || {}) as { file?: unknown; mode?: unknown };
+    // Always a merge: adds what is missing, never deletes or overwrites what is here.
+    // A "mode" in the body is ignored (older pages still send mode: 'merge').
+    const body = (req.body || {}) as { file?: unknown };
     const result = readBackup(body.file);
     if (result.error !== undefined) {
       res.status(400).json({ error: result.error });
       return;
     }
 
-    // ค่าเริ่มต้นคือ merge ตั้งใจ 'replace' ลบของที่มีอยู่ทั้งหมด
-    // ค่าที่อ่านไม่ออกต้องตกมาที่ตัวเลือกที่ไม่ทำลายอะไร ไม่ใช่ตัวที่ทำลาย
-    const mode: RestoreMode = body.mode === 'replace' ? 'replace' : 'merge';
-
     let report;
     try {
-      report = getStores().backup.restore(result.file, mode);
+      report = getStores().backup.restore(result.file);
     } catch (error) {
       res.status(500).json({ error: `Restore failed: ${(error as Error).message}` });
       return;
-    }
-
-    // เขียนทับทุกอย่างแล้ว แมตช์ที่ค้างอยู่บนจออาจไม่มีอยู่อีกต่อไป
-    // ปล่อยตัวชี้ทิ้งและล้างกระดานให้เป็นค่าเริ่มต้น ดีกว่าให้หน้า Control
-    // บอกว่ากำลังคุมคู่ที่เพิ่งถูกลบไป
-    if (mode === 'replace') {
-      releaseLiveMatch();
-      const previous = getState();
-      setState(carryOverSettings(sanitizeState({ ...defaultState }), previous));
-      emitState();
     }
 
     notifyData({ topic: 'teams' });

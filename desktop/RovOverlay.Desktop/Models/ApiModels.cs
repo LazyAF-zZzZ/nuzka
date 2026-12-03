@@ -129,7 +129,6 @@ public sealed record RestoreReport(
     int GamesAdded,
     int LogosWritten,
     int SkinsWritten,
-    string? Mode,
     int FontsWritten = 0);
 
 // ---- Importing a v2 installation ------------------------------------------

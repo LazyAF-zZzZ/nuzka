@@ -194,6 +194,7 @@ test('each plan asks Stripe for its own amount, name and length', async () => {
     assert.strictEqual(sent.get('line_items[0][price_data][unit_amount]'), String(want.satang), id);
     assert.strictEqual(sent.get('metadata[plan]'), id);
     assert.strictEqual(sent.get('metadata[months]'), String(want.months), id);
+    assert.strictEqual(sent.get('metadata[satang]'), String(want.satang), id);
     assert.ok(sent.get('line_items[0][price_data][product_data][name]').startsWith('Nuzka supporter'), id);
   }
 });
@@ -226,6 +227,21 @@ test('the length comes from the plan, not from the months written in the session
   const session = paidSession({ amount_total: 15900, metadata: { product: PRODUCT, plan: 'month', months: '12' } });
   const key = keyIn(await (await get(`/done?session_id=${SESSION}`, fakeStripe(session))).text());
   assert.strictEqual(backend.readKey(key).claims.expires, '2026-11-05', 'a month, whatever the metadata says');
+});
+
+test('a price rise does not lock out people who paid the old price', async () => {
+  const dearer = { ...env, PRICE_SATANG: '19900' };
+  const sessions = {
+    'made with the price in it': paidSession({ metadata: { product: PRODUCT, plan: 'month', months: '1', satang: '15900' } }),
+    'made before the price was stored': paidSession({ metadata: { product: PRODUCT, plan: 'month', months: '1' } })
+  };
+  for (const [name, session] of Object.entries(sessions)) {
+    const reply = await handle(new Request(`https://keys.example/done?session_id=${SESSION}`), dearer, fakeStripe(session));
+    assert.strictEqual(reply.status, 200, name);
+    assert.ok(backend.readKey(keyIn(await reply.text())).ok, name);
+  }
+  const short = paidSession({ amount_total: 15000, metadata: { product: PRODUCT, plan: 'month', months: '1', satang: '15900' } });
+  assert.strictEqual((await get(`/done?session_id=${SESSION}`, fakeStripe(short))).status, 403, 'paid less than it was made for');
 });
 
 test('an unknown plan in a session is refused', async () => {
