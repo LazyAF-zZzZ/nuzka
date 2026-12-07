@@ -1,21 +1,5 @@
 [
   {
-    "id": "update-3-4-0-beta-5",
-    "level": "info",
-    "title": {
-      "th": "รุ่นทดสอบ Nuzka 3.4.0-beta.5 พร้อมแล้ว",
-      "en": "Nuzka 3.4.0-beta.5 (test build) is ready"
-    },
-    "body": {
-      "th": "ใหม่ตั้งแต่ beta.3: เพิ่มภาพเป็นชิ้นส่วนบนแถบดราฟต์ได้ (+ เพิ่มภาพ ในแท็บตำแหน่ง หน้าละ 20 ภาพ วางหลังหรือหน้าการ์ดก็ได้) จัดชิ้นส่วนเป็นกลุ่มแล้วย้ายหรือย่อขยายพร้อมกัน ย่อได้เล็กสุด 5% ไฟล์สำรองเก็บรายการธีมด้วย และแก้ Undo ของภาพ หลังอัปเดต หน้า overlay ใน OBS จะโหลดใหม่เอง ไม่ต้องกด refresh cache อัปเดตได้ที่ปุ่มบนแถบด้านบน ตอนที่ไม่ได้ออกอากาศ ถ้าแถบด้านบนขึ้น beta.5 อยู่แล้ว แปลว่าคุณมีรุ่นนี้แล้ว",
-      "en": "New since beta.3: pictures as parts of the draft bar (+ Add image on the Layout tab, 20 per page, behind or in front of the cards), groups that move and resize parts together, parts down to 5%, the theme list in backups, and fixes to picture Undo. After updating, overlays in OBS reload by themselves, no refresh cache needed. Update from the button in the title bar when you are not on air. If the title bar already says beta.5, you have it."
-    },
-    "url": "https://github.com/LazyAF-zZzZ/nuzka/releases/tag/v3.4.0-beta.5",
-    "minVersion": "3.4.0",
-    "maxVersion": "3.4.0",
-    "expires": "2026-12-31T00:00:00Z"
-  },
-  {
     "id": "update-3-3-1",
     "level": "info",
     "title": {

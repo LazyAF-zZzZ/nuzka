@@ -1823,3 +1823,6 @@ after the user confirms 3.4.0 installs and updates cleanly.
 Nuzka-win-Setup.exe` (the landing page link) answers 200. Testers on beta.5 stay there (the beta channel has nothing newer)
 until they turn off "Test versions too" or a later beta ships. Still to do by the user: install the Setup.exe from Explorer
 and update a 3.3.1 copy, then push the notices.json entry for 3.3.1 users.
+**beta.5 notice removed (2026-12-07, after 3.4.0 shipped):** `update-3-4-0-beta-5` targeted min = max `3.4.0`, and since
+`Versions.Compare` ignores `-beta.N`, stable 3.4.0 users would have been told a test build was ready. Lesson: a notice
+for a beta must be taken down before the matching stable version ships, or the app must learn to compare prerelease tags.
