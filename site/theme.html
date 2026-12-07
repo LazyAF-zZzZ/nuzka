@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นำเข้าธีมแถบดราฟต์ – Nuzka | Import a draft bar theme</title>
+<meta name="description" content="วิธีนำเข้าไฟล์ธีมของแถบดราฟต์ใน Nuzka ทีละขั้นพร้อมภาพ. How to import a draft bar theme file in Nuzka, step by step.">
+<link rel="canonical" href="https://lazyaf-zzzz.github.io/nuzka/theme.html">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --bg: #0b1220; --panel: #121b2e; --line: #22304d; --text: #e8edf7; --muted: #93a0bb; --accent: #c8232d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif; }
+  a { color: var(--text); }
+  a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+  header a { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  header strong { font-size: 20px; }
+  h1 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.2; margin: 48px 0 6px; }
+  h2 { font-size: 22px; margin: 0; display: flex; align-items: center; gap: 12px; }
+  .en { color: var(--muted); font-size: 15px; margin: 2px 0 0; }
+  h2 + .en { margin-left: 48px; }
+  .no { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 18px; }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: 0; }
+  .shots { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 18px; }
+  figure { margin: 0; }
+  figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+  figcaption { margin-top: 6px; font-size: 15px; }
+  .key { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; white-space: nowrap; }
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><a href="./"><img src="favicon.png" alt="" width="36" height="36"><strong>Nuzka</strong></a></div>
+</header>
+
+<main class="wrap">
+  <h1>นำเข้าธีมแถบดราฟต์</h1>
+  <p class="en">Import a draft bar theme · Nuzka 3.4.0 or newer</p>
+
+  <section>
+    <h2><span class="no">1</span>กด <span class="key">ลิงก์ OBS</span> แล้วกด <span class="key">แก้ไข</span></h2>
+    <p class="en">OBS sources, then Edit next to Overlay 1080p</p>
+    <div class="shots">
+      <figure><img src="shots/theme/theme-1-app.png" alt="Nuzka title bar: OBS sources button, and Edit next to Overlay 1080p" width="1080" height="300"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span><span class="key">สไตล์</span> → <span class="key">ธีม</span> → <span class="key">นำเข้า…</span></h2>
+    <p class="en">Style → Themes → Import…, then pick the .json file and press OK</p>
+    <div class="shots">
+      <figure><img src="shots/theme/theme-2-import.png" alt="Layout editor: Style tab, Themes section, Import button" width="480" height="910"></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>เสร็จ ธีมอยู่ในรายการ</h2>
+    <p class="en">Done: the theme is in the list and on the bar</p>
+    <div class="shots">
+      <figure><img src="shots/theme/theme-3-list.png" alt="Theme list with the imported theme in use" width="480" height="211" loading="lazy"></figure>
+    </div>
+    <div class="shots">
+      <figure><img src="shots/theme/theme-4-before.jpg" alt="Draft bar with Nuzka's built-in look" width="1400" height="311" loading="lazy"><figcaption>ก่อน <span class="en">· before</span></figcaption></figure>
+      <figure><img src="shots/theme/theme-4-after.jpg" alt="The same draft bar with the imported theme" width="1400" height="311" loading="lazy"><figcaption>หลัง <span class="en">· after</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>กลับหน้าเดิม: <span class="key">ใช้</span> ที่ แบบเดิมของ Nuzka</h2>
+    <p class="en">Back to the original: Use on "Nuzka built-in"</p>
+    <div class="shots">
+      <figure><img src="shots/theme/theme-5-builtin.png" alt="Use button on the Nuzka built-in row" width="480" height="211" loading="lazy"></figure>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><a href="./">← Nuzka</a></div>
+</footer>
+</body>
+</html>
