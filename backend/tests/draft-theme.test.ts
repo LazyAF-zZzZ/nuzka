@@ -169,6 +169,64 @@ test('API: export, wipe the look, import puts every piece back', async () => {
   assert.strictEqual((await again.json() as { fontsAdded: number }).fontsAdded, 0, 'importing twice does not duplicate the font');
 });
 
+test('image and group parts: kept only on added parts, with a known file type and member keys', () => {
+  const layout = require('../server/domain/layout') as typeof import('../server/domain/layout');
+  const img = layout.sanitizeLayoutEntry({ x: 3, y: 0, s: 1, h: false, k: true, im: { e: 'webp', v: 5, l: 'front' } });
+  assert.deepStrictEqual(img?.im, { e: 'webp', v: 5, l: 'front' });
+  assert.strictEqual(layout.sanitizeLayoutEntry({ x: 3, y: 0, s: 1, h: false, im: { e: 'webp', v: 5 } })?.im, undefined, 'a page part is never a picture');
+  assert.strictEqual(layout.sanitizeLayoutEntry({ k: true, im: { e: 'exe', v: 5 } })?.im, undefined);
+  assert.strictEqual(layout.sanitizeLayoutEntry({ k: true, im: { e: 'png', v: 5 } })?.im?.l, 'back');
+  const grp = layout.sanitizeLayoutEntry({ k: true, gm: ['banner', 'banner', 'grp-2', 'image-1', 'Bad Key'] });
+  assert.deepStrictEqual(grp?.gm, ['banner', 'image-1'], 'no duplicates, no group in a group, slugs only');
+  assert.ok(layout.isLayoutImageKey('image-20') && !layout.isLayoutImageKey('image-21') && !layout.isLayoutImageKey('image-0'));
+  ['overlay.html', 'overlay-1440.html'].forEach((page) => {
+    const html = fs.readFileSync(path.join(PUBLIC, page), 'utf8');
+    assert.ok(/class="pick-section"[^>]*data-layout-art/.test(html), `${page}: pictures sit in the banner, so 1080p and 1440p match`);
+  });
+});
+
+test('API: an image part uploads, travels in a theme file, and comes back after a wipe', async () => {
+  const up = (key: string, type: string, body: Buffer, q = '') =>
+    fetch(`${base}/api/layout-image/draft/${key}${q}`, { method: 'POST', headers: { 'content-type': type }, body });
+  assert.strictEqual((await up('banner', 'image/png', PNG)).status, 400, 'only image-N names');
+  assert.strictEqual((await up('image-1', 'image/png', GIF)).status, 400, 'bytes must match the type');
+  const ok = await up('image-1', 'image/png', PNG, '?layer=back');
+  assert.strictEqual(ok.status, 200);
+  const state = getState();
+  state.layout.draft = { ...state.layout.draft, 'grp-1': { x: 5, y: 0, s: 1, h: false, k: true, gm: ['image-1', 'score'] } };
+  state.layout.draft['image-1'] = { ...state.layout.draft['image-1']!, x: 40 };
+  assert.deepStrictEqual({ ...state.layout.draft['image-1']!.im, v: 1 }, { e: 'png', v: 1, l: 'back' });
+  const served = await fetch(`${base}/images/layout/draft-image-1.png`);
+  assert.strictEqual(served.headers.get('x-content-type-options'), 'nosniff');
+  assert.ok(Buffer.from(await served.arrayBuffer()).equals(PNG));
+
+  // replacing keeps where it is and its layer
+  await up('image-1', 'image/gif', GIF);
+  const replaced = getState().layout.draft!['image-1']!;
+  assert.strictEqual(replaced.x, 40);
+  assert.strictEqual(replaced.im!.e, 'gif');
+  assert.strictEqual(replaced.im!.l, 'back');
+  assert.strictEqual((await fetch(`${base}/images/layout/draft-image-1.png`)).status, 404, 'the old type is removed');
+
+  const file = await (await fetch(`${base}/api/draft-theme`)).json() as import('../server/domain/draft-theme').DraftThemeFile;
+  assert.strictEqual(file.layoutImages['image-1']?.ext, 'gif');
+  assert.deepStrictEqual(file.layout['grp-1']?.gm, ['image-1', 'score'], 'groups travel inside the layout');
+
+  getState().layout = {};
+  fs.rmSync(media.LAYOUT_IMAGE_DIR, { recursive: true, force: true });
+  const put = await fetch(`${base}/api/draft-theme`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(file) });
+  assert.strictEqual(put.status, 200);
+  const back = getState().layout.draft!['image-1']!;
+  assert.strictEqual(back.x, 40);
+  assert.ok(back.im!.v > replaced.im!.v, 'a new stamp, so OBS loads the picture again');
+  assert.ok(Buffer.from(await (await fetch(`${base}/images/layout/draft-image-1.gif`)).arrayBuffer()).equals(GIF));
+
+  // a part whose picture is missing from the file is dropped, not left pointing at nothing
+  const read = theme.readDraftTheme({ ...file, layoutImages: {} });
+  assert.ok(read.error === undefined && read.file.layout['image-1'] === undefined);
+  getState().layout = {};
+});
+
 test('API: theme library keeps imports, switches between them, syncs, and Built-in restores the default look', async () => {
   const state = getState();
   const json = { 'content-type': 'application/json' };

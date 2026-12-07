@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-07: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-07: image parts ("+ Add image") and groups in the layout editor, UNRELEASED (see "Image parts and groups" at the end). Before that the same day: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -401,6 +401,12 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
+
+- **Image parts and groups need the user's eyes in OBS** (2026-12-07). Checked in the Browser pane only. Not built
+  on purpose: one picture repeated on every pick card (card frames stay in the front plate), entrance/loop effects
+  on pictures (text has them), stretching a picture out of its aspect. A grouped part that changes size by itself
+  (a longer team name) is not re-measured until the next edit (`shortcut:` in `measureGroups`); it only matters in a
+  resized group.
 
 - **Draft bar animations need the user's eyes in OBS** (2026-11-26). Presets were checked by computed style only.
 
@@ -1680,3 +1686,84 @@ use, and allowed any change. Panel only; nothing about what reaches OBS changed.
 Verified: 531 backend tests, `typecheck:web`, `npm run check`; clicked through the draft page in Thai and the VS page in
 English on a throwaway backend (`--port 3918`, temp data), no console errors. Not seen inside the app's Design screen
 or OBS by the user yet.
+
+### Image parts and groups in the layout editor (2026-12-07, UNRELEASED, version not bumped)
+
+Why: the Mae Sai Games 2569 theme draws its mascot, logo badge and gold frames into two flat 1920x430 plates
+(`maesai-games-2569/skin-v3.html`), so nothing in them can be moved, hidden or fixed inside Nuzka; every fix is a
+re-render by hand. Added text (2026-10-05, above) made the theme's words editable; this does the same for its pictures.
+
+Design (follows added text; nothing new where an existing piece fits):
+- **Storage:** an image part is a layout entry like `text-N`: key `image-N` (up to 20 per page), `k: true`, plus
+  `im: { e, v, l }` in `server/domain/layout.ts`: `e` the file type (`IMAGE_EXTS`), `v` a version stamp for cache
+  busting, `l` the layer, `back` or `front`. `sanitizeLayoutEntry` keeps `im` only with a known type and a positive
+  stamp. Position, size, hide, undo, reset all and the OBS echo are the existing `updateLayout` path, unchanged.
+- **Size:** the picture is drawn at its own pixel size in 1080p pixels and the existing `s` (20%-400%, corner
+  handles) scales it, so the aspect is always locked. A sharp 1440p picture comes from uploading it at twice the size
+  and setting 50%. No separate width/height and no stretching.
+- **File:** `POST /api/layout-image/:scene/:key` (raw body, `validateUpload` + magic bytes, `SKIN_MAX_BYTES` 8 MB)
+  writes `<USER_MEDIA_DIR>/layout-images/<scene>-<key>.<ext>` (scene and key are layout slugs, so the name never comes
+  from typed text), removes the same part's file in another type, sets the entry and emits state. Served read-only at
+  `/images/layout/` with `nosniff`, like `/images/skins`. Deleting a part keeps its file so Undo still works; the next
+  upload under that key overwrites it (at most 20 files per page).
+- **Where it is drawn (`overlay-layout.js`, applied with or without the editor):** inside the page's art host,
+  `[data-layout-art]`, else the 1080p stage (`STAGES`). On the draft pages the art host is the banner `.pick-section`
+  (attribute added in both `overlay.html` and `overlay-1440.html`), the same 1920x430 box the plates fill, so an image
+  moves with the banner and 1440p gets it through the stage's `scale(4/3)` exactly like the plates. Origin is the
+  centre of that box, centred by `translate: calc(-50% + x)` as added text is. **Back** is the host's first child with
+  no z-index: over the background plate, under the cards, bans, logos and score (all positioned later in the banner).
+  **Front** is z-index 39: over the cards, hero art and the front plate (38), under the light sweep.
+- **Editor:** "+ Add image" beside "+ Add text" opens a file picker, uploads, selects the new part. A selected image
+  part shows Replace picture, a Layer choice (Behind the cards / Above the cards) and Delete. Parts list names them
+  "Image 1", "Image 2". Thai and English strings.
+- **Theme file:** `buildDraftTheme` gains `layoutImages: { [key]: BackupImage }` (read from the files of draft entries
+  that have `im`); `readDraftTheme` checks each with `readImage(.., SKIN_MAX_BYTES)` and fails the whole file on a bad
+  one (the existing rule); an entry whose picture is missing loses its part. `applyTheme` writes them and stamps a new
+  `v`. No `THEME_VERSION` bump: an older file has no `layoutImages`, and an older Nuzka drops the unknown `im` field
+  and simply shows no image. The theme library and backups store theme files as they are, so they carry images free.
+  The live layout is not in backups (it never was), so nothing changes there.
+- **Tests:** sanitiser (`im` kept/dropped, layer default), upload route (bad type, bad key, file written, entry set),
+  theme round trip with an image part (export, wipe, import, same picture back), and a test that both draft HTML files
+  mark the art host.
+- **Then, as proof:** rebuild the Mae Sai theme with the mascot (`mascot.webp`) and the logo badge (`logo.webp`) as
+  image parts and the plates re-rendered without them (`skin-v3.html`).
+
+Answers (2026-12-07): card frames and woven strips **stay in the front plate** ("a picture on every pick card" is a
+later feature); **20 image parts per page, 8 MB each**; and **grouping, of Nuzka's own parts too**.
+
+Grouping design (built-in parts cannot leave their place in the page, so a group holds no elements):
+- A group is a layout entry `grp-N` (up to 20 per page; `group-N` is already the standings page's own groups) with `k: true` and `gm`, the keys of its members (up to 40,
+  layout slugs, no group in a group). It has its own x/y/s/h. A part belongs to one group at most.
+- `overlay-layout.js` draws an invisible, click-through box for each group in the 1080p stage, the size of its members
+  together. Moving, resizing or hiding that box is the ordinary single-part path (drag, corner handles, arrows, X/Y,
+  H, eye, undo), so the editor needs nothing new for it. Each member is drawn with the group's change added on top of
+  its own: moved by the group's x/y plus `(s-1)` times its distance from the box centre, and scaled by the group's `s`.
+  Members inside another member (the banner and a logo in it) take the change once, through the outer one.
+- Member positions are measured only when a member's own entry or the membership changes, with transitions off for
+  that instant (the first-load trick), so the per-second state updates on air never re-measure.
+- Editor: the selection card gets a "Group" box (none / Group N / + New group). Clicking a grouped part on the picture
+  selects its group; the parts list still selects a single member. Leaving a group or deleting it keeps every member
+  where it is on screen (the group's change is written into each member).
+- Applied in OBS too (no `?edit=1` needed), like text styles. Theme files carry groups inside `layout.draft`.
+
+**Built (2026-12-07)**, as designed above, plus:
+- **Size floor 20% -> 5%** (`LAYOUT_SCALE_RANGE`, the X/Y/size box, corner handles), for every part: the Mae Sai
+  mascot file is 1195x2000 and has to be drawn ~124 px wide. A test pins the new floor.
+- **Reset on an added part keeps it.** It used to send "as designed", which deleted an added text outright (bug since
+  3.3.0); now it keeps `k`, `tx`, `im` and `gm` and only zeroes x/y/s/h.
+- The picture element marks its layer as `data-nz-layer`, not `data-layer` (that is the editor's select).
+- Pictures in a theme that lose their file are dropped on import; importing any theme deletes the draft page's
+  `image-N` files first, so pictures of the previous theme never linger.
+- Verified: 533 backend tests (was 531: sanitiser + upload/replace/theme round trip; `supporter.test.ts` banner
+  regex loosened for the new `data-layout-art` attribute), `typecheck:web`, `npm run check`. On a throwaway backend
+  (`ROV_USER_*_DIR` temp folders, port 3918, stopped by PID) in the Browser pane: upload, size/X/Y, layer switch
+  (front = z 39, last child; back = first child), group of a picture and the built-in `score` moved +100/-50 and
+  scaled 1.5x with both members following exactly and the score's own entry untouched, click on a grouped part
+  selects the group and drags it, Ungroup keeps everything in place, Undo restores the group, `/overlay` and
+  `/overlay-1440` without the editor place every part identically in 1080p units, Thai strings, no console errors.
+  Not seen in OBS; the file picker itself (`+ Add image`, Replace picture) was not clicked, its route was.
+- **Proof, Mae Sai v5** (outside the repo, `rov overlay project/maesai-games-2569/`): `skin-v5.html` is v3's drawing
+  with the mascot and the logo badge taken out of the plates; `renderV5()` writes `v5-back/front-1080/1440.png` and
+  the two parts at 2x (`v5-part-mascot.png` front layer, `v5-part-badge.png` back layer, both at 50%).
+  `maesai-draft-theme-v5.json` ("Mae Sai Games 2569 v5") imported on the throwaway backend puts the mascot at
+  banner x 875-1047, y 0-252 and the badge at 432-782, 0-102, exactly where the plates drew them, at 1080p and 1440p.

@@ -71,12 +71,97 @@
     const entryOf = (key) => ({ x: 0, y: 0, s: 1, h: false, ...(layout[key] || {}) });
     const isDefault = (e) => e.x === 0 && e.y === 0 && e.s === 1 && !e.h && !(e.tx && Object.keys(e.tx).length) && !e.k;
 
-    function applyPart(el, entry) {
+    // override: { key, entry } for a group being dragged (its entry is not in layout yet), or { none: true } to draw a
+    // member without its group's change while measuring.
+    function applyPart(el, entry, override) {
+        const isGroup = el.classList.contains('nz-group');
+        const fx = isGroup ? null : groupFx(el.dataset.layout || '', override);
+        const x = entry.x + (fx ? fx.dx : 0);
+        const y = entry.y + (fx ? fx.dy : 0);
+        const s = entry.s * (fx ? fx.k : 1);
         // A part the operator added is centred by its own translate (-50%), so its offset rides on top of that.
-        if (el.hasAttribute('data-nz-custom')) el.style.translate = `calc(-50% + ${entry.x}px) calc(-50% + ${entry.y}px)`;
-        else el.style.translate = entry.x || entry.y ? `${entry.x}px ${entry.y}px` : '';
-        el.style.scale = entry.s !== 1 ? String(entry.s) : '';
-        el.toggleAttribute('data-layout-hidden', entry.h);
+        if (el.hasAttribute('data-nz-custom') && !isGroup) el.style.translate = `calc(-50% + ${x}px) calc(-50% + ${y}px)`;
+        else el.style.translate = x || y ? `${x}px ${y}px` : '';
+        el.style.scale = s !== 1 ? String(s) : '';
+        el.toggleAttribute('data-layout-hidden', entry.h || !!(fx && fx.h));
+        // a group's box moved: its members follow at once (a drag sends the server only every 80 ms)
+        if (isGroup) {
+            const key = el.dataset.layout || '';
+            ((layout[key] && layout[key].gm) || []).forEach((m) => {
+                const member = partByKey(m);
+                if (member && m !== dragKey) applyPart(member, entryOf(m), { key, entry });
+            });
+        }
+    }
+
+    // ---------------------------------------------------------------- groups
+    //
+    // User's request (2026-12-07): parts grouped, Nuzka's own included. Those cannot leave their place in the page, so a
+    // group (grp-N, entry.gm = member keys) holds no elements. Its box (.nz-group, invisible) spans its members and is
+    // moved, resized and hidden like any part; each member is drawn with that change added to its own: moved by the
+    // group's x/y plus (s - 1) times its distance from the box centre, and scaled by s. Where members sit is measured
+    // only when a member's own entry or the membership changes, so the timer's updates on air never measure.
+    let geo = {};          // group key -> { box: {left, top, width, height} in stage px, members: { key: {cx, cy, f} } }
+    let geoSig = '';
+    const groupOfKey = (key) => Object.keys(layout).find((g) => !!layout[g].gm && layout[g].gm.includes(key));
+
+    function groupFx(key, override) {
+        if (override && override.none) return null;
+        const g = groupOfKey(key);
+        const m = g && geo[g] && geo[g].members[key];
+        if (!m) return null;
+        const ge = override && override.key === g ? override.entry : entryOf(g);
+        const b = geo[g].box;
+        const ox = m.cx === null ? 0 : (ge.s - 1) * (m.cx - (b.left + b.width / 2));
+        const oy = m.cy === null ? 0 : (ge.s - 1) * (m.cy - (b.top + b.height / 2));
+        return { dx: (ge.x + ox) / m.f, dy: (ge.y + oy) / m.f, k: ge.s, h: ge.h };
+    }
+
+    // True when it turned transitions off for the measuring; applyAll turns them back on once everything is placed.
+    function measureGroups() {
+        const host = stageHost();
+        const groups = Object.keys(layout).filter((g) => layout[g].gm);
+        // shortcut: a member that changes size on its own (a longer team name) is not re-measured; that only shifts a
+        // resized group's members a little, until the next edit. Measure on every update if it ever shows on air.
+        const sig = JSON.stringify(groups.map((g) => [g, layout[g].gm, layout[g].gm.map((m) => layout[m] || 0)])) + parts().length;
+        if (sig === geoSig || !host) return false;
+        geoSig = sig;
+        geo = {};
+        if (!groups.length) return false;
+        const html = document.documentElement;
+        const was = html.hasAttribute('data-layout-settling');
+        html.setAttribute('data-layout-settling', '');
+        groups.forEach((g) => layout[g].gm.forEach((m) => {
+            const el = partByKey(m);
+            if (el) applyPart(el, entryOf(m), { none: true });
+        }));
+        const sr = host.getBoundingClientRect();
+        const sk = sr.width / (host.offsetWidth || 1) || 1;
+        groups.forEach((g) => {
+            const els = layout[g].gm.map(partByKey).filter(Boolean);
+            const members = {};
+            let box = null;
+            els.forEach((el) => {
+                // inside another member: it already moves with that one
+                if (els.some((other) => other !== el && other.contains(el))) return;
+                const parent = el.parentElement;
+                const pr = parent ? parent.getBoundingClientRect() : sr;
+                const f = parent && parent.offsetWidth ? (pr.width / parent.offsetWidth) / sk || 1 : 1;
+                const r = el.getBoundingClientRect();
+                if (!r.width || !r.height) { members[el.dataset.layout] = { cx: null, cy: null, f }; return; }
+                const o = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat);
+                const ox = r.left + (el.offsetWidth && Number.isFinite(o[0]) ? o[0] / el.offsetWidth : 0.5) * r.width;
+                const oy = r.top + (el.offsetHeight && Number.isFinite(o[1]) ? o[1] / el.offsetHeight : 0.5) * r.height;
+                members[el.dataset.layout] = { cx: (ox - sr.left) / sk, cy: (oy - sr.top) / sk, f };
+                const b = { left: (r.left - sr.left) / sk, top: (r.top - sr.top) / sk, right: (r.right - sr.left) / sk, bottom: (r.bottom - sr.top) / sk };
+                box = box ? { left: Math.min(box.left, b.left), top: Math.min(box.top, b.top), right: Math.max(box.right, b.right), bottom: Math.max(box.bottom, b.bottom) } : b;
+            });
+            const b = box || { left: 960, top: 540, right: 960, bottom: 540 };
+            geo[g] = { box: { left: b.left, top: b.top, width: b.right - b.left, height: b.bottom - b.top }, members };
+            const el = partByKey(g);
+            if (el) Object.assign(el.style, { left: b.left + 'px', top: b.top + 'px', width: (b.right - b.left) + 'px', height: (b.bottom - b.top) + 'px' });
+        });
+        return !was;
     }
 
     function nameItems() {
@@ -130,7 +215,10 @@
     document.head.appendChild(textStyleEl);
     // The page's 1080p stage: the box its own sizes are laid out in, which the page scales by 4/3 at 1440p.
     const STAGES = '[data-layout-host], .overlay-container, .result-container, .pv-stage, .st-stage, .mu-stage, .tl-stage, .an-stage, .bc-stage';
-    const stageHost = () => document.querySelector(STAGES);
+    const stageHost = () => /** @type {HTMLElement | null} */ (document.querySelector(STAGES));
+    // Where added pictures go: the page's art box (the draft banner, the box its plates fill, so a picture moves with
+    // the banner), else the stage. Their x/y start at that box's centre.
+    const artHost = () => document.querySelector('[data-layout-art]') || stageHost();
 
     const hasLook = (tx) => !!tx && ['f', 'z', 'w', 'c', 'a', 'ls', 'tt', 'ow', 'sb', 'sx', 'sy', 'g1', 'gs', 'en', 'lp'].some((k) => tx[k] !== undefined);
 
@@ -205,25 +293,44 @@
         if (textStyleEl.textContent !== css) textStyleEl.textContent = css;
     }
 
-    // Parts the operator added: made and removed to match the layout.
+    // Parts the operator added: made and removed to match the layout. Text and groups live in the stage, pictures in
+    // the art box: first child for the back layer (painted before the cards, which come later and are positioned),
+    // z-index 39 for the front (over the cards and the front plate, under the light sweep).
+    const kindOf = (e) => (e.gm ? 'nz-group' : e.im ? 'nz-custom-img' : 'nz-custom-text');
     function syncCustom() {
         const host = stageHost();
+        const art = artHost();
         const wanted = Object.keys(layout).filter((k) => layout[k].k);
         document.querySelectorAll('[data-nz-custom]').forEach((el) => {
-            if (!wanted.includes(/** @type {HTMLElement} */ (el).dataset.layout || '')) el.remove();
+            const key = /** @type {HTMLElement} */ (el).dataset.layout || '';
+            if (!wanted.includes(key) || !el.classList.contains(kindOf(layout[key]))) el.remove();
         });
-        if (!host) return;
+        if (!host || !art) return;
         wanted.forEach((key) => {
-            let el = /** @type {HTMLElement | null} */ (host.querySelector(`[data-nz-custom][data-layout="${key}"]`));
+            const e = layout[key];
+            const kind = kindOf(e);
+            let el = /** @type {HTMLElement | null} */ (document.querySelector(`[data-nz-custom][data-layout="${key}"]`));
             if (!el) {
-                el = document.createElement('div');
-                el.className = 'nz-custom-text';
+                el = document.createElement(e.im ? 'img' : 'div');
+                el.className = kind;
                 el.setAttribute('data-nz-custom', '');
                 el.setAttribute('data-layout', key);
-                host.appendChild(el);
+                // its size is only known once loaded, and its group's box has to include it
+                if (e.im) { el.setAttribute('alt', ''); el.setAttribute('draggable', 'false'); el.addEventListener('load', () => { geoSig = ''; applyAll(); }); }
+                else host.appendChild(el);
             }
-            const words = (layout[key].tx && layout[key].tx.t) || '';
-            if (el.textContent !== words) el.textContent = words;
+            if (e.im) {
+                const layer = e.im.l === 'back' ? 'back' : 'front';
+                if (el.dataset.nzLayer !== layer || el.parentElement !== art) {
+                    el.dataset.nzLayer = layer;
+                    if (layer === 'back') art.prepend(el); else art.appendChild(el);
+                }
+                const src = `/images/layout/${scene}-${key}.${e.im.e}?v=${e.im.v}`;
+                if (el.getAttribute('src') !== src) el.setAttribute('src', src);
+            } else if (!e.gm) {
+                const words = (e.tx && e.tx.t) || '';
+                if (el.textContent !== words) el.textContent = words;
+            }
         });
     }
 
@@ -259,10 +366,15 @@
     function applyAll() {
         refreshText();
         nameItems();
+        const measured = measureGroups();
         parts().forEach((el) => {
             const key = el.dataset.layout;
             if (key !== dragKey) applyPart(el, entryOf(key));
         });
+        if (measured) {
+            void document.documentElement.offsetWidth;   // place everything before transitions come back
+            document.documentElement.removeAttribute('data-layout-settling');
+        }
         releaseClipped();
         // Parts with a transition (pick and ban slots) are only where they end up once it has run.
         setTimeout(releaseClipped, 400);
@@ -286,6 +398,9 @@
             white-space: pre-wrap; text-align: center; z-index: 40; pointer-events: none;
             font: 600 48px/1.2 var(--ov-font-body, Kanit, 'Segoe UI', sans-serif); color: #fff;
             text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55); }
+        .nz-custom-img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
+        .nz-custom-img[data-nz-layer="front"] { z-index: 39; }
+        .nz-group { position: absolute; pointer-events: none; }
         [data-layout-hidden] { visibility: hidden !important; }
         [data-layout-settling] [data-layout] { transition: none !important; }
         [data-layout-overflow] { overflow: visible !important; }
@@ -342,7 +457,8 @@
             'Alt+คลิก หรือปุ่ม "เลือกทั้งกลุ่ม" เลือกกลุ่มที่ครอบชิ้นนั้นอยู่',
             'ปุ่มลูกศร ขยับทีละ 1 px · Shift+ลูกศร ทีละ 10 px',
             'ระหว่างลากจะดูดเข้าขอบและกึ่งกลาง (เส้นสีชมพู) กด Ctrl ค้างไว้เพื่อลากอิสระ',
-            'H ซ่อน/แสดง · Esc เลิกเลือก · Ctrl+Z ย้อนกลับ'
+            'H ซ่อน/แสดง · Esc เลิกเลือก · Ctrl+Z ย้อนกลับ',
+            'คลิกชิ้นที่อยู่ในกลุ่มบนภาพจะเลือกทั้งกลุ่ม เลือกชิ้นเดียวได้จากรายการด้านล่าง'
         ],
         tabLayout: 'ตำแหน่ง', tabStyle: 'สไตล์',
         snap: 'ดูดเข้าเส้นนำ',
@@ -367,7 +483,12 @@
         fxDuration: 'ความเร็ว (ms)', fxDelay: 'หน่วง (ms)', fxPreview: 'ดูตัวอย่าง', fxLoop: 'เล่นวน',
         fxLp: { pulse: 'เต้นตุบๆ', shimmer: 'แสงวิ่งผ่าน', float: 'ลอยขึ้นลง', flicker: 'กะพริบ' }, fxPeriod: 'รอบ (วินาที)',
         fxNote: 'เอฟเฟกต์ตอนขึ้นจอเล่นเมื่อโหลดหน้าหรือกดดูตัวอย่าง ใน OBS ให้ตั้ง "รีเฟรชเมื่อฉากถูกเปิด" ถ้าอยากให้เล่นทุกครั้งที่ฉากขึ้น', addText: '+ เพิ่มข้อความ', deleteText: 'ลบ', newText: 'ข้อความใหม่',
-        confirmDelete: 'ลบข้อความนี้ใช่ไหม', noHost: 'หน้านี้ยังเพิ่มข้อความเองไม่ได้', customName: 'ข้อความ'
+        confirmDelete: 'ลบข้อความนี้ใช่ไหม', noHost: 'หน้านี้ยังเพิ่มข้อความเองไม่ได้', customName: 'ข้อความ',
+        addImage: '+ เพิ่มภาพ', imageName: 'ภาพ', replaceImage: 'เปลี่ยนภาพ', confirmDeleteImage: 'ลบภาพนี้ใช่ไหม',
+        imagesFull: 'หน้านี้มีภาพครบ 20 ภาพแล้ว', uploadFailed: 'อัปโหลดภาพไม่สำเร็จ: ',
+        layer: 'ชั้น', layerBack: 'หลังการ์ดและโลโก้', layerFront: 'หน้าการ์ดและภาพฮีโร่',
+        group: 'กลุ่ม', groupNone: 'ไม่อยู่ในกลุ่ม', groupNew: '+ กลุ่มใหม่', groupName: 'กลุ่มของฉัน', ungroup: 'ยกเลิกกลุ่ม',
+        groupsFull: 'หน้านี้มีกลุ่มครบ 20 กลุ่มแล้ว'
     } : {
         title: 'Edit overlay layout', scene: {
             draft: 'Draft overlay', result: 'Result', teams: 'Team list', analytics: 'Stats board',
@@ -382,7 +503,8 @@
             'Alt+click or "Select group" picks the group around it',
             'Arrow keys move 1 px · Shift+arrow 10 px',
             'Parts snap to edges and centres (pink lines); hold Ctrl to drag freely',
-            'H hide/show · Esc deselect · Ctrl+Z undo'
+            'H hide/show · Esc deselect · Ctrl+Z undo',
+            'Clicking a grouped part on the picture selects its group; pick a single member from the list below'
         ],
         tabLayout: 'Layout', tabStyle: 'Style',
         snap: 'Snap to guides',
@@ -407,7 +529,12 @@
         fxDuration: 'Speed (ms)', fxDelay: 'Delay (ms)', fxPreview: 'Preview', fxLoop: 'Loop',
         fxLp: { pulse: 'Pulse', shimmer: 'Shimmer', float: 'Float', flicker: 'Flicker' }, fxPeriod: 'Period (s)',
         fxNote: 'An entrance plays when the page loads or when you press Preview. In OBS, tick "Refresh browser when scene becomes active" if you want it every time the scene comes up.', addText: '+ Add text', deleteText: 'Delete', newText: 'New text',
-        confirmDelete: 'Delete this text?', noHost: 'Adding your own text is not available on this page yet', customName: 'Text'
+        confirmDelete: 'Delete this text?', noHost: 'Adding your own text is not available on this page yet', customName: 'Text',
+        addImage: '+ Add image', imageName: 'Image', replaceImage: 'Replace picture', confirmDeleteImage: 'Delete this picture?',
+        imagesFull: 'This page already has 20 pictures', uploadFailed: 'Could not upload the picture: ',
+        layer: 'Layer', layerBack: 'Behind the cards and logos', layerFront: 'In front of the cards and hero art',
+        group: 'Group', groupNone: 'No group', groupNew: '+ New group', groupName: 'My group', ungroup: 'Ungroup',
+        groupsFull: 'This page already has 20 groups'
     };
 
     const NAMES = th ? {
@@ -449,6 +576,8 @@
             const words = ((layout[key].tx && layout[key].tx.t) || '').replace(/\s+/g, ' ').trim();
             return `${T.customName} ${custom[1]}${words ? ': ' + (words.length > 24 ? words.slice(0, 24) + '…' : words) : ''}`;
         }
+        const added = /^(image|grp)-(\d+)$/.exec(key);
+        if (added && layout[key] && layout[key].k) return `${added[1] === 'image' ? T.imageName : T.groupName} ${added[2]}`;
         const item = /^(team|row|group|tile|game|card)-(\d+)$/.exec(key);
         if (item) return `${ITEMS[item[1]]} ${item[2]}`;
         const m = /^(blue|red)-(.+?)(?:-(\d+))?$/.exec(key);
@@ -537,6 +666,8 @@
         #layout-editor label.le-snap { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; color: #c9ced8; }
         #layout-editor label.le-snap input { width: auto; margin: 0; }
         #layout-editor .le-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+        #layout-editor .le-row[hidden], #layout-editor .le-row label[hidden] { display: none; }
+        #layout-editor .le-row label { display: flex; flex-direction: row; align-items: center; gap: 6px; }
         #layout-editor button { background: #262c35; border: 1px solid #3a424e; border-radius: 5px; padding: 6px 12px;
             cursor: pointer; font-size: 12.5px; white-space: nowrap; }
         #layout-editor button:hover:not(:disabled) { background: #313946; }
@@ -635,7 +766,7 @@
             <div class="le-grid">
                 <label>X <input type="number" data-f="x" step="1"></label>
                 <label>Y <input type="number" data-f="y" step="1"></label>
-                <label><span data-sizelabel></span><input type="number" data-f="s" step="5" min="20" max="400"></label>
+                <label><span data-sizelabel></span><input type="number" data-f="s" step="5" min="5" max="400"></label>
             </div>
             <div class="le-row">
                 <button data-a="parent"></button>
@@ -643,10 +774,20 @@
                 <button data-a="reset"></button>
                 <button data-a="deleteText" class="danger" hidden></button>
             </div>
+            <div class="le-row" data-imgrow hidden>
+                <button data-a="replaceImage"></button>
+                <label><span data-layerlabel></span> <select data-layer>
+                    <option value="back"></option><option value="front"></option></select></label>
+            </div>
+            <div class="le-row" data-grouprow>
+                <label><span data-grouplabel></span> <select data-group></select></label>
+                <button data-a="ungroup" hidden></button>
+            </div>
         </div>
         <div class="le-sec" data-textsec hidden></div>
         </div>
-        <div class="le-partshead"><b data-partstitle></b><button data-a="addText"></button></div>
+        <div class="le-partshead"><b data-partstitle></b><button data-a="addText"></button><button data-a="addImage"></button>
+            <input type="file" data-imagefile accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
         <div class="le-list" data-list></div>
         <div class="le-foot">
             <label class="le-snap"><input type="checkbox" data-snap> <span data-snaplabel></span></label>
@@ -681,6 +822,13 @@
     $('[data-a="resetAll"]').textContent = T.resetAll;
     $('[data-a="addText"]').textContent = T.addText;
     $('[data-a="deleteText"]').textContent = T.deleteText;
+    $('[data-a="addImage"]').textContent = T.addImage;
+    $('[data-a="replaceImage"]').textContent = T.replaceImage;
+    $('[data-a="ungroup"]').textContent = T.ungroup;
+    $('[data-layerlabel]').textContent = T.layer;
+    $('[data-grouplabel]').textContent = T.group;
+    $('[data-layer] option[value="back"]').textContent = T.layerBack;
+    $('[data-layer] option[value="front"]').textContent = T.layerFront;
     $('[data-snaplabel]').textContent = T.snap;
     // เปิดไว้เป็นค่าเริ่มต้น จำค่าไว้ในเบราว์เซอร์นี้ (เป็นความสะดวกของคนแก้ ไม่ใช่ข้อมูลของงาน)
     const snapBox = /** @type {HTMLInputElement} */ ($('[data-snap]'));
@@ -739,7 +887,10 @@
     function undo() {
         const step = undoStack.pop();
         if (!step) return;
-        if (step.all) {
+        if (step.multi) {
+            step.multi.forEach((m) => change(m.key, m.entry, { remember: false }));
+            applyAll();
+        } else if (step.all) {
             Object.keys({ ...layout, ...step.all }).forEach((key) => {
                 change(key, { x: 0, y: 0, s: 1, h: false, ...(step.all[key] || {}) }, { remember: false });
             });
@@ -1041,11 +1192,97 @@
         select(key);
     }
 
+    // Delete an added text, picture or group. A picture's file stays so Undo can bring it back; the next picture
+    // added under the same name overwrites it. A group is ungrouped first, so its members stay where they are.
     function deleteText(key) {
-        if (!key || !entryOf(key).k) return;
-        if (!window.confirm(T.confirmDelete)) return;
-        change(key, { x: 0, y: 0, s: 1, h: false });
+        const e = entryOf(key);
+        if (!key || !e.k) return;
+        if (e.gm) { ungroup(key); return; }
+        if (!window.confirm(e.im ? T.confirmDeleteImage : T.confirmDelete)) return;
+        const g = groupOfKey(key);
+        if (g) setGroup(key, '');
+        change(key, { x: 0, y: 0, s: 1, h: false }, { remember: !g });
+        if (g) { const step = undoStack[undoStack.length - 1]; if (step && step.multi) step.multi.push({ key, entry: e }); }
         select(null);
+    }
+
+    // ------------------------------------------------------------ pictures
+    const imageFile = /** @type {HTMLInputElement} */ ($('[data-imagefile]'));
+    let imageTarget = null;    // the part a picked file goes to; null = a new picture
+    function pickImage(key) {
+        imageTarget = key;
+        imageFile.value = '';
+        imageFile.click();
+    }
+    imageFile.addEventListener('change', async () => {
+        const file = imageFile.files && imageFile.files[0];
+        if (!file) return;
+        let key = imageTarget;
+        if (!key) {
+            let n = 1;
+            while (layout['image-' + n]) n++;
+            if (n > 20) { setStatus(T.imagesFull, true); return; }
+            key = 'image-' + n;
+        }
+        const adding = !layout[key];
+        try {
+            const res = await fetch(`/api/layout-image/${scene}/${key}${adding ? '?layer=front' : ''}`, {
+                method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file
+            });
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(body.error || res.statusText);
+            if (adding) undoStack.push({ key, entry: entryOf(key) });
+            layout[key] = body.entry;
+            applyAll();
+            select(key);
+            setStatus(T.saved, false);
+        } catch (err) {
+            setStatus(T.uploadFailed + /** @type {Error} */ (err).message, true);
+        }
+    });
+
+    // ------------------------------------------------------------ groups (editor side)
+    //
+    // The group's change written into a member's own entry, so leaving the group keeps it where it is on screen.
+    function baked(key) {
+        const e = entryOf(key);
+        const fx = groupFx(key);
+        if (!fx) return e;
+        return { ...e, x: Math.round(e.x + fx.dx), y: Math.round(e.y + fx.dy), s: Math.round(e.s * fx.k * 1000) / 1000, h: e.h || fx.h };
+    }
+
+    // Moves key into group target ('' = none, 'new' = a new group). One undo step for all of it.
+    function setGroup(key, target) {
+        const old = groupOfKey(key);
+        if ((old || '') === target) return;
+        let n = 1;
+        if (target === 'new') {
+            while (layout['grp-' + n]) n++;
+            if (n > 20) { setStatus(T.groupsFull, true); refreshPanel(); return; }
+        }
+        const multi = [];
+        const write = (k, entry) => { multi.push({ key: k, entry: entryOf(k) }); change(k, entry, { remember: false }); };
+        if (old) {
+            write(key, baked(key));
+            const rest = entryOf(old).gm.filter((m) => m !== key);
+            if (rest.length) write(old, { ...entryOf(old), gm: rest });
+            else write(old, { x: 0, y: 0, s: 1, h: false });   // an empty group goes
+        }
+        if (target === 'new') write('grp-' + n, { x: 0, y: 0, s: 1, h: false, k: true, gm: [key] });
+        else if (target) write(target, { ...entryOf(target), gm: [...entryOf(target).gm, key] });
+        undoStack.push({ multi: multi.reverse() });
+        applyAll();
+    }
+
+    function ungroup(g) {
+        const members = entryOf(g).gm || [];
+        const multi = [];
+        members.forEach((m) => { multi.push({ key: m, entry: entryOf(m) }); change(m, baked(m), { remember: false }); });
+        multi.push({ key: g, entry: entryOf(g) });
+        change(g, { x: 0, y: 0, s: 1, h: false }, { remember: false });
+        undoStack.push({ multi: multi.reverse() });
+        select(null);
+        applyAll();
     }
 
     function refreshPanel() {
@@ -1064,11 +1301,28 @@
         $('[data-a="hide"]').textContent = entry && entry.h ? T.show : T.hide;
         $('[data-a="reset"]').disabled = !selected || isDefault(entry);
         const isCustom = !!entry && !!entry.k;
-        $('[data-a="deleteText"]').hidden = !isCustom;
+        const isGroup = !!entry && !!entry.gm;
+        $('[data-a="deleteText"]').hidden = !isCustom || isGroup;
         $('[data-a="hide"]').hidden = false;
         $('[data-a="addText"]').disabled = !stageHost();
         $('[data-a="addText"]').title = stageHost() ? '' : T.noHost;
+        $('[data-a="addImage"]').disabled = !stageHost();
+        $('[data-a="addImage"]').title = stageHost() ? '' : T.noHost;
+        $('[data-imgrow]').hidden = !(entry && entry.im);
+        const layerSel = /** @type {HTMLSelectElement} */ ($('[data-layer]'));
+        if (entry && entry.im && document.activeElement !== layerSel) layerSel.value = entry.im.l;
+        $('[data-a="ungroup"]').hidden = !isGroup;
+        const groupSel = /** @type {HTMLSelectElement} */ ($('[data-group]'));
+        /** @type {HTMLElement} */ (groupSel.parentElement).hidden = isGroup;
+        if (selected && !isGroup && document.activeElement !== groupSel) {
+            const opts = [['', T.groupNone], ...Object.keys(layout).filter((g) => layout[g].gm).map((g) => [g, nameOf(g)]), ['new', T.groupNew]];
+            const html = opts.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+            if (groupSel.dataset.html !== html) { groupSel.innerHTML = html; groupSel.dataset.html = html; }
+            groupSel.value = groupOfKey(selected) || '';
+        }
         refreshTextControls();
+        // pictures and groups have no text of their own
+        if (entry && (entry.im || entry.gm)) textSec.hidden = true;
         $('[data-a="undo"]').disabled = undoStack.length === 0;
         $('[data-a="resetAll"]').disabled = Object.keys(layout).length === 0;
 
@@ -1162,8 +1416,10 @@
         };
         const stage = body.getBoundingClientRect();
         add(stage, true);
+        const members = ((layout[el.dataset.layout || ''] || {}).gm || []).map(partByKey).filter(Boolean);
         parts().forEach((other) => {
             if (other === el || el.contains(other) || other.contains(el) || other.hasAttribute('data-layout-hidden')) return;
+            if (members.some((m) => m === other || m.contains(other) || other.contains(m))) return;
             const r = other.getBoundingClientRect();
             if (r.width < 2 || r.height < 2) return;
             add(r, false);
@@ -1239,7 +1495,7 @@
         const vx = drag.cx - drag.fx;
         const vy = drag.cy - drag.fy;
         const along = ((ev.clientX - drag.fx) * vx + (ev.clientY - drag.fy) * vy) / (vx * vx + vy * vy || 1);
-        const [min, max] = [0.2, 4];
+        const [min, max] = [0.05, 4];
         let s = Math.min(max, Math.max(min, drag.from.s * along));
         const hit = snapBox.checked && !ev.ctrlKey ? snapScale(s) : null;
         if (hit && hit.s >= min && hit.s <= max) s = hit.s;
@@ -1301,6 +1557,14 @@
         const current = selected ? partByKey(selected) : null;
         if (ev.altKey) el = (current && current.contains(el) ? parentPart(current) : parentPart(el)) || el;
         else if (current && current.contains(el)) el = current;   // keep dragging the chosen group
+        else {
+            // a part in one of the operator's groups (or inside one) selects that group
+            for (let p = el; p; p = parentPart(p)) {
+                const g = groupOfKey(p.dataset.layout || '');
+                const box = g ? partByKey(g) : null;
+                if (box) { el = box; break; }
+            }
+        }
         const key = el.dataset.layout;
         select(key);
         drag = {
@@ -1375,9 +1639,17 @@
                 break;
             }
             case 'hide': change(selected, { ...entryOf(selected), h: !entryOf(selected).h }); break;
-            case 'reset': change(selected, { x: 0, y: 0, s: 1, h: false }); break;
+            case 'reset': {
+                // an added part keeps what makes it exist (it used to be deleted by Reset)
+                const e = entryOf(selected);
+                change(selected, e.k ? { x: 0, y: 0, s: 1, h: false, k: true, tx: e.tx, im: e.im, gm: e.gm } : { x: 0, y: 0, s: 1, h: false });
+                break;
+            }
             case 'undo': undo(); break;
             case 'addText': addText(); break;
+            case 'addImage': pickImage(null); break;
+            case 'replaceImage': pickImage(selected); break;
+            case 'ungroup': ungroup(selected); break;
             case 'previewFx': replayEntrance(selected); break;
             case 'deleteText': deleteText(selected); break;
             case 'resetText': editText((t) => { const keep = t.t; Object.keys(t).forEach((k) => delete t[k]); if (entryOf(selected).k && keep) t.t = keep; }, 'reset'); break;
@@ -1420,12 +1692,18 @@
     panel.addEventListener('change', (ev) => {
         const node = /** @type {HTMLElement} */ (ev.target);
         if (node.dataset && node.dataset.tx) { onTextInput(ev); return; }
+        if (node.matches('[data-layer]') && selected && entryOf(selected).im) {
+            const e = entryOf(selected);
+            change(selected, { ...e, im: { ...e.im, l: /** @type {HTMLSelectElement} */ (node).value } });
+            return;
+        }
+        if (node.matches('[data-group]') && selected) { setGroup(selected, /** @type {HTMLSelectElement} */ (node).value); return; }
         const input = /** @type {HTMLInputElement} */ (ev.target);
         const f = input.dataset && input.dataset.f;
         if (!f || !selected) return;
         const n = Number(input.value);
         if (!Number.isFinite(n)) { refreshPanel(); return; }
-        const value = f === 's' ? Math.min(400, Math.max(20, n)) / 100 : Math.round(n);
+        const value = f === 's' ? Math.min(400, Math.max(5, n)) / 100 : Math.round(n);
         change(selected, { ...entryOf(selected), [f]: value });
     });
 

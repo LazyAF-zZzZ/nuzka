@@ -11,7 +11,10 @@ import express, { Router } from 'express';
 import { APP_VERSION } from '../config';
 import { requireControl } from './auth';
 import { getState, emitState } from '../store/live-state';
-import { SKIN_DIR, SKIN_SLOTS, IMAGE_EXTS, skinFilePath, removeSkinFiles } from '../domain/media';
+import {
+  SKIN_DIR, SKIN_SLOTS, IMAGE_EXTS, skinFilePath, removeSkinFiles, LAYOUT_IMAGE_DIR, layoutImagePath, removeLayoutImageFiles
+} from '../domain/media';
+import { LAYOUT_IMAGE_MAX } from '../domain/layout';
 import type { BackupImage, BackupFont } from '../domain/backup';
 import {
   THEME_IMAGE_SLOTS, THEME_MAX_FILE_BYTES, THEME_FORMAT, THEME_NAME_MAX,
@@ -43,6 +46,13 @@ function currentTheme(name = ''): DraftThemeFile {
     const image = readSlotImage(slot);
     if (image) images[slot] = image;
   });
+  const layoutImages: Record<string, BackupImage> = {};
+  Object.entries(state.layout.draft || {}).forEach(([key, entry]) => {
+    if (!entry.im) return;
+    try {
+      layoutImages[key] = { ext: entry.im.e, bytes: fs.readFileSync(layoutImagePath('draft', key, entry.im.e)).toString('base64') };
+    } catch { /* ไฟล์หาย ไฟล์ธีมจึงไม่มีภาพนี้ ตอนนำเข้าชิ้นนี้ถูกตัดทิ้ง */ }
+  });
   const fontFiles: BackupFont[] = [];
   usedFontIds(effectiveDraftFonts(state.fonts), state.layout.draft || {}).forEach((id) => {
     const font = findFont(id);
@@ -52,7 +62,7 @@ function currentTheme(name = ''): DraftThemeFile {
       fontFiles.push({ id: font.id, name: font.name, thai: font.thai, bytes });
     } catch { /* ไฟล์หายไประหว่างทาง ธีมยังใช้ได้ ตัวอักษรกลับเป็น Kanit */ }
   });
-  return buildDraftTheme(state, images, fontFiles, APP_VERSION, name);
+  return buildDraftTheme(state, images, layoutImages, fontFiles, APP_VERSION, name);
 }
 
 // "แทน" หน้าตาของแถบดราฟต์ทั้งชุด ใช้ทั้งนำเข้า เลือกจากคลัง และกลับไปแบบเดิมของ Nuzka
@@ -77,6 +87,17 @@ function applyTheme(file: DraftThemeFile, fonts: ThemeFont[]): { images: number;
     } else {
       state.skin.slots[slot] = 0;
     }
+  });
+
+  // ชิ้นภาพของธีมก่อนหน้าไม่ค้างอยู่: ลบทุกไฟล์ของหน้าดราฟต์ก่อน แล้วเขียนของธีมนี้ พร้อมเลขเวอร์ชันใหม่ให้ OBS โหลดใหม่
+  for (let n = 1; n <= LAYOUT_IMAGE_MAX; n++) removeLayoutImageFiles('draft', 'image-' + n);
+  fs.mkdirSync(LAYOUT_IMAGE_DIR, { recursive: true });
+  const stamp = Date.now();
+  Object.entries(file.layoutImages).forEach(([key, image]) => {
+    const entry = file.layout[key];
+    if (!entry || !entry.im) return;
+    fs.writeFileSync(layoutImagePath('draft', key, image.ext), Buffer.from(image.bytes, 'base64'));
+    entry.im = { ...entry.im, e: image.ext, v: stamp };
   });
 
   state.theme = { ...state.theme, ...file.theme };

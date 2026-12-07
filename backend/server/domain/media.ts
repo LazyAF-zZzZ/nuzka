@@ -179,6 +179,21 @@ export interface Skin {
 export const SKIN_DIR = path.join(USER_MEDIA_DIR, 'skins');
 export const LOGO_DIR = path.join(USER_MEDIA_DIR, 'team-logos');
 
+// image parts of the layout editor (2026-12-07): <scene>-<key>.<ext>, both checked as layout slugs by the caller
+export const LAYOUT_IMAGE_DIR = path.join(USER_MEDIA_DIR, 'layout-images');
+
+export function layoutImagePath(scene: string, key: string, ext: ImageExt): string {
+  const name = `${scene}-${key}`;
+  if (!isSafeMediaId(name)) throw new Error(`Unsafe layout image name: ${name}`);
+  return path.join(LAYOUT_IMAGE_DIR, `${name}.${ext}`);
+}
+
+export function removeLayoutImageFiles(scene: string, key: string): void {
+  IMAGE_EXTS.forEach((ext) => {
+    try { fs.unlinkSync(layoutImagePath(scene, key, ext)); } catch { /* ไม่มีไฟล์ก็ข้ามไป */ }
+  });
+}
+
 export const SKIN_MAX_BYTES = 8 * 1024 * 1024;
 export const LOGO_MAX_BYTES = 4 * 1024 * 1024;
 export const SKIN_TYPES: Record<string, ImageExt> = {

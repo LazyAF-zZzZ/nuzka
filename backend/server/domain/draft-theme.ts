@@ -16,7 +16,7 @@ import {
 } from './settings';
 import type { Fonts } from './settings';
 import type { SceneLayout } from './layout';
-import { sanitizeSceneLayout } from './layout';
+import { sanitizeSceneLayout, isLayoutImageKey } from './layout';
 import type { BackupImage, BackupFont } from './backup';
 import { readImage, MAX_FONT_BYTES_IN_FILE } from './backup';
 import { SKIN_MAX_BYTES } from './media';
@@ -57,6 +57,8 @@ export interface DraftThemeFile {
   draftShowTag: boolean;
   draftFx: DraftFx;
   images: Partial<Record<ThemeImageSlot, BackupImage>>;
+  // image parts of layout.draft (2026-12-07), by part key; older files have none
+  layoutImages: Record<string, BackupImage>;
   fontFiles: BackupFont[];
 }
 
@@ -117,6 +119,21 @@ export function readDraftTheme(raw: unknown): ReadTheme {
     images[slot] = image;
   }
 
+  const layout = sanitizeSceneLayout(source.layout);
+  const layoutImages: Record<string, BackupImage> = {};
+  const rawLayoutImages = asRecord(source.layoutImages);
+  for (const key of Object.keys(layout)) {
+    const entry = layout[key]!;
+    if (!entry.im) continue;
+    const raw = isLayoutImageKey(key) ? rawLayoutImages[key] : undefined;
+    // a part whose picture did not come with the file is dropped rather than left pointing at nothing
+    if (raw === undefined || raw === null) { delete layout[key]; continue; }
+    const image = readImage(raw, SKIN_MAX_BYTES);
+    if (!image) return { error: `The picture of ${key} in this theme is damaged or not a supported image.` };
+    layoutImages[key] = image;
+    entry.im = { ...entry.im, e: image.ext };
+  }
+
   const fontFiles: ThemeFont[] = [];
   let fontTotal = 0;
   const rawFontFiles = Array.isArray(source.fontFiles) ? source.fontFiles : [];
@@ -141,12 +158,13 @@ export function readDraftTheme(raw: unknown): ReadTheme {
     exportedAt: typeof source.exportedAt === 'string' ? source.exportedAt.slice(0, 40) : '',
     theme: pickTheme(source.theme),
     fonts,
-    layout: sanitizeSceneLayout(source.layout),
+    layout,
     skin: { enabled: skin.enabled === true, showPanels: skin.showPanels !== false },
     texture: source.texture && typeof source.texture === 'object' ? sanitizeTextureSettings(source.texture) : null,
     draftShowTag: source.draftShowTag === true,
     draftFx: sanitizeDraftFx(source.draftFx),
     images,
+    layoutImages,
     fontFiles: fontFiles.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: '' }))
   };
   return { file, fonts: fontFiles };
@@ -162,6 +180,7 @@ export function buildDraftTheme(
   state: { theme: Theme; fonts: Fonts; layout: Record<string, SceneLayout>; skin: { enabled: boolean; showPanels: boolean };
     textures: Partial<Record<string, TextureSettings>>; draftShowTag: boolean; draftFx: DraftFx },
   images: Partial<Record<ThemeImageSlot, BackupImage>>,
+  layoutImages: Record<string, BackupImage>,
   fontFiles: BackupFont[],
   app: string,
   name = '',
@@ -181,6 +200,7 @@ export function buildDraftTheme(
     draftShowTag: state.draftShowTag,
     draftFx: state.draftFx,
     images,
+    layoutImages,
     fontFiles
   };
 }

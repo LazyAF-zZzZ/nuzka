@@ -83,6 +83,7 @@ export function createApp(): Express {
   // หน้าเว็บจึงไม่ต้องรู้ว่าไฟล์จริงย้ายออกไปนอก asar แล้ว
   app.use('/images/team-logos', noSniff, express.static(path.join(USER_MEDIA_DIR, 'team-logos')));
   app.use('/images/skins', noSniff, express.static(path.join(USER_MEDIA_DIR, 'skins')));
+  app.use('/images/layout', noSniff, express.static(path.join(USER_MEDIA_DIR, 'layout-images')));
   // เสียงเอฟเฟกต์ของ overlay ไม่มีก็ไม่เป็นไร express.static บนโฟลเดอร์ที่ยังไม่มี
   // จะปล่อยผ่านไป 404 เฉยๆ ไม่ได้ทำให้เซิร์ฟเวอร์พัง
   app.use('/sounds', express.static(USER_SOUND_DIR));

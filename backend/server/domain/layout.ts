@@ -1,4 +1,6 @@
 import { sanitizeFontFamily } from './settings';
+import type { ImageExt } from './media';
+import { IMAGE_EXTS } from './media';
 
 // Where the operator has moved, resized or hidden parts of an overlay (2026-09-28: the
 // user asked for every element to be draggable to any position).
@@ -59,6 +61,18 @@ export interface LayoutEntry {
   // A text part the operator added. It has no page element of its own, so its entry must be kept
   // even when it sits at its starting spot.
   k?: true;
+  // An image part the operator added (image-N, 2026-12-07). Its file is
+  // <USER_MEDIA_DIR>/layout-images/<scene>-<key>.<e>; v changes on every upload so OBS reloads it.
+  im?: LayoutImage;
+  // A group the operator made (grp-N, 2026-12-07; group-N is taken by the standings page's own groups): the keys of its members, which keep their own entries.
+  // The group's x/y/s/h is added on top of theirs by overlay-layout.js.
+  gm?: string[];
+}
+
+export interface LayoutImage {
+  e: ImageExt;
+  v: number;
+  l: 'back' | 'front';   // behind the cards, or over them and the hero art
 }
 
 export type SceneLayout = Record<string, LayoutEntry>;
@@ -67,8 +81,10 @@ export type Layout = Record<string, SceneLayout>;
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_SCENES = 20;
 const MAX_ENTRIES = 200;
+export const LAYOUT_IMAGE_MAX = 20;
+export const LAYOUT_GROUP_MEMBERS_MAX = 40;
 export const LAYOUT_OFFSET_LIMIT = 3000;
-export const LAYOUT_SCALE_RANGE: [number, number] = [0.2, 4];
+export const LAYOUT_SCALE_RANGE: [number, number] = [0.05, 4];   // 5% (was 20%, 2026-12-07): an added picture is often far bigger than where it goes
 
 export const TEXT_MAX_LENGTH = 200;
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -171,6 +187,20 @@ function num(value: unknown, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function asImage(value: unknown): LayoutImage | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const src = value as Record<string, unknown>;
+  const v = Number(src.v);
+  if (!IMAGE_EXTS.includes(src.e as ImageExt) || !Number.isInteger(v) || v <= 0) return undefined;
+  return { e: src.e as ImageExt, v, l: src.l === 'front' ? 'front' : 'back' };
+}
+
+// Added image and group parts: image-N and group-N, N from 1 to their limit.
+export function isLayoutImageKey(value: unknown): value is string {
+  const m = typeof value === 'string' ? /^image-(\d{1,2})$/.exec(value) : null;
+  return !!m && Number(m[1]) >= 1 && Number(m[1]) <= LAYOUT_IMAGE_MAX;
+}
+
 // null when the entry is "as designed" and should not be stored.
 export function sanitizeLayoutEntry(value: unknown): LayoutEntry | null {
   if (!value || typeof value !== 'object') return null;
@@ -189,7 +219,14 @@ export function sanitizeLayoutEntry(value: unknown): LayoutEntry | null {
   if (Object.is(entry.y, -0)) entry.y = 0;
   const tx = sanitizeTextStyle(source.tx);
   if (tx) entry.tx = tx;
-  if (source.k === true) entry.k = true;
+  if (source.k === true) {
+    entry.k = true;
+    const im = asImage(source.im);
+    if (im) entry.im = im;
+    if (Array.isArray(source.gm)) {
+      entry.gm = [...new Set(source.gm.filter((m) => isLayoutName(m) && !m.startsWith('grp-')))].slice(0, LAYOUT_GROUP_MEMBERS_MAX);
+    }
+  }
   return entry.x === 0 && entry.y === 0 && entry.s === 1 && !entry.h && !entry.tx && !entry.k ? null : entry;
 }
 
