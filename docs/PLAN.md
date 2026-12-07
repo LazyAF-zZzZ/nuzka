@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-07: layout editor panel made easier to read (see "Layout editor panel" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -1649,3 +1649,21 @@ Then the three smaller audit findings (2026-12-04, still UNRELEASED):
 - **Notice links must be http(s).** `NoticeItem.Url` in `Services/Notices.cs` drops anything else, so a notice can't hand
   Windows a `\\host\x.exe` to run.
 Verified: 528 backend tests, `dotnet build` clean. Not clicked through in the app.
+
+### Layout editor panel made easier to read (2026-12-07, UNRELEASED, version not bumped)
+
+User asked for the edit page (`?edit=1`, `overlay-layout.js` + `overlay-style-editor.js`) to be easier to understand and
+use, and allowed any change. Panel only; nothing about what reaches OBS changed. Panel 360 -> 400 px, base text 13 -> 14 px.
+- Header: a one-line save status with a green/red dot instead of a paragraph; the long help paragraph became a folded
+  "How to use and shortcuts" list. Layout/Style tabs are a full-width segmented control under it (`aria-selected` kept).
+- Layout tab: nothing selected shows an empty-state card instead of disabled X/Y boxes; the selection card holds only
+  X/Y/size and the part's buttons. The text styling (about 30 rows) is four folded groups (font/colour/size, outline and
+  shadow, gradient and glow, animation) under a "Text style" heading with its reset button; a blue dot marks a group that
+  has values set. "Snap to guides" moved to the footer beside Undo, since it is not about the selected part. The parts
+  list uses eye icons with a label. Clicking a part on the picture while on the Style tab switches to the Layout tab.
+  Resize handles 10 -> 12 px.
+- Style tab: every section is a folded `<details>`, only the first open, so the whole list of headings fits one screen.
+  Buttons no longer wrap ("Upload…" broke into two lines in the 1080p/1440p image rows).
+Verified: 531 backend tests, `typecheck:web`, `npm run check`; clicked through the draft page in Thai and the VS page in
+English on a throwaway backend (`--port 3918`, temp data), no console errors. Not seen inside the app's Design screen
+or OBS by the user yet.

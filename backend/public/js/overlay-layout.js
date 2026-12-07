@@ -335,14 +335,24 @@
             'team-card': 'การ์ดทีม', prev: 'พิค/แบนเกมก่อน',
             scene: 'ฉากคั่นรายการ', vs: 'หน้า VS', 'lower-third': 'แถบชื่อ', scoreboard: 'สกอร์บอร์ด'
         },
-        help: 'ลากเพื่อย้าย คลิกเลือกชิ้นเล็กสุดที่อยู่ใต้เมาส์ กด "เลือกทั้งกลุ่ม" หรือ Alt+คลิก เพื่อเลือกกลุ่มที่ครอบอยู่ ปุ่มลูกศรขยับทีละ 1 px (Shift = 10 px) ลากกลับใกล้ที่เดิมจะดูดเข้าที่เดิมเอง ลากมุมกรอบเพื่อย่อขยาย ระหว่างลากหรือย่อขยาย ชิ้นส่วนจะดูดเข้าขอบและกึ่งกลางของจอและของชิ้นอื่น พร้อมเส้นนำสีชมพู กด Ctrl ค้างไว้เพื่อลากอิสระ',
+        helpTitle: 'วิธีใช้และคีย์ลัด',
+        help: [
+            'คลิกชิ้นส่วนบนภาพเพื่อเลือก แล้วลากเพื่อย้าย',
+            'ลากมุมกรอบสีฟ้าเพื่อย่อหรือขยาย',
+            'Alt+คลิก หรือปุ่ม "เลือกทั้งกลุ่ม" เลือกกลุ่มที่ครอบชิ้นนั้นอยู่',
+            'ปุ่มลูกศร ขยับทีละ 1 px · Shift+ลูกศร ทีละ 10 px',
+            'ระหว่างลากจะดูดเข้าขอบและกึ่งกลาง (เส้นสีชมพู) กด Ctrl ค้างไว้เพื่อลากอิสระ',
+            'H ซ่อน/แสดง · Esc เลิกเลือก · Ctrl+Z ย้อนกลับ'
+        ],
+        tabLayout: 'ตำแหน่ง', tabStyle: 'สไตล์',
         snap: 'ดูดเข้าเส้นนำ',
-        none: 'ยังไม่ได้เลือก คลิกชิ้นส่วนบน overlay หรือในรายการด้านล่าง',
+        none: 'ยังไม่ได้เลือกชิ้นส่วน', noneHint: 'คลิกที่ภาพทางซ้าย หรือเลือกจากรายการด้านล่าง',
         size: 'ขนาด %', parent: 'เลือกทั้งกลุ่ม', hide: 'ซ่อน', show: 'แสดง', reset: 'คืนที่เดิม',
-        parts: 'ชิ้นส่วน', resetAll: 'คืนค่าเดิมทั้งหน้า', undo: 'ย้อนกลับ (Ctrl+Z)',
+        parts: 'ชิ้นส่วนทั้งหมด', resetAll: 'คืนค่าเดิมทั้งหน้า', undo: 'ย้อนกลับ',
         confirmReset: 'คืนทุกชิ้นส่วนของหน้านี้กลับตำแหน่งเดิมใช่ไหม',
-        saved: 'บันทึกทันทีทุกครั้งที่ย้าย OBS เปลี่ยนตามเลย ปิดแท็บนี้ได้เมื่อเสร็จ',
-        offline: 'ต่อเซิร์ฟเวอร์ไม่ได้ ตอนนี้ยังไม่ได้บันทึก เปิด Nuzka ไว้แล้วลองใหม่',
+        saved: 'บันทึกอัตโนมัติ · OBS เปลี่ยนตามทันที',
+        offline: 'ไม่ได้เชื่อมต่อ Nuzka ยังไม่ได้บันทึก เปิดแอพไว้แล้วลองใหม่',
+        textStyle: 'ปรับแต่งข้อความ', grpText: 'ตัวอักษร สี ขนาด', grpEdge: 'ขอบและเงา', grpFx: 'ไล่สีและเรืองแสง', grpAnim: 'แอนิเมชัน',
         refused: 'เซิร์ฟเวอร์ไม่รับการแก้ไข: ', notShown: 'ตอนนี้ไม่แสดง', moved: 'ย้ายแล้ว',
         text: 'ข้อความ', wording: 'ถ้อยคำ', wordingNote: 'แก้ข้อความของป้าย/หัวข้อ ช่องที่เว็บเขียนทับเองอย่างชื่อทีมให้แก้ที่แท็บ Style หรือหน้า Control',
         font: 'ฟอนต์', fontDefault: 'ตามหน้านี้', fontSize: 'ขนาด (px)', weight: 'ความหนา', colour: 'สี', byPage: 'ตามเดิม',
@@ -365,14 +375,24 @@
             'team-card': 'Team card', prev: 'Previous picks & bans',
             scene: 'Break scenes', vs: 'VS screen', 'lower-third': 'Lower third', scoreboard: 'Scoreboard'
         },
-        help: 'Drag to move. A click picks the smallest part under the mouse; "Select group" or Alt+click picks the group around it. Arrow keys move 1 px (Shift: 10 px). Dragging back near the original spot snaps into it. Drag a corner of the selection to resize. While moving or resizing, parts snap to the edges and centres of the screen and of other parts, with pink guide lines; hold Ctrl to drag freely.',
+        helpTitle: 'How to use and shortcuts',
+        help: [
+            'Click a part on the picture to select it, then drag to move it',
+            'Drag a corner of the blue frame to resize',
+            'Alt+click or "Select group" picks the group around it',
+            'Arrow keys move 1 px · Shift+arrow 10 px',
+            'Parts snap to edges and centres (pink lines); hold Ctrl to drag freely',
+            'H hide/show · Esc deselect · Ctrl+Z undo'
+        ],
+        tabLayout: 'Layout', tabStyle: 'Style',
         snap: 'Snap to guides',
-        none: 'Nothing selected. Click a part on the overlay or in the list below.',
+        none: 'Nothing selected', noneHint: 'Click a part on the picture, or pick one from the list below',
         size: 'Size %', parent: 'Select group', hide: 'Hide', show: 'Show', reset: 'Reset',
-        parts: 'Parts', resetAll: 'Reset whole overlay', undo: 'Undo (Ctrl+Z)',
+        parts: 'All parts', resetAll: 'Reset whole overlay', undo: 'Undo',
         confirmReset: 'Put every part of this overlay back where it was?',
-        saved: 'Every move is saved at once and shows in OBS right away. Close this tab when you are done.',
-        offline: 'Not connected to Nuzka, so nothing is being saved. Keep the app open and try again.',
+        saved: 'Saved automatically · OBS updates right away',
+        offline: 'Not connected to Nuzka, so nothing is saved. Keep the app open and try again.',
+        textStyle: 'Text style', grpText: 'Font, colour, size', grpEdge: 'Outline and shadow', grpFx: 'Gradient and glow', grpAnim: 'Animation',
         refused: 'The server refused the change: ', notShown: 'not showing now', moved: 'moved',
         text: 'Text', wording: 'Wording', wordingNote: 'Changes a label or heading. Text the page fills in itself, such as team names, is edited on the Style tab or in Control.',
         font: 'Font', fontDefault: 'As the page', fontSize: 'Size (px)', weight: 'Weight', colour: 'Colour', byPage: 'As designed',
@@ -451,7 +471,7 @@
 
     // The editor's own chrome lives on <html>, outside <body>, so fitting the stage to
     // the window (a transform on <body>) does not shrink it.
-    const PANEL_W = 360;
+    const PANEL_W = 400;
     document.documentElement.classList.add('layout-editing');
     style.textContent += `
         html.layout-editing { overflow: hidden; background: #2b2f36
@@ -463,98 +483,133 @@
         .le-box { position: fixed; pointer-events: none; z-index: 2147483000; border-radius: 3px; }
         .le-guide { position: fixed; pointer-events: none; z-index: 2147483001; background: #ff3fd0; display: none; }
         .le-guide.v { width: 1px; }
-        .le-handle { position: fixed; z-index: 2147483002; width: 10px; height: 10px; box-sizing: border-box; display: none;
+        .le-handle { position: fixed; z-index: 2147483002; width: 12px; height: 12px; box-sizing: border-box; display: none;
             background: #fff; border: 2px solid #3da5ff; border-radius: 2px; }
         .le-handle[data-corner="nw"], .le-handle[data-corner="se"] { cursor: nwse-resize; }
         .le-handle[data-corner="ne"], .le-handle[data-corner="sw"] { cursor: nesw-resize; }
         .le-guide.h { height: 1px; }
-        #layout-editor label.le-snap { flex-direction: row; align-items: center; gap: 6px; margin-top: 10px; cursor: pointer; }
-        #layout-editor label.le-snap input { width: auto; margin: 0; }
         .le-hover { outline: 1px dashed #ffffffaa; }
         .le-sel { outline: 2px solid #3da5ff; box-shadow: 0 0 0 4px #3da5ff33; }
         .le-sel > span { position: absolute; left: -2px; bottom: 100%; margin-bottom: 4px; white-space: nowrap;
             background: #3da5ff; color: #fff; font: 600 12px 'Segoe UI', Kanit, sans-serif; padding: 2px 6px; border-radius: 3px; }
         #layout-editor { position: fixed; top: 0; right: 0; bottom: 0; width: ${PANEL_W}px; z-index: 2147483001;
-            background: #16191e; color: #e6e9ef; font: 13px/1.45 'Segoe UI', Kanit, sans-serif;
+            background: #16191e; color: #e6e9ef; font: 14px/1.5 'Segoe UI', Kanit, sans-serif;
             display: flex; flex-direction: column; border-left: 1px solid #2c323b; }
         #layout-editor * { box-sizing: border-box; font: inherit; color: inherit; }
-        #layout-editor h1 { font-size: 16px; font-weight: 700; margin: 0; }
+        #layout-editor h1 { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.3; }
+        #layout-editor .le-head { padding: 14px 16px 12px; }
         #layout-editor .le-sec { padding: 14px 16px; border-bottom: 1px solid #2c323b; }
-        #layout-editor .le-muted { color: #9aa3b2; font-size: 12px; margin: 6px 0 0; }
-        #layout-editor .le-status { font-size: 12px; margin: 8px 0 0; padding: 6px 8px; border-radius: 4px; background: #1f2a37; }
+        #layout-editor .le-muted { color: #9aa3b2; font-size: 12.5px; margin: 4px 0 0; }
+        #layout-editor .le-status { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; margin: 8px 0 0;
+            padding: 6px 10px; border-radius: 6px; background: #14261b; color: #a8e6bd; }
+        #layout-editor .le-status::before { content: ''; flex: 0 0 8px; height: 8px; border-radius: 50%; background: #3ecf6e; transform: translateY(-1px); }
         #layout-editor .le-status.bad { background: #4a1d22; color: #ffb4b4; }
-        #layout-editor .le-selname { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+        #layout-editor .le-status.bad::before { background: #ff6b6b; }
+        /* หัวข้อพับได้ (ผู้ใช้ขอให้หน้าแก้ไขเข้าใจง่าย 2026-12-07): ซ่อนรายละเอียดไว้จนกว่าจะเปิดดู */
+        #layout-editor summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; user-select: none; }
+        #layout-editor summary::-webkit-details-marker { display: none; }
+        #layout-editor summary::before { content: ''; flex: 0 0 7px; height: 7px; margin: 0 2px; border-right: 2px solid #9aa3b2;
+            border-bottom: 2px solid #9aa3b2; transform: rotate(-45deg); transition: transform 0.15s; }
+        #layout-editor details[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+        #layout-editor summary:focus-visible, #layout-editor button:focus-visible { outline: 2px solid #3da5ff; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { #layout-editor summary::before { transition: none; } }
+        #layout-editor .le-help { margin-top: 8px; font-size: 12.5px; color: #9aa3b2; }
+        #layout-editor .le-help > summary { color: #c9ced8; width: max-content; }
+        #layout-editor .le-help ul { margin: 6px 0 0; padding: 8px 10px 8px 26px; background: #1b2027; border-radius: 6px; }
+        #layout-editor .le-help li { margin: 3px 0; }
+        #layout-editor .le-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 16px 12px; padding: 4px;
+            background: #0f1216; border: 1px solid #2c323b; border-radius: 8px; }
+        #layout-editor .le-tabs button { border: none; border-radius: 6px; background: none; padding: 7px 0;
+            font-size: 14px; font-weight: 600; color: #9aa3b2; }
+        #layout-editor .le-tabs button:hover:not(.on) { background: #1b2027; color: #e6e9ef; }
+        #layout-editor .le-tabs button.on { background: #24486f; color: #fff; box-shadow: inset 0 0 0 1px #3da5ff; }
+        #layout-editor .le-empty { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
+            padding: 22px 16px; color: #9aa3b2; font-size: 12.5px; }
+        #layout-editor .le-empty b { color: #e6e9ef; font-size: 14px; }
+        #layout-editor .le-empty[hidden], #layout-editor [data-selsec][hidden] { display: none; }
+        #layout-editor .le-selname { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
         #layout-editor .le-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        #layout-editor label { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #9aa3b2; }
-        #layout-editor input { width: 100%; background: #0f1216; border: 1px solid #353c47; border-radius: 4px;
-            padding: 5px 6px; color: #e6e9ef; font-size: 13px; }
-        #layout-editor .le-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-        #layout-editor button { background: #262c35; border: 1px solid #3a424e; border-radius: 4px; padding: 5px 10px;
-            cursor: pointer; font-size: 12px; }
+        #layout-editor label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #9aa3b2; }
+        #layout-editor input, #layout-editor select, #layout-editor textarea { width: 100%; background: #0f1216; border: 1px solid #353c47; border-radius: 5px;
+            padding: 5px 7px; color: #e6e9ef; font-size: 13px; }
+        #layout-editor input:focus, #layout-editor select:focus, #layout-editor textarea:focus { outline: none; border-color: #3da5ff; box-shadow: 0 0 0 2px #3da5ff40; }
+        #layout-editor input:disabled { opacity: 0.45; }
+        #layout-editor label.le-snap { flex-direction: row; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; color: #c9ced8; }
+        #layout-editor label.le-snap input { width: auto; margin: 0; }
+        #layout-editor .le-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+        #layout-editor button { background: #262c35; border: 1px solid #3a424e; border-radius: 5px; padding: 6px 12px;
+            cursor: pointer; font-size: 12.5px; white-space: nowrap; }
         #layout-editor button:hover:not(:disabled) { background: #313946; }
         #layout-editor button:disabled { opacity: 0.4; cursor: default; }
         #layout-editor button.danger { border-color: #6b2a31; color: #ffb4b4; }
-        #layout-editor .le-list { flex: 1; overflow: auto; padding: 6px 8px 12px; }
-        #layout-editor .le-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+        #layout-editor .le-partshead { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 6px; }
+        #layout-editor .le-partshead b { font-size: 13px; color: #c9ced8; }
+        #layout-editor .le-list { flex: 1; overflow: auto; padding: 2px 8px 12px; }
+        #layout-editor .le-item { display: flex; align-items: center; gap: 6px; padding: 4px 6px; min-height: 30px; border-radius: 5px; cursor: pointer; font-size: 13px; }
         #layout-editor .le-item:hover { background: #20262e; }
-        #layout-editor .le-item.sel { background: #1c3550; }
+        #layout-editor .le-item.sel { background: #1c3550; box-shadow: inset 2px 0 0 #3da5ff; }
         #layout-editor .le-item .le-n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #layout-editor .le-item.off .le-n { opacity: 0.45; text-decoration: line-through; }
-        #layout-editor .le-item .le-tag { font-size: 10px; color: #3da5ff; }
-        #layout-editor .le-item .le-eye { padding: 0 6px; font-size: 11px; background: none; border: none; color: #9aa3b2; }
-        #layout-editor .le-foot { padding: 12px 16px; border-top: 1px solid #2c323b; display: flex; gap: 6px; flex-wrap: wrap; }
-        #layout-editor .le-tabs { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid #2c323b; }
-        #layout-editor .le-tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none;
-            padding: 8px 12px; font-size: 13px; font-weight: 600; color: #9aa3b2; }
-        #layout-editor .le-tabs button.on { color: #e6e9ef; border-bottom-color: #3da5ff; }
-        #layout-editor .le-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+        #layout-editor .le-item .le-tag { font-size: 11px; color: #3da5ff; }
+        #layout-editor .le-item .le-eye { display: flex; padding: 4px; background: none; border: none; color: #9aa3b2; border-radius: 4px; }
+        #layout-editor .le-item .le-eye:hover { color: #e6e9ef; background: #313946; }
+        #layout-editor .le-item.off .le-eye { color: #ffb4b4; }
+        #layout-editor .le-foot { padding: 10px 16px; border-top: 1px solid #2c323b; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        #layout-editor .le-foot .le-snap { margin-right: auto; }
+        #layout-editor .le-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid #2c323b; }
         #layout-editor .le-pane[hidden] { display: none; }
         #layout-editor .le-style { flex: 1; overflow: auto; padding-bottom: 16px; }
-        #layout-editor .st-sec { padding: 14px 16px; border-bottom: 1px solid #2c323b; }
-        #layout-editor .st-h { font-size: 14px; font-weight: 700; margin: 0 0 6px; }
-        #layout-editor .st-hint { color: #9aa3b2; font-size: 11.5px; margin: 0 0 8px; display: block; }
-        #layout-editor .st-row { display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 8px;
-            margin: 6px 0; font-size: 12px; color: #c9ced8; }
+        #layout-editor .st-sec { border-bottom: 1px solid #2c323b; }
+        #layout-editor .st-sec > summary { padding: 12px 16px; font-size: 14px; font-weight: 700; }
+        #layout-editor .st-sec > summary:hover { background: #1b2027; }
+        #layout-editor .st-sec > :not(summary) { margin-left: 16px; margin-right: 16px; }
+        #layout-editor .st-sec[open] { padding-bottom: 14px; }
+        #layout-editor .st-hint { color: #9aa3b2; font-size: 12px; margin: 0 0 8px; display: block; }
+        #layout-editor .st-row { display: grid; grid-template-columns: 128px 1fr auto; align-items: center; gap: 8px;
+            margin: 6px 0; font-size: 12.5px; color: #c9ced8; }
         #layout-editor .st-row.st-check { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; text-align: left; }
         #layout-editor .st-row.st-check input { order: 0; margin: 0; width: auto; flex: 0 0 auto; } #layout-editor .st-row.st-check .st-label { order: 1; }
-        #layout-editor .st-note { grid-column: 2 / 4; color: #9aa3b2; font-size: 11px; margin-top: -2px; }
+        #layout-editor .st-note { grid-column: 2 / 4; color: #9aa3b2; font-size: 11.5px; margin-top: -2px; }
         #layout-editor .st-note:empty { display: none; }
-        #layout-editor select.st-input, #layout-editor input.st-input { width: 100%; background: #0f1216; border: 1px solid #353c47;
-            border-radius: 4px; padding: 5px 6px; color: #e6e9ef; font-size: 12.5px; min-width: 0; }
+        #layout-editor select.st-input, #layout-editor input.st-input { min-width: 0; font-size: 13px; }
         #layout-editor input.st-input.short { width: 90px; }
         #layout-editor .st-players { display: grid; gap: 4px; margin: 6px 0 8px; }
-        #layout-editor .st-colour { width: 44px; height: 26px; padding: 0; border: 1px solid #353c47; border-radius: 4px; background: none; }
+        #layout-editor .st-colour { width: 44px; height: 28px; padding: 0; border: 1px solid #353c47; border-radius: 5px; background: none; }
         #layout-editor .st-hex { font-family: Consolas, monospace; font-size: 11.5px; color: #9aa3b2; }
-        #layout-editor .st-range { width: 100%; padding: 0; border: none; background: none; }
-        #layout-editor .st-value { min-width: 32px; text-align: right; font-size: 11.5px; color: #9aa3b2; }
+        #layout-editor .st-range { width: 100%; padding: 0; border: none; background: none; box-shadow: none; }
+        #layout-editor .st-value { min-width: 32px; text-align: right; font-size: 12px; color: #9aa3b2; }
         #layout-editor .st-btn { margin-top: 8px; }
-        #layout-editor .st-btn.small { margin-top: 0; padding: 3px 8px; font-size: 11.5px; }
+        #layout-editor .st-btn.small { margin-top: 0; padding: 4px 9px; font-size: 12px; }
         #layout-editor .st-lib { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
         #layout-editor .st-libitem { display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            padding: 4px 8px; background: #1b2027; border-radius: 4px; font-size: 12px; }
+            padding: 4px 8px; background: #1b2027; border-radius: 5px; font-size: 12.5px; }
         #layout-editor .st-libname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #layout-editor .st-image { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0;
-            padding: 8px; background: #1b2027; border-radius: 4px; font-size: 12px; }
-        #layout-editor .st-imageinfo { display: flex; flex-direction: column; gap: 1px; }
+            padding: 8px 10px; background: #1b2027; border-radius: 6px; font-size: 12.5px; }
+        #layout-editor .st-imageinfo { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
         #layout-editor .st-imageinfo .st-hint { margin: 0; }
-        #layout-editor .st-buttons { display: flex; gap: 6px; }
+        #layout-editor .st-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
         #layout-editor .le-top { flex: 0 1 auto; max-height: 62%; overflow: auto; }
-        #layout-editor .le-top .le-sec { border-bottom: 1px solid #2c323b; }
-        #layout-editor .tx-h { display: flex; align-items: center; justify-content: space-between; font-weight: 700; margin: 0 0 6px; }
-        #layout-editor .tx-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; color: #c9ced8; }
+        #layout-editor .tx-h { display: flex; align-items: center; justify-content: space-between; font-weight: 700; margin: 0 0 8px; }
+        #layout-editor .tx-group { border: 1px solid #2c323b; border-radius: 6px; margin: 6px 0; background: #1a1e24; }
+        #layout-editor .tx-group > summary { padding: 8px 10px; font-size: 13px; font-weight: 600; }
+        #layout-editor .tx-group > :not(summary) { margin-left: 10px; margin-right: 10px; }
+        #layout-editor .tx-group[open] { padding-bottom: 8px; }
+        /* จุดสีฟ้า = กลุ่มนี้มีค่าที่ตั้งเองอยู่ */
+        #layout-editor .tx-group.set > summary::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #3da5ff; margin-left: auto; }
+        #layout-editor .tx-row { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; color: #c9ced8; }
         #layout-editor .tx-row > .tx-l { color: #9aa3b2; }
-        #layout-editor .tx-row select, #layout-editor .tx-row input[type=number], #layout-editor .tx-row textarea {
-            width: 100%; min-width: 0; background: #0f1216; border: 1px solid #353c47; border-radius: 4px; padding: 4px 6px; color: #e6e9ef; font-size: 12.5px; }
+        #layout-editor .tx-row select, #layout-editor .tx-row input[type=number], #layout-editor .tx-row textarea { min-width: 0; padding: 4px 6px; }
         #layout-editor .tx-row textarea { resize: vertical; min-height: 44px; font-family: inherit; }
         #layout-editor .tx-pair { display: flex; align-items: center; gap: 6px; }
         #layout-editor .tx-pair > * { flex: 1; min-width: 0; }
-        #layout-editor .tx-pair > button { flex: 0 0 auto; padding: 3px 7px; font-size: 11px; }
-        #layout-editor input[type=color].tx-colour { width: 40px; flex: 0 0 40px; height: 24px; padding: 0; border: 1px solid #353c47; border-radius: 4px; background: none; }
+        #layout-editor .tx-pair > button { flex: 0 0 auto; padding: 3px 7px; font-size: 11.5px; }
+        #layout-editor input[type=color].tx-colour { width: 40px; flex: 0 0 40px; height: 26px; padding: 0; border: 1px solid #353c47; border-radius: 5px; background: none; }
         #layout-editor .tx-seg { display: flex; gap: 4px; }
         #layout-editor .tx-seg button { flex: 1; padding: 3px 0; }
         #layout-editor .tx-seg button.on { background: #1c3550; border-color: #3da5ff; }
-        #layout-editor .tx-note { grid-column: 1 / 3; color: #9aa3b2; font-size: 11px; margin-top: -2px; }
-        #layout-editor .le-partshead { display: flex; align-items: center; justify-content: space-between; }
+        #layout-editor .tx-note { grid-column: 1 / 3; color: #9aa3b2; font-size: 11.5px; margin-top: -2px; }
+        #layout-editor [data-a="previewFx"] { margin: 4px 0 2px; }
     `;
 
     const hoverBox = Object.assign(document.createElement('div'), { className: 'le-box le-hover' });
@@ -563,25 +618,25 @@
     const panel = document.createElement('div');
     panel.id = 'layout-editor';
     panel.innerHTML = `
-        <div class="le-sec">
+        <div class="le-head">
             <h1></h1>
-            <p class="le-muted" data-help></p>
-            <p class="le-status" data-status></p>
+            <p class="le-status" data-status role="status"></p>
+            <details class="le-help"><summary data-helptitle></summary><ul data-help></ul></details>
         </div>
-        <div class="le-tabs">
-            <button data-tab="layout" class="on"></button>
-            <button data-tab="style"></button>
+        <div class="le-tabs" role="tablist">
+            <button data-tab="layout" class="on" role="tab"></button>
+            <button data-tab="style" role="tab"></button>
         </div>
         <div class="le-pane" data-pane="layout">
         <div class="le-top">
-        <div class="le-sec">
+        <div class="le-sec le-empty" data-empty><b data-emptytitle></b><span data-emptyhint></span></div>
+        <div class="le-sec" data-selsec hidden>
             <div class="le-selname" data-selname></div>
             <div class="le-grid">
                 <label>X <input type="number" data-f="x" step="1"></label>
                 <label>Y <input type="number" data-f="y" step="1"></label>
                 <label><span data-sizelabel></span><input type="number" data-f="s" step="5" min="20" max="400"></label>
             </div>
-            <label class="le-snap"><input type="checkbox" data-snap> <span data-snaplabel></span></label>
             <div class="le-row">
                 <button data-a="parent"></button>
                 <button data-a="hide"></button>
@@ -591,10 +646,11 @@
         </div>
         <div class="le-sec" data-textsec hidden></div>
         </div>
-        <div class="le-sec le-partshead" style="padding-bottom:6px"><b data-partstitle></b><button data-a="addText"></button></div>
+        <div class="le-partshead"><b data-partstitle></b><button data-a="addText"></button></div>
         <div class="le-list" data-list></div>
         <div class="le-foot">
-            <button data-a="undo"></button>
+            <label class="le-snap"><input type="checkbox" data-snap> <span data-snaplabel></span></label>
+            <button data-a="undo" title="Ctrl+Z"></button>
             <button data-a="resetAll" class="danger"></button>
         </div>
         </div>
@@ -613,7 +669,10 @@
 
     const $ = (sel) => panel.querySelector(sel);
     $('h1').textContent = `${T.title} · ${T.scene[scene] || scene}`;
-    $('[data-help]').textContent = T.help;
+    $('[data-helptitle]').textContent = T.helpTitle;
+    T.help.forEach((tip) => $('[data-help]').appendChild(Object.assign(document.createElement('li'), { textContent: tip })));
+    $('[data-emptytitle]').textContent = T.none;
+    $('[data-emptyhint]').textContent = T.noneHint;
     $('[data-sizelabel]').textContent = T.size;
     $('[data-partstitle]').textContent = T.parts;
     $('[data-a="parent"]').textContent = T.parent;
@@ -740,13 +799,22 @@
         if (text !== undefined) node.textContent = text;
         return node;
     };
+    // ตัวเลือกข้อความแบ่งเป็นกลุ่มพับได้ (2026-12-07) แถวใหม่ลงกลุ่มที่เปิดล่าสุด
+    /** @type {HTMLElement} */
+    let txGroup = textSec;
+    const group = (title) => {
+        const d = mk('details', 'tx-group');
+        d.appendChild(mk('summary', '', title));
+        textSec.appendChild(d);
+        txGroup = d;
+    };
     const txRow = (label, ...content) => {
         const row = mk('div', 'tx-row');
         row.appendChild(mk('span', 'tx-l', label));
         const pair = mk('div', 'tx-pair');
         pair.append(...content);
         row.appendChild(pair);
-        textSec.appendChild(row);
+        txGroup.appendChild(row);
         return row;
     };
     const numberBox = (field, min, max, step) => {
@@ -766,13 +834,18 @@
         return [input, clear];
     };
 
-    textSec.appendChild(Object.assign(mk('div', 'tx-h'), { textContent: T.text }));
+    const resetText = mk('button', '', T.resetText);
+    resetText.dataset.a = 'resetText';
+    const txHead = mk('div', 'tx-h');
+    txHead.append(mk('span', '', T.textStyle), resetText);
+    textSec.appendChild(txHead);
+    group(T.grpText);
     const wordingBox = /** @type {HTMLTextAreaElement} */ (mk('textarea'));
     wordingBox.dataset.tx = 't'; wordingBox.rows = 2; wordingBox.maxLength = 200;
     tx.t = wordingBox;
     const wordingRow = txRow(T.wording, wordingBox);
     const wordingNoteRow = mk('div', 'tx-note', T.wordingNote);
-    textSec.appendChild(wordingNoteRow);
+    txGroup.appendChild(wordingNoteRow);
 
     const fontSel = /** @type {HTMLSelectElement} */ (mk('select'));
     fontSel.dataset.tx = 'f'; tx.f = fontSel;
@@ -792,7 +865,7 @@
     });
     const alignClear = mk('button', '', T.byPage); alignClear.dataset.txClear = 'a';
     txRow(T.align, seg, alignClear);
-    textSec.appendChild(mk('div', 'tx-note', T.alignNote));
+    txGroup.appendChild(mk('div', 'tx-note', T.alignNote));
 
     txRow(T.spacing, numberBox('ls', -5, 40, 0.5));
     const caseSel = /** @type {HTMLSelectElement} */ (mk('select'));
@@ -801,6 +874,7 @@
         const o = mk('option', '', label); o.value = value; caseSel.appendChild(o);
     });
     txRow(T.caseLabel, caseSel);
+    group(T.grpEdge);
     txRow(T.outline, ...colourBox('oc'));
     txRow(T.outlineWidth, numberBox('ow', 0, 20, 0.5));
     txRow(T.shadow, ...colourBox('sc'));
@@ -808,7 +882,7 @@
     txRow(T.shadowX, numberBox('sx', -60, 60, 1));
     txRow(T.shadowY, numberBox('sy', -60, 60, 1));
     // effects
-    textSec.appendChild(Object.assign(mk('div', 'tx-h'), { textContent: T.fxGradient, style: 'margin-top:10px' }));
+    group(T.grpFx);
     txRow(T.fxGradientFrom, ...colourBox('g1'));
     txRow(T.fxGradientTo, ...colourBox('g2'));
     txRow(T.fxAngle, numberBox('ga', 0, 360, 5));
@@ -821,21 +895,16 @@
         Object.keys(options).forEach((value) => { const o = mk('option', '', options[value]); o.value = value; sel.appendChild(o); });
         txRow(label, sel);
     };
-    textSec.appendChild(Object.assign(mk('div', 'tx-h'), { textContent: T.fxEntrance, style: 'margin-top:10px' }));
+    group(T.grpAnim);
     choice('en', T.fxEntrance, T.fxIn);
     txRow(T.fxDuration, numberBox('ed', 100, 3000, 50));
     txRow(T.fxDelay, numberBox('edl', 0, 5000, 50));
     const previewBtn = mk('button', '', T.fxPreview);
     previewBtn.dataset.a = 'previewFx';
-    textSec.appendChild(previewBtn);
-    textSec.appendChild(Object.assign(mk('div', 'tx-h'), { textContent: T.fxLoop, style: 'margin-top:10px' }));
+    txGroup.appendChild(previewBtn);
     choice('lp', T.fxLoop, T.fxLp);
     txRow(T.fxPeriod, numberBox('lt', 0.5, 10, 0.1));
-    textSec.appendChild(mk('div', 'tx-note', T.fxNote));
-    const resetText = mk('button', '', T.resetText);
-    resetText.dataset.a = 'resetText';
-    resetText.style.marginTop = '8px';
-    textSec.appendChild(resetText);
+    txGroup.appendChild(mk('div', 'tx-note', T.fxNote));
 
     // The font list: bundled, imported and installed fonts, the same as the Style tab's.
     let fontLists = null;
@@ -921,6 +990,9 @@
         const aClear = textSec.querySelector('[data-tx-clear="a"]');
         if (aClear) aClear.disabled = !own.a;
         resetText.disabled = !hasLook(own);
+        textSec.querySelectorAll('.tx-group').forEach((d) => d.classList.toggle('set',
+            Array.from(d.querySelectorAll('[data-tx]')).some((n) => own[/** @type {HTMLElement} */ (n).dataset.tx || ''] !== undefined)
+            || (!!own.a && !!d.querySelector('[data-tx-align]'))));
     }
 
     // Edits go through here: applied at once, undone as a run (typing is one step), sent a moment later.
@@ -978,7 +1050,9 @@
 
     function refreshPanel() {
         const entry = selected ? entryOf(selected) : null;
-        $('[data-selname]').textContent = selected ? nameOf(selected) : T.none;
+        $('[data-selname]').textContent = selected ? nameOf(selected) : '';
+        $('[data-empty]').hidden = !!selected;
+        $('[data-selsec]').hidden = !selected;
         ['x', 'y', 's'].forEach((f) => {
             const input = $(`[data-f="${f}"]`);
             input.disabled = !selected;
@@ -1007,7 +1081,7 @@
                 style="padding-left:${6 + depthOf(el) * 14}px">
                 <span class="le-n">${nameOf(key)}${shown ? '' : ` <i style="opacity:.6">(${T.notShown})</i>`}</span>
                 ${e.x || e.y || e.s !== 1 ? `<span class="le-tag">${T.moved}</span>` : ''}
-                <button class="le-eye" data-eye="${key}">${e.h ? T.show : T.hide}</button>
+                <button class="le-eye" data-eye="${key}" title="${e.h ? T.show : T.hide}" aria-label="${e.h ? T.show : T.hide}">${e.h ? EYE_OFF : EYE}</button>
             </div>`;
         }).join('');
         if (list.dataset.html !== rows) {
@@ -1015,6 +1089,9 @@
             list.dataset.html = rows;
         }
     }
+
+    const EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>';
 
     function drawBox(box, el, label) {
         if (!el) { box.style.display = 'none'; return; }
@@ -1035,8 +1112,8 @@
             if (!r || !r.width) { h.style.display = 'none'; return; }
             const c = h.dataset.corner || '';
             h.style.display = 'block';
-            h.style.left = (c[1] === 'w' ? r.left : r.right) - 5 + 'px';
-            h.style.top = (c[0] === 'n' ? r.top : r.bottom) - 5 + 'px';
+            h.style.left = (c[1] === 'w' ? r.left : r.right) - 6 + 'px';
+            h.style.top = (c[0] === 'n' ? r.top : r.bottom) - 6 + 'px';
         });
         drawBox(hoverBox, hovered && hovered !== sel ? hovered : null);
         requestAnimationFrame(frame);
@@ -1219,6 +1296,8 @@
         if (handle) { startResize(ev, handle.dataset.corner || 'se'); return; }
         let el = partAt(ev.clientX, ev.clientY);
         if (!el) { select(null); return; }
+        // คลิกชิ้นส่วนบนภาพตอนอยู่แท็บสไตล์: พาไปแท็บตำแหน่ง ให้เห็นว่าเลือกอะไรอยู่
+        if ($('[data-pane="layout"]').hidden) showTab('layout');
         const current = selected ? partByKey(selected) : null;
         if (ev.altKey) el = (current && current.contains(el) ? parentPart(current) : parentPart(el)) || el;
         else if (current && current.contains(el)) el = current;   // keep dragging the chosen group
@@ -1253,11 +1332,15 @@
 
     // --- panel
     // แท็บ Layout (ย้าย/ย่อ/ซ่อนชิ้นส่วน) กับ Style (สี ฟอนต์ ภาพ ค่าของหน้า: ที่เคยอยู่หน้า Design ของแอพ)
-    $('[data-tab="layout"]').textContent = th ? 'ตำแหน่ง' : 'Layout';
-    $('[data-tab="style"]').textContent = th ? 'สไตล์' : 'Style';
+    $('[data-tab="layout"]').textContent = T.tabLayout;
+    $('[data-tab="style"]').textContent = T.tabStyle;
     if (window.RovStyleEditor) window.RovStyleEditor.mount(/** @type {HTMLElement} */ ($('[data-style]')), { scene, th });
     function showTab(name) {
-        panel.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', /** @type {HTMLElement} */ (b).dataset.tab === name));
+        panel.querySelectorAll('[data-tab]').forEach((b) => {
+            const on = /** @type {HTMLElement} */ (b).dataset.tab === name;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', String(on));
+        });
         panel.querySelectorAll('[data-pane]').forEach((p) => { /** @type {HTMLElement} */ (p).hidden = /** @type {HTMLElement} */ (p).dataset.pane !== name; });
         if (name === 'style') select(null);
     }

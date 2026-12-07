@@ -171,9 +171,11 @@
             if (text !== undefined) node.textContent = text;
             return node;
         };
+        // หัวข้อพับได้ (2026-12-07): เห็นรายชื่อหัวข้อทั้งหมดในจอเดียว เปิดไว้แค่หัวข้อแรก
         const section = (title, hint) => {
-            const sec = el('div', 'st-sec');
-            sec.appendChild(el('h2', 'st-h', title));
+            const sec = /** @type {HTMLDetailsElement} */ (el('details', 'st-sec'));
+            sec.open = !box.querySelector('.st-sec');
+            sec.appendChild(el('summary', 'st-h', title));
             if (hint) sec.appendChild(el('p', 'st-hint', hint));
             box.appendChild(sec);
             return sec;
