@@ -121,7 +121,7 @@ test('the installer never ships images the operator uploaded', () => {
   const stripped = /\$uploadDirs\s*=\s*@\(([^)]*)\)/.exec(script);
   assert.ok(stripped, 'pack.ps1 must list the upload folders it strips');
 
-  (['team-logos', 'skins'] as const).forEach((folder) => {
+  (['team-logos', 'skins', 'layout-images'] as const).forEach((folder) => {
     assert.ok(
       stripped![1].includes(`'${folder}'`),
       `pack.ps1 must strip public/images/${folder} - uploaded images are the user's own data`

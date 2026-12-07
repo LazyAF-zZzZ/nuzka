@@ -8,6 +8,7 @@ backend/public/images/team-logos/*.jpg
 backend/public/images/team-logos/*.webp
 backend/public/images/skins/*
 !backend/public/images/skins/README.md
+backend/public/images/layout-images/
 backend/public/images/sounds/README.txt
 
 # .NET desktop app
