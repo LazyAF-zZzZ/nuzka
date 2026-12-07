@@ -8,11 +8,11 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-07: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor, NOT published (see "Image parts and groups" at the end). Before that the same day: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-07: 3.4.0-beta.5 built locally after an audit, NOT published; beta.4 is superseded and must not be published (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **373 tests, all passing, nothing skipped**. M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **533 tests, all passing, nothing skipped** (2026-12-07). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
@@ -1079,6 +1079,11 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   `server/store/live-state.ts` (`flushState`), `tests/media.test.ts` (its installer
   guard now reads `scripts/pack.ps1` instead of electron-builder), plus
   the new files named in §6. Everything else is byte-for-byte v2.
+- **The bundle's backend version must be the build's version** (found 2026-12-07). Overlays reload in OBS
+  only when `/api/app-info` reports a new version after an update, and it reads `backend/package.json`. Betas
+  never bumped that file, so 3.4.0-beta.1 to beta.4 all said 3.3.1 and OBS kept the old overlay code after
+  every beta update. `pack.ps1` now runs `npm pkg set version=$Version` in the staged backend; the repo's
+  `package.json` and the csproj `<Version>` are only what a dev run reports.
 
 ---
 
@@ -1698,7 +1703,7 @@ Design (follows added text; nothing new where an existing piece fits):
   `im: { e, v, l }` in `server/domain/layout.ts`: `e` the file type (`IMAGE_EXTS`), `v` a version stamp for cache
   busting, `l` the layer, `back` or `front`. `sanitizeLayoutEntry` keeps `im` only with a known type and a positive
   stamp. Position, size, hide, undo, reset all and the OBS echo are the existing `updateLayout` path, unchanged.
-- **Size:** the picture is drawn at its own pixel size in 1080p pixels and the existing `s` (20%-400%, corner
+- **Size:** the picture is drawn at its own pixel size in 1080p pixels and the existing `s` (5%-400% since this change, corner
   handles) scales it, so the aspect is always locked. A sharp 1440p picture comes from uploading it at twice the size
   and setting 50%. No separate width/height and no stretching.
 - **File:** `POST /api/layout-image/:scene/:key` (raw body, `validateUpload` + magic bytes, `SKIN_MAX_BYTES` 8 MB)
@@ -1777,3 +1782,22 @@ big skins and the theme list, Ending WINNER rule, the easier editor panel, image
 `.gitignore`): a dev run without `ROV_USER_MEDIA_DIR` writes added pictures to `public/images/layout-images`, which
 would otherwise ship to every user. 533 tests pass. Not smoke-tested (never inside the Claude app, CLAUDE.md); the
 user installs the exact Setup.exe from Explorer.
+
+### 3.4.0-beta.5 built locally, NOT published (2026-12-07)
+
+From a whole-repo audit just after beta.4 was built (533 backend tests, 21 shop tests, `typecheck:web`, `npm run
+check`, `dotnet build` all clean before the fixes). beta.4 was never uploaded and is superseded: publish beta.5, not
+beta.4. Three fixes:
+- **OBS reloads overlays after a beta update again.** Every 3.4.0 beta shipped a backend saying 3.3.1 (checked inside
+  the beta.4 nupkg), so `overlay-size.js` never saw a new version and OBS kept old overlay code. `pack.ps1` now stamps
+  `$Version` into the staged backend's `package.json` (trap in §9).
+- **Undo no longer brings back the wrong picture.** Delete image-1, add another picture, Undo twice: the new upload had
+  reused image-1 and overwritten the file Undo was keeping, so the restored part showed the new picture (or nothing, if
+  the type differed). "+ Add image" now skips any `image-N` still in the undo history (`overlay-layout.js`).
+- **Undo of "+ Add image" removes the picture again.** Found while checking the fix above in the Browser pane: the
+  server's `stateUpdate` echo landed before the upload's reply, so the undo step recorded the new picture as "before"
+  and Undo put it back. The entry is now taken before the upload. When the undo history holds every free name, a new
+  picture still gets one (20 may exist at once). Checked on a throwaway backend: add A, delete, add B (image-2), Undo x3
+  removes B, brings A back with its own picture, removes A; no console errors.
+Plus §0 test count and the image-part size range corrected. Notes `docs/release-notes/3.4.0-beta.5.md` cover everything
+since beta.3, like beta.4's did. Not smoke-tested here (CLAUDE.md); the user installs the exact Setup.exe from Explorer.

@@ -112,6 +112,10 @@ Push-Location $backend
 try {
     & npm ci --omit=dev --no-audit --no-fund | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
+    # The bundle's backend reports this build's version: overlays reload in OBS when it changes after an update,
+    # and betas never bumped the repo's package.json (3.4.0-beta.1 to beta.4 all said 3.3.1).
+    & npm pkg set "version=$Version" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'npm pkg set version failed' }
 }
 finally { Pop-Location }
 Remove-Item (Join-Path $backend 'package-lock.json') -Force

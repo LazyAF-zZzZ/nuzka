@@ -1219,19 +1219,26 @@
         if (!file) return;
         let key = imageTarget;
         if (!key) {
-            let n = 1;
-            while (layout['image-' + n]) n++;
+            // a deleted picture's file waits for Undo, so its name is not reused while Undo can still bring it back
+            // (only while a free name is left: 20 pictures may exist at once however long the history is)
+            const inUndo = (k) => undoStack.some((s) => s.key === k || (s.multi || []).some((m) => m.key === k) || !!(s.all && s.all[k]));
+            const free = (skipUndo) => { let n = 1; while (layout['image-' + n] || (skipUndo && inUndo('image-' + n))) n++; return n; };
+            let n = free(true);
+            if (n > 20) n = free(false);
             if (n > 20) { setStatus(T.imagesFull, true); return; }
             key = 'image-' + n;
         }
         const adding = !layout[key];
+        // taken before the upload: the server's stateUpdate echo can land before the reply and fill layout[key] already,
+        // which made Undo of a new picture put the picture back instead of removing it
+        const before = entryOf(key);
         try {
             const res = await fetch(`/api/layout-image/${scene}/${key}${adding ? '?layer=front' : ''}`, {
                 method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file
             });
             const body = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(body.error || res.statusText);
-            if (adding) undoStack.push({ key, entry: entryOf(key) });
+            if (adding) undoStack.push({ key, entry: before });
             layout[key] = body.entry;
             applyAll();
             select(key);
