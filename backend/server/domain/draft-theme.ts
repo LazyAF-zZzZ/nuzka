@@ -152,6 +152,12 @@ export function readDraftTheme(raw: unknown): ReadTheme {
   return { file, fonts: fontFiles };
 }
 
+// readDraftTheme แยกไบต์ฟอนต์ออกมา ประกอบกลับเข้าไปก่อนเก็บลงคลัง ไฟล์ในคลังจึงเอาไปเปิดเครื่องอื่นได้ตรงๆ
+// ใช้ทั้งตอนนำเข้าธีมและตอนกู้คลังธีมจากไฟล์สำรอง
+export function storable(file: DraftThemeFile, fonts: ThemeFont[]): DraftThemeFile {
+  return { ...file, fontFiles: fonts.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: f.body.toString('base64') })) };
+}
+
 export function buildDraftTheme(
   state: { theme: Theme; fonts: Fonts; layout: Record<string, SceneLayout>; skin: { enabled: boolean; showPanels: boolean };
     textures: Partial<Record<string, TextureSettings>>; draftShowTag: boolean; draftFx: DraftFx },

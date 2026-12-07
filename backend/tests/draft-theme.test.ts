@@ -212,3 +212,34 @@ test('API: theme library keeps imports, switches between them, syncs, and Built-
   assert.strictEqual((await fetch(`${base}/api/draft-themes/${saved.theme.id}/apply`, { method: 'POST' })).status, 404);
   assert.strictEqual((await fetch(`${base}/api/draft-themes/..%2Fstate/apply`, { method: 'POST' })).status, 404, 'ids never reach the file system');
 });
+
+test('API: a backup carries the theme library; restore adds missing themes only and skips damaged ones', async () => {
+  const json = { 'content-type': 'application/json' };
+  type Entry = { id: string; name: string };
+  const kept = await (await fetch(`${base}/api/draft-themes/current`, { method: 'POST', headers: json, body: JSON.stringify({ name: 'Kept' }) })).json() as { theme: Entry };
+  const lost = await (await fetch(`${base}/api/draft-themes/current`, { method: 'POST', headers: json, body: JSON.stringify({ name: 'Lost' }) })).json() as { theme: Entry };
+
+  const saved = await (await fetch(`${base}/api/backup`)).json() as { data: { draftThemes: Record<string, unknown>; draftThemesLeftOut: number } };
+  assert.ok(saved.data.draftThemes[kept.theme.id] && saved.data.draftThemes[lost.theme.id]);
+  assert.strictEqual(saved.data.draftThemesLeftOut, 0);
+  const preview = await (await fetch(`${base}/api/backup/preview`, { method: 'POST', headers: json, body: JSON.stringify(saved) })).json() as { summary: { draftThemes: number } };
+  assert.ok(preview.summary.draftThemes >= 2);
+
+  // "Kept" is renamed here after the backup: restore must not put the old copy back over it
+  getState().theme.blue = '#778899';
+  await fetch(`${base}/api/draft-themes/${kept.theme.id}`, { method: 'PUT' });
+  await fetch(`${base}/api/draft-themes/${lost.theme.id}`, { method: 'DELETE' });
+  saved.data.draftThemes['abcdefabcdef'] = { format: 'nope' };
+  saved.data.draftThemes['../state'] = saved.data.draftThemes[lost.theme.id];
+
+  const restore = async () => (await (await fetch(`${base}/api/backup/restore`, {
+    method: 'POST', headers: json, body: JSON.stringify({ file: saved, mode: 'merge' })
+  })).json() as { report: { draftThemesWritten: number } }).report;
+  assert.strictEqual((await restore()).draftThemesWritten, 1, 'only the deleted theme comes back');
+  const list = await (await fetch(`${base}/api/draft-themes`)).json() as { themes: Entry[] };
+  assert.ok(list.themes.some((t) => t.id === lost.theme.id && t.name === 'Lost'));
+  assert.ok(!list.themes.some((t) => t.id === 'abcdefabcdef'), 'a damaged theme is skipped');
+  const keptFile = await (await fetch(`${base}/api/draft-themes/${kept.theme.id}/file`)).json() as { theme: { blue: string } };
+  assert.strictEqual(keptFile.theme.blue, '#778899', 'a theme already here is not overwritten');
+  assert.strictEqual((await restore()).draftThemesWritten, 0);
+});

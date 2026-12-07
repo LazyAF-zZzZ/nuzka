@@ -17,7 +17,7 @@
 import { clampNumber, sanitizeText } from '../lib/sanitize';
 import type { ImageExt } from './media';
 import {
-  SKIN_MAGIC, SKIN_TYPES, isSafeMediaId, isTeamLogoId, isSkinSlot, LOGO_MAX_BYTES
+  SKIN_MAGIC, SKIN_TYPES, isSafeMediaId, isTeamLogoId, isSkinSlot, LOGO_MAX_BYTES, SKIN_MAX_BYTES
 } from './media';
 import { MAX_TEAMS } from './tournament';
 import { FONT_MAX_BYTES, FONT_MAX_COUNT, fontExtOf, isFontId, sanitizeFontName } from './font-files';
@@ -138,6 +138,10 @@ export interface BackupFont {
 // ถ้าไม่มีเพดานนี้ ไฟล์สำรองที่มีฟอนต์ใหญ่ๆ จะกลายเป็นไฟล์ที่ตัวเองกู้คืนไม่ได้
 export const MAX_FONT_BYTES_IN_FILE = 24 * 1024 * 1024;
 
+// คลังธีมแถบดราฟต์ (ไฟล์ JSON ที่ฝังภาพและฟอนต์) รวมกันไม่เกินนี้ ฟอนต์ 32 MB + ธีม 16 MB ยังเหลือที่ใต้ MAX_FILE_BYTES
+// ธีมที่ไม่พอดีไม่ได้อยู่ในไฟล์ หน้ากู้คืนบอกจำนวน (ผู้ใช้ยังส่งออกธีมนั้นเป็นไฟล์เองได้)
+export const MAX_THEME_BYTES_IN_FILE = 16 * 1024 * 1024;
+
 export interface BackupData {
   teams: BackupTeam[];
   tournaments: BackupTournament[];
@@ -148,6 +152,9 @@ export interface BackupData {
   fonts?: BackupFont[];
   // ฟอนต์ที่ไม่ได้ใส่ในไฟล์นี้เพราะเกิน MAX_FONT_BYTES_IN_FILE บอกไว้ให้หน้ากู้คืนแจ้งผู้ใช้
   fontsLeftOut?: number;
+  // คลังธีม: id -> ไฟล์ธีมดิบ ตรวจด้วย readDraftTheme ตอนกู้ (domain/draft-theme import ไฟล์นี้อยู่ ตรวจที่นี่จะวนกัน)
+  draftThemes?: Record<string, unknown>;
+  draftThemesLeftOut?: number;
   state: unknown;
 }
 
@@ -251,14 +258,15 @@ function readFonts(value: unknown): BackupFont[] {
 
 function readImageMap(
   value: unknown,
-  keyIsValid: (key: string) => boolean
+  keyIsValid: (key: string) => boolean,
+  maxBytes = LOGO_MAX_BYTES
 ): Record<string, BackupImage> {
   const out: Record<string, BackupImage> = {};
   // Object.entries ของ object ที่ผ่าน JSON.parse มา ไม่คืน __proto__ อยู่แล้ว
   // แต่คีย์ยังต้องผ่านตัวตรวจ เพราะมันจะกลายเป็นชื่อไฟล์
   Object.entries(asRecord(value)).forEach(([key, raw]) => {
     if (!keyIsValid(key)) return;
-    const image = readImage(raw);
+    const image = readImage(raw, maxBytes);
     if (image) out[key] = image;
   });
   return out;
@@ -451,9 +459,14 @@ export function readBackup(raw: unknown): ReadResult {
         // teamLogoFilePath ก็กันไว้อีกชั้น แต่ควรตกตั้งแต่ตอนอ่าน ไม่ใช่ตอนโยน error
         logos: readImageMap(data.logos, (key) => isTeamLogoId(key)),
         // คีย์ของภาพพื้นหลังเป็นชื่อช่องที่กำหนดไว้ตายตัว ไม่ใช่ข้อความอิสระ
-        skins: readImageMap(data.skins, (key) => isSkinSlot(key)),
+        // skins may be up to SKIN_MAX_BYTES; the logo cap used to drop them silently
+        skins: readImageMap(data.skins, (key) => isSkinSlot(key), SKIN_MAX_BYTES),
         fonts: readFonts(data.fonts),
         fontsLeftOut: clampNumber(data.fontsLeftOut ?? 0, 0, 1000),
+        // คีย์จะกลายเป็นชื่อไฟล์ จึงรับเฉพาะรูปแบบ id ที่เซิร์ฟเวอร์สร้าง (เหมือน isThemeId)
+        draftThemes: Object.fromEntries(Object.entries(asRecord(data.draftThemes))
+          .filter(([id, raw]) => /^[a-f0-9]{12}$/.test(id) && raw && typeof raw === 'object')),
+        draftThemesLeftOut: clampNumber(data.draftThemesLeftOut ?? 0, 0, 1000),
         state: data.state ?? null
       }
     }
@@ -471,6 +484,8 @@ export interface BackupSummary {
   skins: number;
   fonts: number;
   fontsLeftOut: number;
+  draftThemes: number;
+  draftThemesLeftOut: number;
   exportedAt: string;
   app: string;
 }
@@ -486,6 +501,8 @@ export function summarise(file: BackupFile): BackupSummary {
     skins: Object.keys(file.data.skins).length,
     fonts: (file.data.fonts || []).length,
     fontsLeftOut: file.data.fontsLeftOut || 0,
+    draftThemes: Object.keys(file.data.draftThemes || {}).length,
+    draftThemesLeftOut: file.data.draftThemesLeftOut || 0,
     exportedAt: file.exportedAt,
     app: file.app
   };

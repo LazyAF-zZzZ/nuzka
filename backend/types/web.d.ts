@@ -156,7 +156,7 @@ interface RovBroadcastApi {
   backgroundFor(broadcast: any, scene: string): any;
   secondsLeft(countdown: any, now: number): number | null;
   formatClock(totalSeconds: number): string;
-  leader(state: any): { key: string; team: any } | null;
+  leader(state: any, bestOf?: number): { key: string; team: any } | null;
 }
 
 interface Window {

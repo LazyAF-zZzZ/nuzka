@@ -425,3 +425,16 @@ test('every page whose Style tab offers theme colours applies them', () => {
   assert.ok(wanted.length >= 4, 'expected the four head-to-head style pages');
   assert.deepEqual([...applied].sort(), [...wanted].sort());
 });
+
+test('Ending names a winner only once the series is won, when the best-of is known', () => {
+  const vm = require('vm') as typeof import('vm');
+  const sandbox = { window: {} as { RovBroadcast?: { leader: (s: unknown, bo?: number) => { key: string } | null } } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'js', 'lib', 'overlay-broadcast.js'), 'utf8'), sandbox);
+  const leader = sandbox.window.RovBroadcast!.leader;
+  const at = (blue: number, red: number) => ({ teamBlue: { score: blue }, teamRed: { score: red } });
+  assert.equal(leader(at(2, 1), 5), null, 'BO5 at 2-1 is still being played');
+  assert.equal(leader(at(1, 3), 5)?.key, 'teamRed');
+  assert.equal(leader(at(1, 0), 1)?.key, 'teamBlue');
+  assert.equal(leader(at(2, 2), 5), null);
+  assert.equal(leader(at(1, 0), 0)?.key, 'teamBlue', 'no best-of known: whoever leads, as before');
+});

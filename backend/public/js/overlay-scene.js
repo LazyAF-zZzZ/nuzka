@@ -86,8 +86,8 @@ function render(state) {
         B.setText(el('redScore'), state.teamRed.score);
     }
 
-    // Ending: ป้ายผู้ชนะ ขึ้นเมื่อมีทีมนำเท่านั้น (ดู RovBroadcast.leader)
-    const lead = scene === 'ending' ? B.leader(state) : null;
+    // Ending: ป้ายผู้ชนะ ขึ้นเมื่อซีรีส์จบจริง (ดู RovBroadcast.leader)
+    const lead = scene === 'ending' ? B.leader(state, bo ? Number(bo[1]) : 0) : null;
     el('winner').hidden = !lead;
     if (lead) {
         B.setText(el('winnerLabel'), 'WINNER');

@@ -15,7 +15,7 @@ import { SKIN_DIR, SKIN_SLOTS, IMAGE_EXTS, skinFilePath, removeSkinFiles } from 
 import type { BackupImage, BackupFont } from '../domain/backup';
 import {
   THEME_IMAGE_SLOTS, THEME_MAX_FILE_BYTES, THEME_FORMAT, THEME_NAME_MAX,
-  buildDraftTheme, readDraftTheme, usedFontIds, effectiveDraftFonts
+  buildDraftTheme, readDraftTheme, usedFontIds, effectiveDraftFonts, storable
 } from '../domain/draft-theme';
 import type { ThemeImageSlot, DraftThemeFile, ThemeFont } from '../domain/draft-theme';
 import { sanitizeText } from '../lib/sanitize';
@@ -53,11 +53,6 @@ function currentTheme(name = ''): DraftThemeFile {
     } catch { /* ไฟล์หายไประหว่างทาง ธีมยังใช้ได้ ตัวอักษรกลับเป็น Kanit */ }
   });
   return buildDraftTheme(state, images, fontFiles, APP_VERSION, name);
-}
-
-// readDraftTheme แยกไบต์ฟอนต์ออกมา ประกอบกลับเข้าไปก่อนเก็บลงคลัง ไฟล์ในคลังจึงเอาไปเปิดเครื่องอื่นได้ตรงๆ
-function storable(file: DraftThemeFile, fonts: ThemeFont[]): DraftThemeFile {
-  return { ...file, fontFiles: fonts.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: f.body.toString('base64') })) };
 }
 
 // "แทน" หน้าตาของแถบดราฟต์ทั้งชุด ใช้ทั้งนำเข้า เลือกจากคลัง และกลับไปแบบเดิมของ Nuzka

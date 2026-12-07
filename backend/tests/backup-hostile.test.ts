@@ -109,6 +109,17 @@ test('a skin slot that is not one of the known slots is dropped', () => {
   assert.deepStrictEqual(Object.keys(file.data.skins), ['overlayTop1080']);
 });
 
+// ภาพพื้นหลังอัปโหลดได้ถึง 8 MB แต่เคยถูกตรวจด้วยเพดานโลโก้ 4 MB แล้วหายไปจากการกู้เงียบๆ
+test('a skin between the logo cap and the skin cap survives; a logo that size does not', () => {
+  const big = b64(Buffer.concat([PNG, Buffer.alloc(5 * 1024 * 1024)]));
+  const file = must(readBackup(envelope({
+    skins: { overlayTop1080: { ext: 'png', bytes: big } },
+    logos: { team12345678: { ext: 'png', bytes: big } }
+  })).file);
+  assert.deepStrictEqual(Object.keys(file.data.skins), ['overlayTop1080']);
+  assert.deepStrictEqual(Object.keys(file.data.logos), []);
+});
+
 // id ของทีม แมตช์ และเกม ถูกเอาไปประกอบชื่อไฟล์และคีย์ ต้องผ่านตัวตรวจเดียวกัน
 test('records whose id could become a path are refused entirely', () => {
   const file = must(readBackup(envelope({

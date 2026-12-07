@@ -54,6 +54,24 @@ export function writeStoredTheme(file: DraftThemeFile, id?: string): ThemeEntry 
   return { id: useId, name: file.name, savedAt };
 }
 
+// ธีมทั้งคลังสำหรับไฟล์สำรอง ไม่เกิน maxTotal ไบต์ (ข้อความ JSON) ที่เหลือนับเป็น leftOut
+export function themesForBackup(maxTotal: number): { themes: Record<string, unknown>; leftOut: number } {
+  const themes: Record<string, unknown> = {};
+  let total = 0;
+  let leftOut = 0;
+  listThemes().forEach(({ id }) => {
+    let text: string;
+    try { text = fs.readFileSync(fileOf(id), 'utf8'); } catch { return; }
+    if (total + text.length > maxTotal) { leftOut += 1; return; }
+    try { themes[id] = JSON.parse(text); total += text.length; } catch { /* ไฟล์เสีย listThemes ก็ไม่แสดงอยู่แล้ว */ }
+  });
+  return { themes, leftOut };
+}
+
+export function hasStoredTheme(id: string): boolean {
+  return isThemeId(id) && fs.existsSync(fileOf(id));
+}
+
 export function deleteStoredTheme(id: string): boolean {
   if (!isThemeId(id)) return false;
   try { fs.unlinkSync(fileOf(id)); return true; } catch { return false; }

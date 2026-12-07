@@ -241,6 +241,8 @@ public sealed class SettingsViewModel : ObservableObject
         };
         if (s.Fonts > 0) body.Add(Loc.F("Backup.Fonts", s.Fonts));
         if (s.FontsLeftOut > 0) body.Add(Loc.F("Backup.FontsLeftOut", s.FontsLeftOut));
+        if (s.DraftThemes > 0) body.Add(Loc.F("Backup.DraftThemes", s.DraftThemes));
+        if (s.DraftThemesLeftOut > 0) body.Add(Loc.F("Backup.DraftThemesLeftOut", s.DraftThemesLeftOut));
         if (preview.AlreadyHere.Teams > 0 || preview.AlreadyHere.Tournaments > 0)
             body.Add(Loc.F("Backup.AlreadyHere", preview.AlreadyHere.Teams, preview.AlreadyHere.Tournaments));
         body.Add(Loc.T("Backup.MergeRule"));

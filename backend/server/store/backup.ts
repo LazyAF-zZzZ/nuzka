@@ -20,9 +20,11 @@ import type { DatabaseSync } from 'node:sqlite';
 import type {
   BackupFile, BackupData, BackupImage, BackupTeam, BackupTournament, BackupMatch, BackupGame
 } from '../domain/backup';
-import { BACKUP_FORMAT, BACKUP_VERSION, MAX_FONT_BYTES_IN_FILE } from '../domain/backup';
+import { BACKUP_FORMAT, BACKUP_VERSION, MAX_FONT_BYTES_IN_FILE, MAX_THEME_BYTES_IN_FILE } from '../domain/backup';
 import { fontExtOf } from '../domain/font-files';
+import { readDraftTheme, storable } from '../domain/draft-theme';
 import { fontsForBackup, restoreFont } from './font-files';
+import { themesForBackup, hasStoredTheme, writeStoredTheme } from './draft-themes';
 import type { ImageExt, SkinSlot } from '../domain/media';
 import {
   SKIN_DIR, LOGO_DIR, SKIN_SLOTS, IMAGE_EXTS, isSkinSlot, isTeamLogoId,
@@ -40,6 +42,7 @@ export interface RestoreReport {
   logosWritten: number;
   skinsWritten: number;
   fontsWritten: number;
+  draftThemesWritten: number;
 }
 
 export interface BackupStore {
@@ -259,7 +262,12 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     // ฟอนต์ที่นำเข้า: ไปกับไฟล์สำรองด้วย ย้ายเครื่องหรือกู้หลังข้อมูลหายแล้วหน้าตาไม่เปลี่ยน
     const fonts = fontsForBackup(MAX_FONT_BYTES_IN_FILE);
 
-    return { teams, tournaments, matches, games, logos, skins, fonts: fonts.fonts, fontsLeftOut: fonts.leftOut, state: null };
+    const themes = themesForBackup(MAX_THEME_BYTES_IN_FILE);
+
+    return {
+      teams, tournaments, matches, games, logos, skins, fonts: fonts.fonts, fontsLeftOut: fonts.leftOut,
+      draftThemes: themes.themes, draftThemesLeftOut: themes.leftOut, state: null
+    };
   }
 
   // Only logos of teams this restore added, and only backgrounds this PC does not have:
@@ -290,6 +298,20 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     });
 
     return { logos: logosWritten, skins: skinsWritten };
+  }
+
+  // กฎเดียวกับภาพพื้นหลัง: เขียนเฉพาะธีมที่เครื่องนี้ไม่มี id นั้น ไม่ทับธีมที่ผู้ใช้ sync ไว้หลังวันสำรอง
+  // ธีมเสียข้ามทีละอัน ไม่ทำให้การกู้ทั้งไฟล์ล้ม (ฐานข้อมูล commit ไปแล้ว)
+  function writeDraftThemes(data: BackupData): number {
+    let written = 0;
+    Object.entries(data.draftThemes || {}).forEach(([id, raw]) => {
+      if (hasStoredTheme(id)) return;
+      const read = readDraftTheme(raw);
+      if (read.error !== undefined) return;
+      writeStoredTheme(storable(read.file, read.fonts), id);
+      written += 1;
+    });
+    return written;
   }
 
   function writeFonts(data: BackupData): number {
@@ -336,7 +358,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         teamsAdded: 0, teamsSkipped: 0,
         tournamentsAdded: 0, tournamentsSkipped: 0,
         matchesAdded: 0, gamesAdded: 0,
-        logosWritten: 0, skinsWritten: 0, fontsWritten: 0
+        logosWritten: 0, skinsWritten: 0, fontsWritten: 0, draftThemesWritten: 0
       };
       const addedTeams = new Set<string>();
 
@@ -424,6 +446,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
       report.logosWritten = written.logos;
       report.skinsWritten = written.skins;
       report.fontsWritten = writeFonts(data);
+      report.draftThemesWritten = writeDraftThemes(data);
       return report;
     }
   };

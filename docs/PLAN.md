@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-07: layout editor panel made easier to read (see "Layout editor panel" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-07: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -402,8 +402,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 
 ## 8. Open items
 
-- **Draft bar animations need the user's eyes in OBS** (2026-11-26). Presets were checked by computed style only. Also: backups
-  still drop any skin picture over 4 MB (`readImage` defaulted to the logo cap; skins allow 8 MB). Pre-existing, not changed.
+- **Draft bar animations need the user's eyes in OBS** (2026-11-26). Presets were checked by computed style only.
 
 - **Landing page so Google can find Nuzka** (2026-11-03). `site/` is a one-page Thai/English site, published by
   `.github/workflows/pages.yml` to `https://lazyaf-zzzz.github.io/nuzka/` (only `site/` is uploaded, so this plan
@@ -416,9 +415,6 @@ docs/v2/            v2's plan, guide and notes, for reference
   OBS caches CSS/JS hard and a canvas background costs real CPU in a browser source: check the cost on the
   operator's machine (the **Quality** slider is the lever) and that a scene left off-screen does not stutter when
   it is cut to. The Control Panel card has not been clicked through for real (`scripts/uia.ps1`).
-- **Ending's WINNER tag is "whoever leads on score"** because the overlay state holds no best-of. A series
-  that is level shows no tag; a series still in progress shows the leader. If that reads wrong on air, add
-  `bestOf` to the live match and compare against the wins needed.
 - **The countdown has no sound and does not cut the scene by itself.** At zero it reads LIVE NOW and stays.
   OBS scene switching on zero (a Scene Collection hotkey or obs-websocket) is a separate feature.
 - **The three scene pages share one background canvas style but each page runs its own animation clock**, so cutting
@@ -1617,7 +1613,7 @@ redesign of the Mae Sai bar using the event logo and mascot, with permission to 
 
 ### Draft theme library (2026-11-26)
 
-User asked for themes to "sync or replace built-in" and a place that keeps every theme uploaded once. Style tab > Themes now lists **Nuzka built-in** (applies an empty theme file, so the sanitisers' defaults are the one source of the default look) and every stored theme with Use / Update (write the current look over it: the "sync") / Export / Delete, plus Save current look, Import (always added to the list, then asks to use it) and Export current. Stored as `<DATA_DIR>/draft-themes/<id>.json` in the export format, with a new optional `name` field (old files read as ''). Routes in `server/http/api-draft-theme.ts`, store in `server/store/draft-themes.ts`, test in `tests/draft-theme.test.ts`. Open: the library is not in backups; listing reads every file whole (fine for a handful of themes).
+User asked for themes to "sync or replace built-in" and a place that keeps every theme uploaded once. Style tab > Themes now lists **Nuzka built-in** (applies an empty theme file, so the sanitisers' defaults are the one source of the default look) and every stored theme with Use / Update (write the current look over it: the "sync") / Export / Delete, plus Save current look, Import (always added to the list, then asks to use it) and Export current. Stored as `<DATA_DIR>/draft-themes/<id>.json` in the export format, with a new optional `name` field (old files read as ''). Routes in `server/http/api-draft-theme.ts`, store in `server/store/draft-themes.ts`, test in `tests/draft-theme.test.ts`. Open: listing reads every file whole (fine for a handful of themes).
 
 ### Audit fixes (2026-12-03, app UNRELEASED, version not bumped; key shop deployed by the user the same day)
 
@@ -1649,6 +1645,23 @@ Then the three smaller audit findings (2026-12-04, still UNRELEASED):
 - **Notice links must be http(s).** `NoticeItem.Url` in `Services/Notices.cs` drops anything else, so a notice can't hand
   Windows a `\\host\x.exe` to run.
 Verified: 528 backend tests, `dotnet build` clean. Not clicked through in the app.
+
+### Known gaps closed (2026-12-07, UNRELEASED, version not bumped)
+
+User asked to fix the known gaps left in §8. Three done, each with a test:
+- **Backups keep skin pictures up to 8 MB.** `readBackup` checked skins against the 4 MB logo cap, so a bigger background
+  vanished from a restore without a word. `readImageMap` now takes the cap; skins use `SKIN_MAX_BYTES`.
+- **The draft theme library is in backups.** `data.draftThemes` (id -> the stored theme file as-is) within
+  `MAX_THEME_BYTES_IN_FILE` (16 MB of JSON; fonts take ~32 MB, so a backup stays under the 64 MB it can still read back);
+  themes that don't fit count in `draftThemesLeftOut` and the restore dialog says so in both languages. Restore follows the
+  merge rule: only ids this PC lacks, each re-checked with `readDraftTheme`, a damaged one skipped, never one already here
+  (`report.draftThemesWritten`). `storable` moved to `domain/draft-theme.ts` so the store can use it. No `BACKUP_VERSION`
+  bump: older files simply have no themes.
+- **Ending's WINNER tag waits for the series to be won.** `RovBroadcast.leader(state, bestOf)` with the best-of from
+  `[BOn]` in the match title: no tag until a side has `floor(bo/2)+1`. A quick match with no `[BOn]` still shows whoever leads.
+Not done, a feature rather than a fix: **the countdown still has no sound at zero and does not switch the OBS scene.**
+Verified: 531 backend tests, `typecheck:web`, `npm run check`, `dotnet build` clean. Not clicked through in the app; the
+Ending tag not seen in OBS.
 
 ### Layout editor panel made easier to read (2026-12-07, UNRELEASED, version not bumped)
 

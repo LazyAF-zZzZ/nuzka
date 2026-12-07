@@ -184,12 +184,13 @@
     return hours > 0 ? hours + ':' + two(minutes) + ':' + two(seconds) : two(minutes) + ':' + two(seconds);
   }
 
-  // ผู้ชนะซีรีส์จากคะแนน: ทีมที่นำอยู่ ถ้าเสมอคืน null
-  // ไม่รู้ว่าแข่ง best-of อะไร (state ของ overlay ไม่เก็บ) ฉากจบจึงขึ้นป้ายผู้ชนะเมื่อมีทีมที่นำเท่านั้น
-  function leader(state) {
+  // ผู้ชนะซีรีส์จากคะแนน: รู้ best-of (จาก "[BO5]" ท้ายชื่อแมตช์) ก็ต้องชนะครบ floor(bo/2)+1 เกมก่อน
+  // ซีรีส์ที่ยังแข่งอยู่จึงไม่ขึ้นป้าย WINNER ให้ทีมที่แค่นำ แมตช์เดี่ยวไม่มี BO ก็ใช้ทีมที่นำอยู่เหมือนเดิม ถ้าเสมอคืน null
+  function leader(state, bestOf) {
     const blue = state.teamBlue.score;
     const red = state.teamRed.score;
     if (blue === red) return null;
+    if (bestOf > 0 && Math.max(blue, red) < Math.floor(bestOf / 2) + 1) return null;
     return blue > red ? { key: 'teamBlue', team: state.teamBlue } : { key: 'teamRed', team: state.teamRed };
   }
 
