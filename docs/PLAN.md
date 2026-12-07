@@ -1818,3 +1818,8 @@ such as the version stamp and picture Undo are not listed, since 3.3.1 never had
 full nupkg: backend version 3.4.0, no uploaded pictures, no replaced operator pages, node.exe bundled. The delta is
 from 3.3.1, so stable users download ~1 MB. Not smoke-tested here (CLAUDE.md). No notices.json entry yet: push one only
 after the user confirms 3.4.0 installs and updates cleanly.
+**Published 2026-12-07 13:23** as `v3.4.0`, **Latest** (not a pre-release), tag on `32094d2`. Assets: `Nuzka-win-Setup.exe`,
+`Nuzka-win-Portable.zip`, full and delta `.nupkg`, `releases.win.json`, legacy `RELEASES`. `releases/latest/download/
+Nuzka-win-Setup.exe` (the landing page link) answers 200. Testers on beta.5 stay there (the beta channel has nothing newer)
+until they turn off "Test versions too" or a later beta ships. Still to do by the user: install the Setup.exe from Explorer
+and update a 3.3.1 copy, then push the notices.json entry for 3.3.1 users.
