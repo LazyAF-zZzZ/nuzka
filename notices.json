@@ -1,5 +1,21 @@
 [
   {
+    "id": "update-3-4-0",
+    "level": "info",
+    "title": {
+      "th": "Nuzka 3.4.0 พร้อมแล้ว",
+      "en": "Nuzka 3.4.0 is ready"
+    },
+    "body": {
+      "th": "ใหม่ใน 3.4.0: ธีมของแถบดราฟต์ ส่งออกและนำเข้าเป็นไฟล์เดียว เก็บไว้ในรายการธีมแล้วสลับได้ แอนิเมชันตอนพิคและแบน ชั้นภาพหน้าการ์ด ภาพพื้นหลัง GIF เพิ่มภาพเป็นชิ้นส่วนบน overlay และจัดชิ้นส่วนเป็นกลุ่มเพื่อย้ายพร้อมกัน ไฟล์สำรองเก็บรายการธีมด้วย แก้: ข้อความที่ตกแต่งไว้ในตัวแก้ layout ขึ้นใน OBS แล้ว ใครเคยตกแต่งไว้จะเห็นบนจอจริงครั้งแรกหลังอัปเดต อัปเดตได้ที่ปุ่มบนแถบด้านบน ตอนที่ไม่ได้ออกอากาศ",
+      "en": "New in 3.4.0: draft bar themes you export and import as one file and keep in a theme list to switch between, pick and ban animations, a front picture layer over the cards, GIF backgrounds, pictures added as parts of an overlay, and groups that move parts together. Backups keep the theme list too. Fixed: text styled in the layout editor now shows in OBS, so anyone who styled text will see it on air for the first time after updating. Update from the button in the title bar when you are not on air."
+    },
+    "url": "https://github.com/LazyAF-zZzZ/nuzka/releases/tag/v3.4.0",
+    "minVersion": "3.0.9",
+    "maxVersion": "3.3.1",
+    "expires": "2027-01-31T00:00:00Z"
+  },
+  {
     "id": "update-3-3-1",
     "level": "info",
     "title": {

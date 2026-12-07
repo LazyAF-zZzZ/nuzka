@@ -1826,3 +1826,6 @@ and update a 3.3.1 copy, then push the notices.json entry for 3.3.1 users.
 **beta.5 notice removed (2026-12-07, after 3.4.0 shipped):** `update-3-4-0-beta-5` targeted min = max `3.4.0`, and since
 `Versions.Compare` ignores `-beta.N`, stable 3.4.0 users would have been told a test build was ready. Lesson: a notice
 for a beta must be taken down before the matching stable version ships, or the app must learn to compare prerelease tags.
+**3.4.0 notice pushed (2026-12-07, user's request, before their Explorer install check):** `update-3-4-0`, versions
+3.0.9 to 3.3.1 (every install that updates on Update now; any 3.4.0 build, beta or stable, is outside it), expires
+2027-01-31.
