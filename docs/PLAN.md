@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-07: 3.4.0-beta.5 built locally after an audit, NOT published; beta.4 is superseded and must not be published (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-07: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -1783,7 +1783,7 @@ big skins and the theme list, Ending WINNER rule, the easier editor panel, image
 would otherwise ship to every user. 533 tests pass. Not smoke-tested (never inside the Claude app, CLAUDE.md); the
 user installs the exact Setup.exe from Explorer.
 
-### 3.4.0-beta.5 built locally, NOT published (2026-12-07)
+### 3.4.0-beta.5 published as a pre-release (2026-12-07, `826eb9f`)
 
 From a whole-repo audit just after beta.4 was built (533 backend tests, 21 shop tests, `typecheck:web`, `npm run
 check`, `dotnet build` all clean before the fixes). beta.4 was never uploaded and is superseded: publish beta.5, not
@@ -1801,3 +1801,9 @@ beta.4. Three fixes:
   removes B, brings A back with its own picture, removes A; no console errors.
 Plus §0 test count and the image-part size range corrected. Notes `docs/release-notes/3.4.0-beta.5.md` cover everything
 since beta.3, like beta.4's did. Not smoke-tested here (CLAUDE.md); the user installs the exact Setup.exe from Explorer.
+**Published 2026-12-07** at the user's request: `v3.4.0-beta.5`, pre-release (3.3.1 stays Latest), tag on `826eb9f`,
+assets `Nuzka-beta-Setup.exe`, `Nuzka-beta-Portable.zip`, the full and delta `.nupkg` and `releases.beta.json` (beta.5
+entries only). The delta is from beta.4, which no one has, so beta.3 testers download the full package (~126 MB).
+Checked inside the nupkg: backend `package.json` says `3.4.0-beta.5`, the undo fix is in, no uploaded pictures. The
+notices.json heads-up was not pushed. Still to do by the user: install the exact Setup.exe from Explorer, and confirm
+an OBS overlay reloads by itself after updating from beta.3.
