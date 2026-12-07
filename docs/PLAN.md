@@ -1805,5 +1805,5 @@ since beta.3, like beta.4's did. Not smoke-tested here (CLAUDE.md); the user ins
 assets `Nuzka-beta-Setup.exe`, `Nuzka-beta-Portable.zip`, the full and delta `.nupkg` and `releases.beta.json` (beta.5
 entries only). The delta is from beta.4, which no one has, so beta.3 testers download the full package (~126 MB).
 Checked inside the nupkg: backend `package.json` says `3.4.0-beta.5`, the undo fix is in, no uploaded pictures. The
-notices.json heads-up was not pushed. Still to do by the user: install the exact Setup.exe from Explorer, and confirm
+notices.json notice `update-3-4-0-beta-5` pushed the same day (min = max = `3.4.0`: `Versions.Compare` ignores `-beta.N`, so every 3.4.0 beta sees it, beta.5 included, and its text says so; expires 2026-12-31). Still to do by the user: install the exact Setup.exe from Explorer, and confirm
 an OBS overlay reloads by itself after updating from beta.3.
