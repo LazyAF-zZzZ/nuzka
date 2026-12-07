@@ -10,9 +10,20 @@
 // electron-main.js ตั้ง ROV_USER_DATA_DIR / ROV_USER_MEDIA_DIR
 // แล้วค่อย require server.js ถ้าอ่านเร็วกว่านั้นจะได้ค่าว่าง
 
+import fs from 'fs';
 import path from 'path';
 
 export const ROOT_DIR = path.join(__dirname, '..', '..');
+
+// Read once, through ROOT_DIR (two levels up from build/server/). Never throws: the version
+// is only a label, it must not stop the server from starting.
+export const APP_VERSION = ((): string => {
+  try {
+    return String((JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as { version?: string }).version || '0.0.0');
+  } catch {
+    return '0.0.0';
+  }
+})();
 
 export const PORT = Number(process.env.PORT) || 3000;
 export const HOST = process.env.HOST || '127.0.0.1';

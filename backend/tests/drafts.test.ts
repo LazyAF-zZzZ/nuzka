@@ -176,3 +176,20 @@ test('a hero the app no longer knows is still shown as having been picked', () =
   assert.strictEqual(back.blue.picks[0], 'a-hero-that-was-renamed');
   s.db.close();
 });
+
+// ตัวจับเวลาดราฟต์ส่ง state ทุกวินาที แต่ขยับแค่นาฬิกา ดราฟต์เดิมต้องไม่ถูกลบแล้วเขียนใหม่ทุกวินาที
+test('an unchanged draft is not written again, a changed one is', () => {
+  const s = build();
+  const changes = () => (s.db.prepare('SELECT total_changes() AS n').get() as { n: number }).n;
+
+  const game = draftGame(s, 1, HEROES.slice(0, 2), HEROES.slice(5, 7));
+  const before = changes();
+  draftGame(s, 1, HEROES.slice(0, 2), HEROES.slice(5, 7));
+  assert.strictEqual(changes(), before, 'same picks, nothing written');
+
+  draftGame(s, 1, HEROES.slice(0, 3), HEROES.slice(5, 7));
+  assert.ok(changes() > before, 'a new pick is written');
+  const slots = s.db.prepare('SELECT COUNT(*) AS n FROM game_slots WHERE game_id = ?').get(game.id) as { n: number };
+  assert.strictEqual(slots.n, 5);
+  s.db.close();
+});

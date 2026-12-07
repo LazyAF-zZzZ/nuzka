@@ -178,6 +178,11 @@ export function createGameStore(db: DatabaseSync): GameStore {
     };
   }
 
+  // The draft timer emits state every second, but only the clock moves. Remember what was
+  // written last, so an unchanged draft is not deleted and re-inserted 30 rows at a time.
+  // Only captureDraft writes slots, players and sides of an existing game, so this stays true.
+  let lastDraft = { gameId: '', fingerprint: '' };
+
   const store: GameStore = {
     get(id) {
       const row = q.byId.get(id) as GameRow | undefined;
@@ -266,7 +271,14 @@ export function createGameStore(db: DatabaseSync): GameStore {
       });
       if (orientation === 'different') return hydrate(row);
 
-      const slots = stateToSlots(state, orientation === 'swapped');
+      const swapped = orientation === 'swapped';
+      const slots = stateToSlots(state, swapped);
+      const players = stateToPlayers(state, swapped);
+      // ล็อกเมื่อครบ และไม่ปลดล็อกเองถ้าคนลบ pick ออกทีหลัง
+      // ปลดล็อกอัตโนมัติจะทำให้เกมหลุดออกจากสถิติแบบเงียบๆ
+      const lock = isDraftComplete(state) && row.draft_locked !== 1;
+      const fingerprint = JSON.stringify([swapped, slots, players]);
+      if (!lock && lastDraft.gameId === gameId && lastDraft.fingerprint === fingerprint) return hydrate(row);
       const now = Date.now();
 
       db.exec('BEGIN');
@@ -276,20 +288,16 @@ export function createGameStore(db: DatabaseSync): GameStore {
 
         // ฝั่งที่ลงเล่นจริงกับผู้เล่นในแต่ละแถว สำหรับสถิติรายทีม (ดูขั้นที่ 6 ใน migrations.ts)
         // เขียนพร้อมดราฟต์เสมอ เพราะรู้แน่ๆ ตรงนี้เท่านั้นว่าจอสลับฝั่งอยู่หรือไม่
-        const swapped = orientation === 'swapped';
         q.setSides.run(swapped ? 1 : 0, gameId);
         q.clearPlayers.run(gameId);
-        stateToPlayers(state, swapped).forEach((p) => q.insertPlayer.run(gameId, p.side, p.idx, p.name));
-        // ล็อกเมื่อครบ และไม่ปลดล็อกเองถ้าคนลบ pick ออกทีหลัง
-        // ปลดล็อกอัตโนมัติจะทำให้เกมหลุดออกจากสถิติแบบเงียบๆ
-        if (isDraftComplete(state) && row.draft_locked !== 1) {
-          q.setLocked.run(1, now, gameId);
-        }
+        players.forEach((p) => q.insertPlayer.run(gameId, p.side, p.idx, p.name));
+        if (lock) q.setLocked.run(1, now, gameId);
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');
         throw error;
       }
+      lastDraft = { gameId, fingerprint };
 
       return store.get(gameId);
     },

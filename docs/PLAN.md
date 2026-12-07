@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-03: audit fixes to backups and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -1637,3 +1637,15 @@ From a whole-repo audit of v3. Four fixes, each with a test:
   `done` checks `amount_total` against it, and sessions without it against the `PLANS` table's price (what every key so far
   was sold at), never today's variable. Test: "a price rise does not lock out people who paid the old price".
 Verified: 527 backend tests, 21 shop tests, `dotnet build` clean. Not clicked through in the app.
+
+Then the three smaller audit findings (2026-12-04, still UNRELEASED):
+- **One app version.** `APP_VERSION` in `config.ts`, read once; the three copies in `api-app-info.ts`, `api-backup.ts`
+  and `auto-backup.ts` (`appVersion()`, also used by `api-draft-theme.ts`) are gone. Fallback `0.0.0`, was `unknown` in
+  backup labels.
+- **An unchanged draft is not rewritten.** The draft timer emits every second; `games.captureDraft` used to delete and
+  re-insert ~30 slot and player rows each time. It now remembers the last write (game id + fingerprint of sides, slots,
+  players) and skips an identical one unless the draft has to be locked. Safe because only `captureDraft` writes those
+  rows for an existing game. Test: "an unchanged draft is not written again, a changed one is".
+- **Notice links must be http(s).** `NoticeItem.Url` in `Services/Notices.cs` drops anything else, so a notice can't hand
+  Windows a `\\host\x.exe` to run.
+Verified: 528 backend tests, `dotnet build` clean. Not clicked through in the app.

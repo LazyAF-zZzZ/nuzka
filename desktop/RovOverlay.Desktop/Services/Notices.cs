@@ -149,8 +149,11 @@ public sealed class NoticeItem : ObservableObject
     public string Id { get; }
     public string Title => Pick(_dto.Title);
     public string Body => Pick(_dto.Body);
-    public string? Url => _dto.Url;
-    public bool HasUrl => !string.IsNullOrWhiteSpace(_dto.Url);
+    // Windows runs whatever it is handed, so a link that is not a web page (\\host\x.exe) is dropped.
+    public string? Url =>
+        Uri.TryCreate(_dto.Url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            ? uri.AbsoluteUri : null;
+    public bool HasUrl => Url is not null;
 
     public bool IsCritical => _dto.Level == "critical";
     public bool IsWarning => _dto.Level == "warning";

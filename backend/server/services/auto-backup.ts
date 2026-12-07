@@ -23,7 +23,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { DATA_DIR, ROOT_DIR, TOURNAMENT_DB_PATH } from '../config';
+import { APP_VERSION, DATA_DIR, TOURNAMENT_DB_PATH } from '../config';
 import { getStores } from '../store/index';
 import { getDatabase, isDatabaseOpen } from '../store/db';
 import { readBackup, summarise } from '../domain/backup';
@@ -59,14 +59,6 @@ export type TakeResult =
 // Worked out on use, not on import: tests point DATA_DIR at a temp folder first.
 export const backupDir = (): string => path.join(DATA_DIR, 'backups');
 const indexPath = (): string => path.join(backupDir(), 'index.json');
-
-export function appVersion(): string {
-  try {
-    return String((JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as { version?: string }).version || 'unknown');
-  } catch {
-    return 'unknown';
-  }
-}
 
 function isEntry(value: unknown): value is AutoBackupEntry {
   const e = value as AutoBackupEntry;
@@ -125,7 +117,7 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
   // be what creates one (the database opens lazily on purpose; see store/db.ts).
   if (!isDatabaseOpen() && !fs.existsSync(TOURNAMENT_DB_PATH)) return { written: false, skipped: 'empty' };
   try {
-    const file = getStores().backup.exportAll(appVersion());
+    const file = getStores().backup.exportAll(APP_VERSION);
     const s = summarise(file);
     if (s.teams === 0 && s.tournaments === 0) return { written: false, skipped: 'empty' };
 

@@ -8,6 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import express, { Router } from 'express';
+import { APP_VERSION } from '../config';
 import { requireControl } from './auth';
 import { getState, emitState } from '../store/live-state';
 import { SKIN_DIR, SKIN_SLOTS, IMAGE_EXTS, skinFilePath, removeSkinFiles } from '../domain/media';
@@ -20,7 +21,7 @@ import type { ThemeImageSlot, DraftThemeFile, ThemeFont } from '../domain/draft-
 import { sanitizeText } from '../lib/sanitize';
 import { findFont, restoreFont, FONT_DIR } from '../store/font-files';
 import { listThemes, readStoredTheme, writeStoredTheme, deleteStoredTheme, isThemeId } from '../store/draft-themes';
-import { appVersion, takeBackup } from '../services/auto-backup';
+import { takeBackup } from '../services/auto-backup';
 import { notifyData } from '../services/sync';
 
 function readSlotImage(slot: ThemeImageSlot): BackupImage | null {
@@ -51,7 +52,7 @@ function currentTheme(name = ''): DraftThemeFile {
       fontFiles.push({ id: font.id, name: font.name, thai: font.thai, bytes });
     } catch { /* ไฟล์หายไประหว่างทาง ธีมยังใช้ได้ ตัวอักษรกลับเป็น Kanit */ }
   });
-  return buildDraftTheme(state, images, fontFiles, appVersion(), name);
+  return buildDraftTheme(state, images, fontFiles, APP_VERSION, name);
 }
 
 // readDraftTheme แยกไบต์ฟอนต์ออกมา ประกอบกลับเข้าไปก่อนเก็บลงคลัง ไฟล์ในคลังจึงเอาไปเปิดเครื่องอื่นได้ตรงๆ

@@ -9,34 +9,13 @@
 // ตัวกลางจำกัดไว้ที่ 64kb ซึ่งพอดีกับทุก API ที่มีอยู่ แต่เล็กเกินไปมากสำหรับ
 // ไฟล์ที่มีรูปฝังอยู่ เราเตอร์นี้จึงต้องถูก mount ก่อนตัวกลาง (ดู server/index.ts)
 
-import fs from 'fs';
-import path from 'path';
 import express, { Router } from 'express';
-import { ROOT_DIR } from '../config';
+import { APP_VERSION } from '../config';
 import { readBackup, summarise, MAX_FILE_BYTES } from '../domain/backup';
 import { getStores } from '../store/index';
 import { requireControl } from './auth';
 import { notifyData } from '../services/sync';
 import { backupDir, listBackups, restoreBackup } from '../services/auto-backup';
-
-// อ่านผ่าน ROOT_DIR ของ config ไม่ใช่นับ ../ เอาเอง
-//
-// ไฟล์นี้รันจาก build/server/http/ ตอนใช้งานจริง ไม่ใช่ server/http/
-// การนับขึ้นไปสองชั้นจึงไปโผล่ที่ build/ ซึ่งไม่มี package.json อยู่
-// เป็นกับดักเดียวกับที่ CLAUDE.md เขียนไว้เรื่อง ROOT_DIR และมันทำให้ทุกเทสต์
-// ที่สร้างแอพขึ้นมาล้มทันที เพราะ require พังตั้งแต่ตอนโหลดโมดูล
-//
-// อ่านแบบไม่โยน: เวอร์ชันเป็นแค่ป้ายกำกับในไฟล์สำรอง ไม่ควรทำให้เซิร์ฟเวอร์เปิดไม่ขึ้น
-function readAppVersion(): string {
-  try {
-    const raw = fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8');
-    return String((JSON.parse(raw) as { version?: string }).version || 'unknown');
-  } catch {
-    return 'unknown';
-  }
-}
-
-const APP_VERSION = readAppVersion();
 
 export function backupRoutes(): Router {
   const router = express.Router();
