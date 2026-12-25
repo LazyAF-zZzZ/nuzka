@@ -1,5 +1,19 @@
 [
   {
+    "id": "sounds-save-before-update",
+    "level": "warning",
+    "title": {
+      "th": "ใช้เสียงของตัวเองอยู่? เก็บไฟล์ไว้ก่อนกดอัปเดต",
+      "en": "Using your own sounds? Save them before you update"
+    },
+    "body": {
+      "th": "ถ้าคุณเปลี่ยนหรือเพิ่มไฟล์เสียง pick, ban หรือ timer-warning เอง การอัปเดตครั้งหน้าจะลบไฟล์นั้นและใส่เสียงเดิมของแอปกลับมา ก่อนกดอัปเดต ให้คัดลอกไฟล์ของคุณออกจากโฟลเดอร์นี้ไปเก็บไว้ที่อื่น: %LOCALAPPDATA%\\RovOverlayTool3\\current\\backend\\public\\images\\sounds (วางที่อยู่นี้ในช่องที่อยู่ของ File Explorer ได้เลย) เวอร์ชันถัดไปจะมีโฟลเดอร์เสียงที่การอัปเดตไม่แตะ แล้วค่อยใส่ไฟล์กลับที่นั่น ถ้าไม่เคยเปลี่ยนเสียง ไม่ต้องทำอะไร",
+      "en": "If you changed or added your own pick, ban or timer-warning sound files, the next update deletes them and puts the app's own sounds back. Before you press Update, copy your files out of this folder to somewhere safe: %LOCALAPPDATA%\\RovOverlayTool3\\current\\backend\\public\\images\\sounds (paste it into File Explorer's address bar). The next version adds a sounds folder that updates never touch; put your files back there. Never changed the sounds? Nothing to do."
+    },
+    "maxVersion": "3.4.0",
+    "expires": "2027-03-31T00:00:00Z"
+  },
+  {
     "id": "update-3-4-0",
     "level": "info",
     "title": {
