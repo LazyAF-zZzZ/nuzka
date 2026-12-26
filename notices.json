@@ -1,5 +1,21 @@
 [
   {
+    "id": "sounds-folder-3-4-1",
+    "level": "info",
+    "title": {
+      "th": "โฟลเดอร์เสียงใหม่ที่การอัปเดตไม่แตะ",
+      "en": "Your sounds now have a folder updates never touch"
+    },
+    "body": {
+      "th": "ตั้งแต่ 3.4.1 ไฟล์เสียง pick, ban และ timer-warning ของคุณอยู่ที่ %APPDATA%\\RovOverlayTool3\\sounds กดปุ่ม เปิดโฟลเดอร์เสียง ที่ Control > เสียงเอฟเฟกต์ แล้ววางไฟล์ที่เซฟไว้ก่อนอัปเดตกลับที่นั่น เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka และการอัปเดตครั้งต่อไปจะไม่ลบไฟล์ของคุณอีก",
+      "en": "From 3.4.1 your own pick, ban and timer-warning files live in %APPDATA%\\RovOverlayTool3\\sounds. Press Open sounds folder on Control > SOUND EFFECTS and put back any files you saved before updating. Any sound you don't add plays Nuzka's own, and future updates no longer delete your files."
+    },
+    "url": "https://github.com/LazyAF-zZzZ/nuzka/releases/tag/v3.4.1",
+    "minVersion": "3.4.1",
+    "maxVersion": "3.99.99",
+    "expires": "2027-06-30T00:00:00Z"
+  },
+  {
     "id": "sounds-save-before-update",
     "level": "warning",
     "title": {
