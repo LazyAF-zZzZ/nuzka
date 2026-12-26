@@ -78,8 +78,10 @@ function renderFiles(found) {
     if (!info) {
       state.textContent = `missing — put ${sound.label}.mp3 (or .wav) in the folder below`;
     } else if (decoded) {
+      // ตั้งแต่ 3.4.1 ชื่อที่ผู้ใช้ไม่มีไฟล์จะเล่นเสียงของ Nuzka ต้องบอกให้รู้ว่าได้ยินของใคร
+      const owner = info.source === 'user' ? 'yours' : 'Nuzka\'s own';
       state.textContent =
-        `ready, ${Math.round(info.bytes / 1024)} KB, ${decoded.duration.toFixed(2)}s — ${sound.when}`;
+        `ready, ${owner}, ${Math.round(info.bytes / 1024)} KB, ${decoded.duration.toFixed(2)}s — ${sound.when}`;
     } else {
       state.className = 'sstate missing';
       state.textContent = 'found on disk but could not be decoded — re-export it as a plain MP3';
@@ -116,7 +118,7 @@ async function boot() {
   }
   ctx = new Ctor();
 
-  let report = { dir: '', sounds: {} };
+  let report = { dir: '', sounds: {}, rescued: [] };
   try {
     report = await (await fetch('/api/sounds')).json();
   } catch (error) {
@@ -126,7 +128,11 @@ async function boot() {
     return;
   }
 
-  document.getElementById('folderPath').textContent = report.dir;
+  const rescued = Array.isArray(report.rescued) && report.rescued.length
+    ? ` (copied from the old folder at start: ${report.rescued.join(', ')})`
+    : '';
+  document.getElementById('folderPath').textContent =
+    `Your sounds folder, which updates never touch: ${report.dir}${rescued}`;
   await decodeAll(report.sounds);
   renderFiles(report.sounds);
 

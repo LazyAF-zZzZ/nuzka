@@ -218,8 +218,8 @@ To delete a tournament: open it and click **DELETE TOURNAMENT**, or use the **DE
 
 **EN**
 
-1. Menu **ROV Tool → Open Sounds Folder**
-2. Put your own files in, named exactly:
+1. Press **Open sounds folder** on **CONTROL → Sound effects**
+2. Put your own files in, named exactly (updates never touch this folder):
 
    | File | Plays |
    |---|---|
@@ -227,7 +227,8 @@ To delete a tournament: open it and click **DELETE TOURNAMENT**, or use the **DE
    | `ban.mp3` | when a hero is banned |
    | `timer-warning.mp3` | every second of the last 10 |
 
-   `.wav` works too. You do not need all three.
+   `.wav` works too. You do not need all three: any sound you do not put there plays
+   Nuzka's own. To silence one, set its level to 0. Delete your file to get Nuzka's back.
 3. The URLs you copy from the app already have sound switched on
 4. Adjust volume on **CONTROL → Sound effects**. **TEST** plays on your computer only, not on stream
 
@@ -242,8 +243,8 @@ If you hear nothing, open **http://127.0.0.1:3000/sfx-test** — it tells you wh
 
 **TH**
 
-1. เมนู **ROV Tool → Open Sounds Folder**
-2. เอาไฟล์เสียงของคุณไปวาง ตั้งชื่อให้ตรงนี้เป๊ะๆ:
+1. กด **Open sounds folder** ที่ **CONTROL → Sound effects**
+2. เอาไฟล์เสียงของคุณไปวาง ตั้งชื่อให้ตรงนี้เป๊ะๆ (การอัปเดตไม่แตะโฟลเดอร์นี้):
 
    | ไฟล์ | ดังตอน |
    |---|---|
@@ -251,7 +252,8 @@ If you hear nothing, open **http://127.0.0.1:3000/sfx-test** — it tells you wh
    | `ban.mp3` | แบนฮีโร่ |
    | `timer-warning.mp3` | ทุกวินาทีในสิบวินาทีสุดท้าย |
 
-   ใช้ `.wav` ก็ได้ ไม่จำเป็นต้องมีครบทั้งสามไฟล์
+   ใช้ `.wav` ก็ได้ ไม่จำเป็นต้องมีครบทั้งสามไฟล์ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka
+   อยากให้เงียบให้ปรับความดังเป็น 0 ลบไฟล์ของคุณทิ้งเมื่อไหร่ก็กลับเป็นเสียงของ Nuzka
 3. URL ที่ก๊อปจากในโปรแกรมเปิดเสียงมาให้แล้ว
 4. ปรับความดังที่ **CONTROL → Sound effects** ปุ่ม **TEST** ดังที่เครื่องคุณเท่านั้น ไม่ออกอากาศ
 
@@ -364,8 +366,8 @@ Blue and red mean the side on screen when you press. Teams swap sides after ever
 | สลับซีนแล้วเสียงหาย | overlay ต้องอยู่ในซีนที่กำลังออกอากาศ และห้ามติ๊ก **Shutdown source when not visible** |
 | Wrong teams on screen | Press **RESET MATCH**, or put the right match on air again |
 | ทีมบนจอผิด | กด **RESET MATCH** หรือเอาแมตช์ที่ถูกขึ้นจอใหม่ |
-| Changed a sound file but hear the old one | Add `&v=2` to the end of the source URL, then Refresh |
-| เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า | เติม `&v=2` ท้าย URL ของ source แล้ว Refresh |
+| Changed a sound file but hear the old one | Right-click the source in OBS and press **Refresh** |
+| เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า | คลิกขวาที่ source ใน OBS แล้วกด **Refresh** |
 
 ---
 
@@ -688,9 +690,9 @@ to set again and are meant to be per-machine.
 
 | What / อะไร | Where / ที่ไหน |
 |---|---|
-| Sounds / เสียง | Menu **ROV Tool → Open Sounds Folder** |
-| Teams, tournaments / ทีม ทัวร์นาเมนต์ | `%APPDATA%\rov-overlay-tool\data` |
-| Logos, backgrounds / โลโก้ ภาพพื้นหลัง | `%APPDATA%\rov-overlay-tool\media` |
+| Sounds / เสียง | `%APPDATA%\RovOverlayTool3\sounds` (the **Open sounds folder** button / ปุ่ม **Open sounds folder**) |
+| Teams, tournaments / ทีม ทัวร์นาเมนต์ | `%APPDATA%\RovOverlayTool3\data` |
+| Logos, backgrounds / โลโก้ ภาพพื้นหลัง | `%APPDATA%\RovOverlayTool3\media` |
 
 Back these up by copying the folders. Nothing is stored online.
 สำรองข้อมูลด้วยการก๊อปโฟลเดอร์พวกนี้ไปเก็บไว้ ไม่มีอะไรถูกเก็บบนออนไลน์

@@ -12,7 +12,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { USER_MEDIA_DIR, USER_SOUND_DIR } from '../config';
+import { USER_MEDIA_DIR, USER_SOUND_DIR, SHIPPED_SOUND_DIR, OLD_SOUND_DIR } from '../config';
 
 // ชื่อไฟล์เสียงที่ overlay มองหา ตายตัวสามชื่อ ตรงกับตารางใน public/js/overlay-sfx.js
 // ผู้ใช้เอาไฟล์มาวางเอง ไม่มีหน้าอัปโหลด จึงต้องมีที่เดียวที่บอกว่าชื่ออะไรบ้าง
@@ -24,6 +24,7 @@ export const SOUND_FILES = ['pick', 'ban', 'timer-warning'] as const;
 // ถ้าไม่สร้างให้ ผู้ใช้ต้องเดาเองว่าต้องไปสร้างที่ไหน ซึ่งเดาผิดแน่นอน
 // ใบ README ข้างในบอกชื่อไฟล์ที่ต้องใช้ เขียนทับทุกครั้งที่เปิดแอพไม่ได้
 // เพราะผู้ใช้อาจแก้ไว้ จึงเขียนเฉพาะตอนที่ยังไม่มี
+// เขียนลงโฟลเดอร์ของผู้ใช้เท่านั้น ไม่เคยเขียนลง SHIPPED_SOUND_DIR
 export function ensureSoundDir(): string {
   try {
     fs.mkdirSync(USER_SOUND_DIR, { recursive: true });
@@ -33,7 +34,7 @@ export function ensureSoundDir(): string {
       fs.writeFileSync(readme, SOUND_README, 'utf8');
     }
   } catch (error) {
-    // สร้างไม่ได้ก็ไม่เป็นไร แค่ไม่มีเสียง ส่วนที่เหลือของแอพต้องเปิดได้ตามปกติ
+    // สร้างไม่ได้ก็ไม่เป็นไร เสียงของ Nuzka ยังเล่นได้ ส่วนที่เหลือของแอพต้องเปิดได้ตามปกติ
   }
   return USER_SOUND_DIR;
 }
@@ -42,14 +43,18 @@ const SOUND_README = [
   'Overlay sound effects',
   '=====================',
   '',
-  'Put your own sound files in THIS folder, using exactly these names:',
+  'Put your files here; updates never touch this folder.',
+  '',
+  'Use exactly these names:',
   '',
   '    pick.mp3            when a hero is picked',
   '    ban.mp3             when a hero is banned',
   '    timer-warning.mp3   every second through the last 10 (10, 9, ... 1)',
   '',
   '.wav works too (pick.wav, ban.wav, timer-warning.wav).',
-  'You do not need all three - whatever is missing simply stays silent.',
+  'You do not need all three: any sound you do not put here plays Nuzka\'s own.',
+  'To silence one, set its level to 0 in Control -> SOUND EFFECTS.',
+  'Delete your file to go back to Nuzka\'s sound.',
   '',
   'Then add ?sfx=1 to the end of the browser source URL of the ONE source',
   'that should have sound, and restart / refresh that source:',
@@ -66,8 +71,8 @@ const SOUND_README = [
   'sound" button. Click anywhere on the page and it works from then on.',
   'That button never appears inside OBS, which does not have that restriction.',
   '',
-'If you get no sound, open the sound check page - it tells you which of the',
-  'three possible causes it is:',
+  'If you get no sound, open the sound check page - it tells you which of the',
+  'three possible causes it is, and whether each sound is yours or Nuzka\'s:',
   '',
   '    http://127.0.0.1:3000/sfx-test',
   '',
@@ -80,32 +85,109 @@ const SOUND_README = [
 // ตรงกับ EXTS ใน public/js/overlay-sfx.js
 const SOUND_EXTS = ['mp3', 'wav'] as const;
 
+// ชื่อใน state.sfx / หน้า Control -> ชื่อไฟล์
+const SOUND_KEYS = [['pick', 'pick'], ['ban', 'ban'], ['timer', 'timer-warning']] as const;
+
 export interface FoundSound {
   file: string;
   url: string;
   bytes: number;
+  // 'user' = ไฟล์ของผู้ใช้, 'nuzka' = เสียงที่ติดมากับแอพ
+  source: 'user' | 'nuzka';
 }
 
-// ไฟล์เสียงที่มีอยู่จริงตอนนี้ อ่านจากดิสก์ทุกครั้ง ไม่แคช
-// ผู้ใช้เอาไฟล์มาวางระหว่างที่แอพเปิดอยู่ได้ตลอด ไม่ต้องปิดเปิดใหม่
-export function findSounds(): Record<string, FoundSound> {
-  const found: Record<string, FoundSound> = {};
+interface ResolvedSound {
+  dir: string;
+  file: string;
+  stat: fs.Stats;
+  source: FoundSound['source'];
+}
 
-  ([['pick', 'pick'], ['ban', 'ban'], ['timer', 'timer-warning']] as const).forEach(([key, file]) => {
+// เลือกทีละชื่อ: ไฟล์ของผู้ใช้ชื่อนี้ (นามสกุลไหนก็ได้) ชนะเสมอ ไม่มีเลยค่อยใช้ของ Nuzka
+// pick.wav ของผู้ใช้จึงชนะ pick.mp3 ของแอพ ต่อให้ overlay ถามหา .mp3 ก่อนก็ตาม
+function resolveSound(name: string): ResolvedSound | null {
+  for (const [dir, source] of [[USER_SOUND_DIR, 'user'], [SHIPPED_SOUND_DIR, 'nuzka']] as const) {
     for (const ext of SOUND_EXTS) {
-      const full = path.join(USER_SOUND_DIR, `${file}.${ext}`);
+      const file = `${name}.${ext}`;
       try {
-        const stat = fs.statSync(full);
-        if (!stat.isFile()) continue;
-        found[key] = { file: `${file}.${ext}`, url: `/sounds/${file}.${ext}`, bytes: stat.size };
-        return;
+        const stat = fs.statSync(path.join(dir, file));
+        if (stat.isFile()) return { dir, file, stat, source };
       } catch (error) {
         // ไม่มีไฟล์นามสกุลนี้ ลองอันถัดไป
       }
     }
-  });
+  }
+  return null;
+}
 
+// ไฟล์เสียงที่จะเล่นตอนนี้ อ่านจากดิสก์ทุกครั้ง ไม่แคช
+// ผู้ใช้เอาไฟล์มาวางระหว่างที่แอพเปิดอยู่ได้ตลอด ไม่ต้องปิดเปิดใหม่
+// ?v= เปลี่ยนเมื่อไฟล์เปลี่ยน OBS กับ WebView จำไฟล์เก่าไว้แน่นมาก
+export function findSounds(): Record<string, FoundSound> {
+  const found: Record<string, FoundSound> = {};
+  SOUND_KEYS.forEach(([key, name]) => {
+    const hit = resolveSound(name);
+    if (!hit) return;
+    found[key] = {
+      file: hit.file,
+      url: `/sounds/${hit.file}?v=${Math.round(hit.stat.mtimeMs)}-${hit.stat.size}`,
+      bytes: hit.stat.size,
+      source: hit.source
+    };
+  });
   return found;
+}
+
+// path ของไฟล์ที่ /sounds/:file ควรส่ง หรือ null = 404
+//
+// รับเฉพาะชื่อในตาราง SOUND_FILES × SOUND_EXTS เทียบทั้งชื่อ ไม่เคยสร้าง path จากข้อความที่ส่งมา
+// นามสกุลที่แพ้ได้ 404: overlay จะลองนามสกุลถัดไปเอง และได้ไฟล์เดียวกับที่ findSounds เลือก
+export function soundFilePath(requested: string): string | null {
+  for (const name of SOUND_FILES) {
+    for (const ext of SOUND_EXTS) {
+      if (requested !== `${name}.${ext}`) continue;
+      const hit = resolveSound(name);
+      return hit && hit.file === requested ? path.join(hit.dir, hit.file) : null;
+    }
+  }
+  return null;
+}
+
+let rescuedSounds: string[] = [];
+
+// ไฟล์ที่ rescueOldSounds คัดลอกมาตอนเปิดแอพครั้งนี้ หน้า /sfx-test โชว์ให้เห็น
+export function lastRescuedSounds(): string[] {
+  return rescuedSounds;
+}
+
+// คัดลอกไฟล์จากที่เก่า (public/images/sounds) ไปโฟลเดอร์ผู้ใช้ ทุกครั้งที่เปิดแอพ
+//
+// ทำทุกครั้ง ไม่ใช่ย้ายครั้งเดียว: คนที่เอาไฟล์กลับไปวางที่เดิมตามความเคยชิน หรือรันจาก source
+// ก็ยังได้เสียงของตัวเอง เสียงของแอพย้ายไป sounds-builtin แล้ว ทุกอย่างที่เหลือที่นี่จึงเป็นของผู้ใช้
+// คัดลอกเฉพาะชื่อที่โฟลเดอร์ผู้ใช้ยังไม่มี ไม่เขียนทับ ไม่ย้าย ไม่ลบ อะไรผิดพลาดก็ข้ามไฟล์นั้นไป
+export function rescueOldSounds(from: string = OLD_SOUND_DIR, to: string = USER_SOUND_DIR): string[] {
+  const copied: string[] = [];
+  if (path.resolve(from).toLowerCase() !== path.resolve(to).toLowerCase()) {
+    let names: string[] = [];
+    try {
+      names = fs.readdirSync(from);
+    } catch (error) {
+      // ไม่มีที่เก่า = ไม่มีอะไรต้องกู้
+    }
+    for (const name of names) {
+      if (name.toLowerCase() === 'readme.txt') continue;
+      try {
+        if (!fs.statSync(path.join(from, name)).isFile()) continue;
+        fs.mkdirSync(to, { recursive: true });
+        fs.copyFileSync(path.join(from, name), path.join(to, name), fs.constants.COPYFILE_EXCL);
+        copied.push(name);
+      } catch (error) {
+        // มีไฟล์ชื่อนี้อยู่แล้ว (EEXIST) หรืออ่านไม่ได้ ข้ามไป
+      }
+    }
+  }
+  rescuedSounds = copied;
+  return copied;
 }
 
 // ภาพพื้นหลังที่ผู้ใช้ออกแบบเอง แยกเป็นส่วนบน/ส่วนล่าง และแยกตามขนาดจอ

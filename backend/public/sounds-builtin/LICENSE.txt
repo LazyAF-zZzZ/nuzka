@@ -1,0 +1,5 @@
+pick.wav, ban.wav and timer-warning.wav were made for Nuzka by
+scripts/make-builtin-sounds.js from plain sine waves (2026-12-26).
+They are dedicated to the public domain (CC0 1.0). Share and change them freely.
+
+Only the sound files themselves ship in the installer (scripts/pack.ps1).

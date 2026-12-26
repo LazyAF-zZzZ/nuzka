@@ -8,11 +8,11 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-26: 3.4.1 committed and packed locally, NOT pushed or released: user sounds live in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, new built-in sounds (the old three came from the game and could not be shared), and the Guide screen fix (see "Fix planned: sounds lost on update" at the end). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **533 tests, all passing, nothing skipped** (2026-12-07). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **540 tests, all passing, nothing skipped** (2026-12-26). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
@@ -509,6 +509,24 @@ docs/v2/            v2's plan, guide and notes, for reference
   until the user gives an email or LINE ID. `pack.ps1 -Version 3.2.0` built it (stable channel)
   and `smoke.ps1 -FreshLicence` opened a window titled "Nuzka"; the exe says product Nuzka,
   3.2.0. **That local 3.2.0 pack is now stale** (the watermark changed after it): delete
+- **User sound files are lost on every update (confirmed 2026-12-25).** `config.ts` keeps sounds in
+  `public/images/sounds` and the desktop app never sets `ROV_USER_SOUND_DIR`, so an installed copy keeps them inside
+  Velopack's `current` folder. Test: a throwaway Velopack 1.2.0 app (same version as Nuzka, pack id NuzkaWipeTest,
+  portable copy in the scratch folder, nothing installed) shipping `backend/public/images/sounds/pick.mp3`; after
+  `Update.exe apply` to the next version, a sound the user **added** was deleted and a sound the user **replaced** was
+  back to the shipped file. Not tested on the real app, by design (it would update the operator's install).
+  Fix: see "Fix planned: sounds lost on update" at the end of this file (3.4.1; starts with a
+  warning notice, because the update that installs the fix is the one that wipes the folder). **Fixed in code
+  2026-12-26, not yet released**; open until 3.4.1 is out and a sound has survived an update on a throwaway install.
+- **The native Guide screen most likely shows "The guide file could not be read" in every installed copy (found
+  2026-12-25, not checked on a real install).** `GuideViewModel.cs` reads `backend\docs\USER_GUIDE.md`, which
+  `pack.ps1` never copied. **Fixed in code 2026-12-26** (pack.ps1 copies it, `packaging.test.ts` holds it); the user
+  checks the Guide screen in the installed 3.4.1.
+  The three sounds shipped up to 3.4.0 came from the game (the user, 2026-12-26), so they could not be redistributed.
+  Replaced for 3.4.1 by `pick.wav`, `ban.wav` and `timer-warning.wav`, made for Nuzka by
+  `scripts/make-builtin-sounds.js` (CC0, `public/sounds-builtin/LICENSE.txt`); the user approved them 2026-12-26.
+  **Open, the user's call:** the old files remain in git history (v2 commit `162219e`, v3 since `e826fb3`) and in
+  every 3.4.0-and-older installer on the Releases page.
   `releases/RovOverlayTool3-3.2.0-*` and the 3.2.0 entries vpk wrote, then re-pack, before
   publishing. Shortcuts: Velopack updates them when `--packTitle` changes (velopack#67, fixed
   by PR #165, July 2024; our vpk is newer), so existing "ROV Overlay Tool" shortcuts should
@@ -935,6 +953,13 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   part sits outside it, which has `overflow: visible !important` waiting behind it. The scrolling
   style's list is always outside by design, so the attribute stuck and every card spilled across
   the whole screen while `overflow: hidden` on `#grid` was silently overridden. The clip now sits
+- **`kill $!` in Git Bash does not stop a throwaway `node server.js`** (2026-12-26). The MSYS pid is not the Windows
+  one, so the backend kept answering on 3918. Find the real PID with
+  `Get-NetTCPConnection -LocalPort 3918 -State Listen` (check its command line) and `Stop-Process -Id <pid>`. Never by
+  image name: that would close the operator's backend too.
+- **`/sounds/:file` is one route deciding per name, not `express.static`** (3.4.1). Two static folders in a row
+  would let Nuzka's `pick.mp3` beat the user's `pick.wav`, because `overlay-sfx.js` asks for `.mp3` first. The losing
+  extension must answer 404 (`soundFilePath` in `domain/media.ts`, `tests/sounds.test.ts`).
   on an inner `.tl-viewport`, which carries no `data-layout-*` and so the editor leaves it alone.
   **Anything that must clip inside a layout group needs its own element to clip on.**
 
@@ -1839,3 +1864,116 @@ for a beta must be taken down before the matching stable version ships, or the a
   `backend/docs/USER_GUIDE.md` (the native Guide screen has no images). Ships with the next version.
 - Screenshots came from a throwaway backend on port 3918 plus the snapshot-mode app; the crop/mark script is not kept.
   Retake them if the title bar, the OBS popup or the Style tab's Themes section changes.
+
+### Fix planned: sounds lost on update (3.4.1; planned 2026-12-25, reviewed twice; step 1 done; steps 2 to 5 committed and packed locally 2026-12-26, NOT released; see "Status 2026-12-26" below)
+
+**Bug** (confirmed, see §8): user sounds live in `backend/public/images/sounds` inside Velopack's `current` folder,
+because the desktop app never sets `ROV_USER_SOUND_DIR` (`backend/server/config.ts`). Every update replaces
+`current`: a sound the user added is deleted, a sound the user replaced goes back to the shipped one. The README the
+app writes into that folder even tells people to put their files there (`server/domain/media.ts:45`), and the guide
+sends them to v2's "ROV Tool → Open Sounds Folder" menu, which v3 doesn't have (`guide.html:347,374,974,982`,
+`backend/docs/USER_GUIDE.md`).
+
+**The catch: the fix cannot rescue files already in `current`.** The update from 3.4.0 to 3.4.1 is applied by
+3.4.0's code, and that update is what wipes the folder. By the time 3.4.1 starts, the files are gone (`packages\`
+keeps only the shipped nupkg, and backups never held sounds). So the only protection for today's users is to warn
+them before they update, and **the very next release of 3.x must contain this fix**, or the notice becomes untrue.
+
+**Step 1: warn 3.x users now. DONE 2026-12-25** (user approved; commit `47c429b`, id `sounds-save-before-update`,
+level warning, `maxVersion` 3.4.0, live on raw.githubusercontent.com the same minute). The live English text: "If you
+changed or added your own pick, ban or timer-warning sound files, the next update deletes them and puts the app's own
+sounds back. Before you press Update, copy your files out of this folder to somewhere safe: %LOCALAPPDATA%\…\sounds
+(paste it into File Explorer's address bar). The next version adds a sounds folder that updates never touch; put
+your files back there. Never changed the sounds? Nothing to do." Thai text alongside. It expires 2027-03-31; the
+version filter alone would be enough, so when 3.4.1 ships, either push the expiry out or drop it. Portable copies
+keep their sounds elsewhere; `/sfx-test` shows their real path.
+
+**Step 2: user sounds in the data folder, with a way to find it (3.4.1).**
+- **Folders.** Desktop: `AppSettings.SoundDir` = `%APPDATA%\RovOverlayTool3\sounds`; `BackendHost` sets
+  `ROV_USER_SOUND_DIR` to it, next to `ROV_USER_DATA_DIR` and `ROV_USER_MEDIA_DIR`. The shipped sounds move **out** of
+  `public/images/sounds` into their own read-only folder (`public/sounds-builtin`, `SHIPPED_SOUND_DIR`, overridable
+  with `ROV_SHIPPED_SOUND_DIR` for tests), so the old folder only ever holds the user's files. `ensureSoundDir` never
+  writes into the shipped folder.
+- **Per-name resolution, one route.** `findSounds()` decides per sound name: the user's `pick` in any extension wins;
+  only otherwise the shipped `pick`. One route `/sounds/:file` accepts only `SOUND_FILES` × `SOUND_EXTS` (never a path
+  built from the request), answers from the folder `findSounds()` chose, returns 404 for the extension that lost (so
+  a user's `pick.wav` beats a shipped `pick.mp3` even for today's overlay script, which asks for `.mp3` first), and
+  adds `noSniff`. Two `express.static` folders in a row would not do this. `/api/sounds` URLs carry
+  `?v=<mtime>-<size>`.
+- **An every-start rescue** (instead of the one-time move, which could not work: there was no untouched copy to
+  compare with, and the first start after an update sees only shipped files). At each start, any file in the old
+  folder `public/images/sounds` (except README.txt) whose name the user folder doesn't have yet is copied into the
+  user folder, logged, and shown on `/sfx-test`. With the shipped sounds moved out, everything left there is the
+  user's: people who copy their files back into the old place, or run a source build, are covered. It never moves or
+  deletes.
+- **A way to find the folder.** An **Open sounds folder** button next to Control → SOUND EFFECTS, opening the `dir`
+  that `/api/sounds` returns (the server's folder, not one the app guesses). `/api/sounds` and `/sfx-test` say for
+  each sound whether it is "yours" or "Nuzka's". The README in the new folder says "Put your files here; updates
+  never touch this folder"; the old folder gets no README. The release notes / What's new and a 3.4.1 notice
+  (`minVersion` 3.4.1, `maxVersion` 3.99.99) name the new place and the button.
+- **Wording that changes:** the README line "whatever is missing simply stays silent" and the TEST button's "No {0}
+  sound file found" become untrue (Nuzka's sound now plays); silence is the volume at 0. Fix the guide's sound
+  section and its "Where your files are" table (both still name v2 menus and `%APPDATA%\rov-overlay-tool` paths),
+  `guide.html:614` (the `&v=2` advice), `backend/CLAUDE.md`'s two lines about the folder, the `overlay-sfx.js`
+  header comment and the `config.ts` asar comment.
+- **Packaging:** `pack.ps1` copies only the three shipped sound files into `sounds-builtin` and nothing from the old
+  folder (today it ships whatever is in the repo's folder, local README included), with a packaging test. Root
+  `CLAUDE.md`'s throwaway-backend example gains `ROV_USER_SOUND_DIR=<temp>/sounds`.
+
+**Step 3: the Guide screen bug found in review.** The native Guide screen reads `backend\docs\USER_GUIDE.md`
+(`GuideViewModel.cs:54-55`), but `pack.ps1:88` doesn't copy `backend\docs`, and the last staged package has none, so
+installed users most likely see "The guide file could not be read". Add the file to the pack list with a packaging
+test; the user checks the Guide screen in the installed 3.4.1.
+
+**Step 4: tests and checks.**
+- Existing tests that change: `tournament-api.test.ts:212` (`sounds` equals `{}` with an empty folder) and `:240`
+  (404 for `/sounds/pick.mp3`) now get the shipped sounds unless `ROV_SHIPPED_SOUND_DIR` points at an empty folder;
+  `media.test.ts:90,139` (the shipped sounds exist; `sounds` is not an upload folder) follow the move.
+- New HTTP tests: the user's file beats the shipped one; only the user's `.wav` present → `/sounds/pick.mp3` is 404
+  and `/sounds/pick.wav` 200; a missing user file falls back to Nuzka's; no user folder at all still plays Nuzka's;
+  `/api/sounds` says where each came from; the every-start rescue copies and never overwrites; a request outside
+  the fixed names is refused. (`overlay-sfx.test.ts` only matches source text, so it can't test resolution.)
+- Install test of the **real 3.4.1 build** under a throwaway pack id and folder (not a dummy app, which only proves
+  Velopack leaves `%APPDATA%` alone): a sound put in the user folder survives an update to a 3.4.2 test build. Never
+  on the real install.
+- The user installs the 3.4.1 Setup.exe from Explorer, presses Open sounds folder, drops in a sound, and hears it in
+  OBS.
+
+**Step 5: the shipped sounds' licence, a gate for the next release of either app.** `pick.mp3`, `ban.mp3` and
+`timer-warning.mp3` came from v2 (commit `162219e`, 2026-09-01, "the default sounds ship with the download") with no
+recorded source, and they are in the public repo and every installer. The user says where they came from. Allowed:
+CC0, CC-BY (credit recorded) or made for Nuzka; most bought "royalty-free" licences forbid sharing the raw files. If
+nobody knows, they count as not shareable and 3.4.1 ships replacements (royalty-free starter sounds made or bought for Nuzka).
+Whether old copies in git history matter is the user's call.
+
+**Done when:** step 1's notice is live (done); 3.4.1 is released with steps 2 to 5; a sound placed in
+`%APPDATA%\RovOverlayTool3\sounds` survives the next update on the throwaway install; the Guide screen shows the
+guide in an installed copy. Then a `nuzka-3` branch is cut from `main` for later 3.x fixes.
+
+**Status 2026-12-26: steps 2 to 5 coded and tested; committed and packed locally, NOT released.**
+- Backend: `config.ts` has `USER_SOUND_DIR` (env, else `public/images/sounds` for source runs), `SHIPPED_SOUND_DIR`
+  (`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR`) and `OLD_SOUND_DIR`; the asar code is gone. `domain/media.ts`:
+  `findSounds()` per name with `source: 'user' | 'nuzka'` and `?v=<mtime>-<size>` URLs, `soundFilePath()` for the one
+  `/sounds/:file` route (`index.ts`, nosniff, `Cache-Control: no-cache`), `rescueOldSounds()` run in `start()` (never in
+  `createServer`, so tests never touch the repo folder), README rewritten. `/api/sounds` adds `rescued`; the startup
+  banner names the rescue.
+- Desktop: `AppSettings.SoundDir`, `BackendHost` sets `ROV_USER_SOUND_DIR`; **Open sounds folder** in the SOUND EFFECTS
+  card header (always visible), opening `/api/sounds`'s `dir`; `Sfx.Missing` now says neither file was found.
+- Built-in sounds: the game's three mp3s are deleted (`git rm`); `scripts/make-builtin-sounds.js` writes
+  `pick.wav`, `ban.wav`, `timer-warning.wav` (CC0, `LICENSE.txt` beside them). `pack.ps1` drops `public\images\sounds`
+  from the stage, keeps only those three in `sounds-builtin` (throws if one is missing) and copies
+  `backend\docs\USER_GUIDE.md`.
+- Wording: guide.html and USER_GUIDE.md (sound section, "Where your files live" with RovOverlayTool3 paths, the `&v=2`
+  advice replaced by Refresh), sfx-test shows yours / Nuzka's own and the folder, the `overlay-sfx.js` header.
+  Release notes `docs/release-notes/3.4.1.md`; version 3.4.1 in package.json, package-lock.json and the csproj.
+- Tests: 540 (533 + `tests/sounds.test.ts` 5 HTTP tests + 2 packaging tests); `tournament-api` and `media` tests follow
+  the move. Throwaway backend on 3918 served Nuzka's `.wav` with `.mp3` 404; `--snapshot` shows the button.
+- **Not done in this session:** `backend/CLAUDE.md`'s sound paragraphs and root `CLAUDE.md`'s throwaway example
+  (`ROV_USER_SOUND_DIR=<temp>/sounds`): auto mode refused edits to CLAUDE.md files, waiting on the user. The 3.4.1
+  notice (`minVersion` 3.4.1, `maxVersion` 3.99.99) and the step-1 notice's expiry: drafted, need the user's yes.
+- **The install test as written can't be run safely by Claude:** `AppSettings.Root` is fixed to
+  `%APPDATA%\RovOverlayTool3`, so even a throwaway pack id would start the real backend on the operator's data when it
+  launches, and CLAUDE.md forbids starting the app without `--port` from the Claude desktop app. What is proven: the
+  backend reads the user folder (tests, throwaway backend), and Velopack leaves `%APPDATA%` alone (the NuzkaWipeTest
+  run, §8). What is left for the user: install 3.4.1 from Explorer, press Open sounds folder, drop a sound in, hear
+  it in OBS, check the Guide screen, and after the next update check the sound is still there.

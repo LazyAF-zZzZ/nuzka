@@ -344,8 +344,8 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
         <ol>
-          <li>Menu <b>ROV Tool &rarr; Open Sounds Folder</b>.</li>
-          <li>Put your files in, named exactly as below.</li>
+          <li>Press <b>Open sounds folder</b> on <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b>.</li>
+          <li>Put your files in, named exactly as below. Updates never touch this folder.</li>
           <li>Set the volume on <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b>.</li>
         </ol>
         <div class="tablewrap"><table class="gtable">
@@ -356,8 +356,9 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
             <tr><td><code>timer-warning.mp3</code></td><td>every second of the last ten</td></tr>
           </tbody>
         </table></div>
-        <p><code>.wav</code> works too, and you do not need all three — anything missing just stays
-        silent. The URLs you copied in step 2 already have sound switched on.
+        <p><code>.wav</code> works too, and you do not need all three: any sound you do not put there
+        plays Nuzka's own. To silence one, set its level to 0. Delete your file to get Nuzka's back.
+        The URLs you copied in step 2 already have sound switched on.
         <span class="ui">TEST</span> plays on this computer only, never on stream.</p>
         <p>Keep <code>timer-warning</code> under half a second, because it plays once every second.</p>
         <p class="hint"><b>The overlay has to stay live for sound to reach viewers.</b>
@@ -371,8 +372,8 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       </div>
       <div data-lang="th" hidden>
         <ol>
-          <li>เมนู <b>ROV Tool &rarr; Open Sounds Folder</b></li>
-          <li>เอาไฟล์เสียงไปวาง ตั้งชื่อให้ตรงตามตารางเป๊ะๆ</li>
+          <li>กด <b>Open sounds folder</b> ที่ <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b></li>
+          <li>เอาไฟล์เสียงไปวาง ตั้งชื่อให้ตรงตามตารางเป๊ะๆ การอัปเดตไม่แตะโฟลเดอร์นี้</li>
           <li>ปรับความดังที่ <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b></li>
         </ol>
         <div class="tablewrap"><table class="gtable">
@@ -383,7 +384,8 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
             <tr><td><code>timer-warning.mp3</code></td><td>ทุกวินาทีในสิบวินาทีสุดท้าย</td></tr>
           </tbody>
         </table></div>
-        <p>ใช้ <code>.wav</code> ก็ได้ และไม่จำเป็นต้องมีครบสามไฟล์ ไฟล์ไหนไม่มีก็แค่เงียบไป
+        <p>ใช้ <code>.wav</code> ก็ได้ และไม่จำเป็นต้องมีครบสามไฟล์ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka
+        อยากให้เงียบให้ปรับความดังเป็น 0 ลบไฟล์ของคุณทิ้งเมื่อไหร่ก็กลับเป็นเสียงของ Nuzka
         URL ที่ก๊อปไว้ในข้อ 2 เปิดเสียงมาให้แล้ว ปุ่ม <span class="ui">TEST</span>
         ดังที่เครื่องนี้เท่านั้น ไม่ออกอากาศ</p>
         <p>ไฟล์ <code>timer-warning</code> ควรสั้นไม่เกินครึ่งวินาที เพราะมันดังทุกวินาที</p>
@@ -611,7 +613,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
           <tr><td>Every sound plays twice</td><td>Only one browser source may carry <code>?sfx=1</code> in its URL</td></tr>
           <tr><td>Sound stops after switching scenes</td><td>The overlay must be in the scene you are broadcasting, and <b>Shutdown source when not visible</b> must be unticked</td></tr>
           <tr><td>Wrong teams on screen</td><td>Press <span class="ui">RESET MATCH</span>, or put the right match on air again</td></tr>
-          <tr><td>Replaced a sound, still hear the old one</td><td>Add <code>&amp;v=2</code> to the end of the source URL, then Refresh</td></tr>
+          <tr><td>Replaced a sound, still hear the old one</td><td>Right-click the source in OBS and press <b>Refresh</b></td></tr>
         </tbody>
       </table></div>
       <div class="tablewrap" data-lang="th" hidden><table class="gtable">
@@ -622,7 +624,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
           <tr><td>เสียงดังซ้อนสองครั้ง</td><td>ให้มี <code>?sfx=1</code> ใน URL ของ source เดียวเท่านั้น</td></tr>
           <tr><td>สลับซีนแล้วเสียงหาย</td><td>overlay ต้องอยู่ในซีนที่กำลังออกอากาศ และห้ามติ๊ก <b>Shutdown source when not visible</b></td></tr>
           <tr><td>ทีมบนจอผิด</td><td>กด <span class="ui">RESET MATCH</span> หรือเอาแมตช์ที่ถูกขึ้นจอใหม่</td></tr>
-          <tr><td>เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า</td><td>เติม <code>&amp;v=2</code> ท้าย URL ของ source แล้ว Refresh</td></tr>
+          <tr><td>เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า</td><td>คลิกขวาที่ source ใน OBS แล้วกด <b>Refresh</b></td></tr>
         </tbody>
       </table></div>
     </div></div>
@@ -971,21 +973,21 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       <div class="tablewrap" data-lang="en"><table class="gtable">
         <thead><tr><th>What</th><th>Where</th></tr></thead>
         <tbody>
-          <tr><td>Sounds</td><td>Menu <b>ROV Tool &rarr; Open Sounds Folder</b></td></tr>
-          <tr><td>Teams and tournaments</td><td><code>%APPDATA%\rov-overlay-tool\data</code></td></tr>
-          <tr><td>Logos and backgrounds</td><td><code>%APPDATA%\rov-overlay-tool\media</code></td></tr>
+          <tr><td>Sounds</td><td><code>%APPDATA%\RovOverlayTool3\sounds</code> (the <b>Open sounds folder</b> button)</td></tr>
+          <tr><td>Teams and tournaments</td><td><code>%APPDATA%\RovOverlayTool3\data</code></td></tr>
+          <tr><td>Logos and backgrounds</td><td><code>%APPDATA%\RovOverlayTool3\media</code></td></tr>
         </tbody>
       </table></div>
       <div class="tablewrap" data-lang="th" hidden><table class="gtable">
         <thead><tr><th>อะไร</th><th>ที่ไหน</th></tr></thead>
         <tbody>
-          <tr><td>ไฟล์เสียง</td><td>เมนู <b>ROV Tool &rarr; Open Sounds Folder</b></td></tr>
-          <tr><td>ทีมและทัวร์นาเมนต์</td><td><code>%APPDATA%\rov-overlay-tool\data</code></td></tr>
-          <tr><td>โลโก้และภาพพื้นหลัง</td><td><code>%APPDATA%\rov-overlay-tool\media</code></td></tr>
+          <tr><td>ไฟล์เสียง</td><td><code>%APPDATA%\RovOverlayTool3\sounds</code> (ปุ่ม <b>Open sounds folder</b>)</td></tr>
+          <tr><td>ทีมและทัวร์นาเมนต์</td><td><code>%APPDATA%\RovOverlayTool3\data</code></td></tr>
+          <tr><td>โลโก้และภาพพื้นหลัง</td><td><code>%APPDATA%\RovOverlayTool3\media</code></td></tr>
         </tbody>
       </table></div>
-      <p data-lang="en">Back everything up by copying those two folders.</p>
-      <p data-lang="th" hidden>สำรองข้อมูลด้วยการก๊อปสองโฟลเดอร์นั้นไปเก็บไว้</p>
+      <p data-lang="en">Back everything up by copying those three folders.</p>
+      <p data-lang="th" hidden>สำรองข้อมูลด้วยการก๊อปสามโฟลเดอร์นั้นไปเก็บไว้</p>
     </div></div>
   </div>
 

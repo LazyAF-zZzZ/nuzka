@@ -14,12 +14,11 @@
 //                 OBS จำไฟล์เก่าไว้แน่นมาก เปลี่ยนไฟล์แล้วเสียงไม่เปลี่ยน
 //                 ให้บวกเลขนี้ทีละหนึ่ง
 //
-// ไฟล์เสียงอยู่ในโฟลเดอร์ media ของผู้ใช้ ไม่ได้อยู่ในตัวแอพ
-// ชื่อไฟล์ตายตัวสามชื่อ: pick, ban, timer-warning  (.mp3 หรือ .wav)
-//
-// ที่อยู่ของโฟลเดอร์ต่างกันตามวิธีเปิดแอพ เซิร์ฟเวอร์จึงสร้างให้เองตอนเปิด
-// แล้วพิมพ์ path เต็มออก console (ดู ensureSoundDir ใน server/domain/media.ts)
-// ในแอพ Electron มีเมนู ROV Tool -> Open Sounds Folder เปิดให้ถึงที่
+// ชื่อไฟล์ตายตัวสามชื่อ: pick, ban, timer-warning  (.mp3 หรือ .wav) เสิร์ฟที่ /sounds/
+// เซิร์ฟเวอร์เลือกทีละชื่อ: ไฟล์ของผู้ใช้ (%APPDATA%\RovOverlayTool3\sounds) ชนะ
+// ไม่มีค่อยใช้เสียงของ Nuzka (public/sounds-builtin) และตอบ 404 กับนามสกุลที่แพ้
+// สคริปต์นี้จึงแค่ลอง .mp3 แล้ว .wav ตามเดิม (ดู soundFilePath ใน server/domain/media.ts)
+// ในแอพเปิดโฟลเดอร์ได้จากปุ่ม Open sounds folder ใน Control -> SOUND EFFECTS
 //
 // ใช้ Web Audio ไม่ใช่ <audio> ตั้งใจ และเป็นเรื่องที่เสียเวลาไปมากกว่าจะรู้
 //

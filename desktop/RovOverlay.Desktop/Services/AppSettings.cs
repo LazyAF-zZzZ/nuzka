@@ -58,6 +58,8 @@ public sealed class AppSettings
 
     public static string DataDir => Path.Combine(Root, "data");
     public static string MediaDir => Path.Combine(Root, "media");
+    // The user's own sounds. Here and not in the backend's folder, which every update replaces (3.4.1).
+    public static string SoundDir => Path.Combine(Root, "sounds");
     private static string FilePath => Path.Combine(Root, "settings.json");
 
     public static AppSettings Load()

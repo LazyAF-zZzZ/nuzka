@@ -9,10 +9,10 @@ import express, { Express, Request, Response, NextFunction } from 'express';
 import { Server as SocketServer } from 'socket.io';
 import cors from 'cors';
 
-import { PORT, HOST, CONTROL_TOKEN, PUBLIC_DIR, USER_MEDIA_DIR, USER_SOUND_DIR } from './config';
+import { PORT, HOST, CONTROL_TOKEN, PUBLIC_DIR, USER_MEDIA_DIR, OLD_SOUND_DIR } from './config';
 import { attachIo } from './store/live-state';
 import { pageRoutes } from './http/pages';
-import { ensureSoundDir } from './domain/media';
+import { ensureSoundDir, rescueOldSounds, soundFilePath } from './domain/media';
 import { stateRoutes } from './http/api-state';
 import { appInfoRoutes } from './http/api-app-info';
 import { importRoutes } from './http/api-import';
@@ -84,9 +84,21 @@ export function createApp(): Express {
   app.use('/images/team-logos', noSniff, express.static(path.join(USER_MEDIA_DIR, 'team-logos')));
   app.use('/images/skins', noSniff, express.static(path.join(USER_MEDIA_DIR, 'skins')));
   app.use('/images/layout', noSniff, express.static(path.join(USER_MEDIA_DIR, 'layout-images')));
-  // เสียงเอฟเฟกต์ของ overlay ไม่มีก็ไม่เป็นไร express.static บนโฟลเดอร์ที่ยังไม่มี
-  // จะปล่อยผ่านไป 404 เฉยๆ ไม่ได้ทำให้เซิร์ฟเวอร์พัง
-  app.use('/sounds', express.static(USER_SOUND_DIR));
+  // เสียงเอฟเฟกต์ของ overlay: เส้นทางเดียว ตัดสินทีละชื่อว่าจะส่งไฟล์ของผู้ใช้หรือของ Nuzka
+  // (soundFilePath ใน domain/media.ts) express.static สองโฟลเดอร์ต่อกันทำแบบนั้นไม่ได้:
+  // pick.mp3 ของแอพจะชนะ pick.wav ของผู้ใช้ เพราะ overlay ถามหา .mp3 ก่อน
+  app.get('/sounds/:file', noSniff, (req, res) => {
+    const file = soundFilePath(req.params.file);
+    if (!file) {
+      res.status(404).end();
+      return;
+    }
+    // no-cache = ถามทุกครั้งแต่ใช้ ETag ได้ ไฟล์ที่ผู้ใช้เปลี่ยนจึงไม่ค้างอยู่ใน OBS
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(file, (error) => {
+      if (error && !res.headersSent) res.status(404).end();
+    });
+  });
 
   // หน้า สไตล์ และสคริปต์ต้องถามหาไฟล์ใหม่ทุกครั้ง (no-cache = ใช้ได้ถ้า ETag ยังตรง)
   // OBS เปิด browser source ค้างไว้ข้ามการอัปเดตแอพ และเคยต้องให้ผู้ใช้กด refresh cache เอง
@@ -176,6 +188,8 @@ export function start(
   // โฟลเดอร์เสียงต้องมีอยู่ก่อนที่ผู้ใช้จะไปหา และต้องบอกที่อยู่เต็มๆ ด้วย
   // มันอยู่คนละที่กันระหว่างรันจาก source กับรันจาก .exe ที่ติดตั้งแล้ว
   const soundDir = ensureSoundDir();
+  // ไฟล์ที่ผู้ใช้ยังวางไว้ที่เก่า คัดลอกมาที่ใหม่ (domain/media.ts) ที่นี่ ไม่ใช่ใน createServer เพื่อให้เทสต์ไม่แตะโฟลเดอร์จริง
+  const rescued = rescueOldSounds();
 
   // The revoked-keys download and the hourly expiry check. Here and not in
   // createServer, so tests never reach the network.
@@ -195,8 +209,9 @@ export function start(
     console.log(`Overlay 2560x1440: http://${host}:${port}/overlay-1440`);
     console.log(`Result: http://${host}:${port}/result`);
     console.log('===========================================');
-    console.log('Sound effects (optional): put pick.mp3 / ban.mp3 / timer-warning.mp3 in');
+    console.log('Sound effects: Nuzka\'s own play by default. Your own pick.mp3 / ban.mp3 / timer-warning.mp3 go in');
     console.log(`  ${soundDir}`);
+    if (rescued.length) console.log(`  (copied from the old folder ${OLD_SOUND_DIR}: ${rescued.join(', ')})`);
     console.log(`then use  http://${host}:${port}/overlay?sfx=1  as the browser source URL`);
     console.log('===========================================');
     if (CONTROL_TOKEN) {

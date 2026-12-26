@@ -84,3 +84,27 @@ test('a page whose file is not installed explains itself', () => {
     'every page route must go through sendPage, or it will 500 once the file is dropped'
   );
 });
+
+// เสียง: ส่งไปเฉพาะสามไฟล์ของ Nuzka ใน sounds-builtin และไม่ส่งอะไรจากโฟลเดอร์เก่า (3.4.1)
+// โฟลเดอร์เก่า public/images/sounds ในเครื่องที่ build อาจมีไฟล์หรือ README ของคน build อยู่
+test('the installer ships only Nuzka\'s three sounds, and nothing from the old sound folder', () => {
+  const listed = /\$shippedSounds\s*=\s*@\(([^)]*)\)/.exec(packScript);
+  assert.ok(listed, 'pack.ps1 must list the sounds it ships');
+  const names = [...listed[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(names, ['pick.wav', 'ban.wav', 'timer-warning.wav']);
+  names.forEach((name) => {
+    assert.ok(fs.existsSync(path.join(publicDir, 'sounds-builtin', name)), `${name} must exist in public/sounds-builtin`);
+  });
+  assert.match(packScript, /\$shippedSounds -notcontains \$_\.Name \} \| Remove-Item/,
+    'pack.ps1 must remove anything else from sounds-builtin');
+  assert.match(packScript, /\$oldSounds = Join-Path \$backend 'public\\images\\sounds'\s*\r?\nif \(Test-Path \$oldSounds\) \{ Remove-Item \$oldSounds -Recurse/,
+    'pack.ps1 must drop public\\images\\sounds from the stage');
+});
+
+// หน้า Guide ในแอพอ่าน backend\docs\USER_GUIDE.md (GuideViewModel.cs) ถ้าไม่แพ็กไปด้วย
+// ทุกเครื่องที่ติดตั้งจะเห็น "The guide file could not be read" (พบ 2026-12-25 แก้ใน 3.4.1)
+test('the installer carries the guide the native Guide screen reads', () => {
+  assert.ok(fs.existsSync(path.join(__dirname, '..', '..', 'docs', 'USER_GUIDE.md')), 'backend/docs/USER_GUIDE.md exists');
+  assert.match(packScript, /Copy-Item \(Join-Path \$root 'backend\\docs\\USER_GUIDE\.md'\) -Destination \(Join-Path \$backend 'docs'\)/,
+    'pack.ps1 must copy backend\\docs\\USER_GUIDE.md into the stage\'s backend\\docs');
+});

@@ -110,6 +110,7 @@ public sealed class BackendHost : IDisposable
         start.Environment["HOST"] = "127.0.0.1";
         start.Environment["ROV_USER_DATA_DIR"] = AppSettings.DataDir;
         start.Environment["ROV_USER_MEDIA_DIR"] = AppSettings.MediaDir;
+        start.Environment["ROV_USER_SOUND_DIR"] = AppSettings.SoundDir;
         start.Environment["ROV_EXIT_WITH_PARENT"] = "1";
 
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };

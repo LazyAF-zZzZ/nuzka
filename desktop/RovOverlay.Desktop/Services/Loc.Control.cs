@@ -70,6 +70,8 @@ public sealed partial class Loc
         ["Control.Sound"] = "SOUND EFFECTS",
         ["Control.SoundNote"] = "Levels reach the overlay straight away. TEST plays here, not on stream.",
         ["Control.Test"] = "TEST",
+        ["Control.OpenSounds"] = "Open sounds folder",
+        ["Control.OpenSoundsTip"] = "Put your own pick, ban or timer-warning file here; updates never touch this folder. Any sound you don't add plays Nuzka's own.",
 
         ["Control.Undo"] = "UNDO",
         ["Control.SwitchTeams"] = "SWITCH TEAMS",
@@ -100,7 +102,7 @@ public sealed partial class Loc
         ["Sfx.ban.note"] = "when a hero is banned",
         ["Sfx.timer"] = "Timer",
         ["Sfx.timer.note"] = "each of the last ten seconds",
-        ["Sfx.Missing"] = "No {0} sound file found"
+        ["Sfx.Missing"] = "No {0} sound: neither your file nor Nuzka's own was found"
     };
 
     private static readonly Dictionary<string, string> ControlTh = new()
@@ -170,6 +172,8 @@ public sealed partial class Loc
         ["Control.Sound"] = "เสียงเอฟเฟกต์",
         ["Control.SoundNote"] = "ระดับเสียงถึง overlay ทันที ปุ่มทดสอบดังที่เครื่องนี้ ไม่ออกอากาศ",
         ["Control.Test"] = "ทดสอบ",
+        ["Control.OpenSounds"] = "เปิดโฟลเดอร์เสียง",
+        ["Control.OpenSoundsTip"] = "วางไฟล์ pick, ban หรือ timer-warning ของคุณที่นี่ การอัปเดตไม่แตะโฟลเดอร์นี้ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka",
 
         ["Control.Undo"] = "ย้อนกลับ",
         ["Control.SwitchTeams"] = "สลับสองฝั่ง",
@@ -200,6 +204,6 @@ public sealed partial class Loc
         ["Sfx.ban.note"] = "ตอนที่ฮีโร่ถูกแบน",
         ["Sfx.timer"] = "นาฬิกา",
         ["Sfx.timer.note"] = "ทุกวินาทีในสิบวินาทีสุดท้าย",
-        ["Sfx.Missing"] = "ไม่พบไฟล์เสียง {0}"
+        ["Sfx.Missing"] = "ไม่มีเสียง {0}: ไม่พบทั้งไฟล์ของคุณและเสียงของ Nuzka"
     };
 }

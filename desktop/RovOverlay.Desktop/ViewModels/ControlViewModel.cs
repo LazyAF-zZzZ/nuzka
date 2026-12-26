@@ -67,6 +67,7 @@ public sealed class ControlViewModel : ObservableObject
         });
         ToggleSetupCommand = new RelayCommand(() => ShowSetup = !ShowSetup);
         ToggleSoundCommand = new RelayCommand(() => ShowSound = !ShowSound);
+        OpenSoundsFolderCommand = new AsyncRelayCommand(OpenSoundsFolderAsync);
         PutNextOnAirCommand = new AsyncRelayCommand(PutNextOnAirAsync, () => _nextMatch is not null);
 
         services.StateUpdated += OnState;
@@ -106,6 +107,7 @@ public sealed class ControlViewModel : ObservableObject
     public ICommand SwapPickCommand { get; }
     public ICommand ToggleSetupCommand { get; }
     public ICommand ToggleSoundCommand { get; }
+    public ICommand OpenSoundsFolderCommand { get; }
     public ICommand PutNextOnAirCommand { get; }
 
     // What the view says is being typed in right now, so a push from the server never
@@ -622,6 +624,21 @@ public sealed class ControlViewModel : ObservableObject
         }
     }
 
+    // Opens the folder the server actually reads (its /api/sounds dir), not one the app guesses.
+    private async Task OpenSoundsFolderAsync()
+    {
+        try
+        {
+            var sounds = await Services.Api.GetAsync<SoundsReply>("/api/sounds");
+            if (string.IsNullOrEmpty(sounds.Dir)) return;
+            Browser.OpenFolder(sounds.Dir);
+        }
+        catch (Exception error)
+        {
+            Toasts.Error(error.Message);
+        }
+    }
+
     private void ClearAll()
     {
         var ok = Dialogs.Confirm(Loc.T("Control.ClearTitle"), [Loc.T("Control.ClearBody")], Loc.T("Control.Clear"), danger: true);
@@ -664,5 +681,5 @@ public sealed class ControlViewModel : ObservableObject
 public sealed record HeroesReply(List<string>? Heroes);
 public sealed record DraftPhaseInfo(string Label, int Seconds, List<string>? Slots);
 public sealed record DraftSequenceReply(List<DraftPhaseInfo>? Sequence);
-public sealed record FoundSound(string File, string Url, long Bytes);
+public sealed record FoundSound(string File, string Url, long Bytes, string? Source);
 public sealed record SoundsReply(string? Dir, Dictionary<string, FoundSound>? Sounds);

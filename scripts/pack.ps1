@@ -98,6 +98,23 @@ foreach ($dir in $uploadDirs) {
     }
 }
 
+# Sounds: only Nuzka's own three files ship, in sounds-builtin. The old user folder
+# public\images\sounds never ships (the builder's own files or README would land in
+# every install); the backend copies anything a user still keeps there into their
+# %APPDATA% sounds folder at start.
+$oldSounds = Join-Path $backend 'public\images\sounds'
+if (Test-Path $oldSounds) { Remove-Item $oldSounds -Recurse -Force }
+$builtinSounds = Join-Path $backend 'public\sounds-builtin'
+$shippedSounds = @('pick.wav', 'ban.wav', 'timer-warning.wav')
+Get-ChildItem $builtinSounds -File | Where-Object { $shippedSounds -notcontains $_.Name } | Remove-Item -Force
+foreach ($sound in $shippedSounds) {
+    if (-not (Test-Path (Join-Path $builtinSounds $sound))) { throw "missing shipped sound $sound" }
+}
+
+# The guide the native Guide screen reads (GuideViewModel: backend\docs\USER_GUIDE.md).
+New-Item -ItemType Directory -Path (Join-Path $backend 'docs') -Force | Out-Null
+Copy-Item (Join-Path $root 'backend\docs\USER_GUIDE.md') -Destination (Join-Path $backend 'docs') -Force
+
 # The replaced operator pages. Their routes stay and answer with a line saying where the
 # screen went, so an old bookmark explains itself instead of failing.
 foreach ($page in $operatorPages) {

@@ -55,30 +55,20 @@ export const USER_MEDIA_DIR = process.env.ROV_USER_MEDIA_DIR || path.join(PUBLIC
 
 export const HERO_IMAGE_DIR = path.join(PUBLIC_DIR, 'images', 'heroes');
 
-// เสียงเอฟเฟกต์อยู่ใน public/images/sounds เสมอ ไม่ตาม ROV_USER_MEDIA_DIR
+// เสียงเอฟเฟกต์มีสองโฟลเดอร์: ของผู้ใช้ กับของที่ติดมากับแอพ (3.4.1)
 //
-// ต่างจากโลโก้ทีมกับภาพพื้นหลัง ซึ่งผู้ใช้อัปโหลดผ่านหน้าเว็บ จึงต้องเขียนลงที่ที่เขียนได้
-// เสียงเป็นไฟล์ที่เอามาวางเองในโฟลเดอร์ และผู้ใช้ตั้งใจให้มันอยู่ในโฟลเดอร์ของโปรเจกต์
-// ชุดเดียวกับตัวแอพ จะได้ติดไปกับตัวติดตั้งและไม่ต้องไปวางใหม่ทุกเครื่อง
-//
-// ตอนแพ็กเป็น .exe โฟลเดอร์นี้ต้องถูกกันไว้ไม่ให้เข้า app.asar (ดู asarUnpack ใน
-// package.json) ไม่งั้นมันจะกลายเป็นส่วนหนึ่งของไฟล์เดียว เปิดโฟลเดอร์ไม่ได้
-// และผู้ใช้จะเอาไฟล์เสียงของตัวเองไปวางเพิ่มไม่ได้เลย
-//
-// ROV_USER_SOUND_DIR มีไว้ให้เทสต์ชี้ไปโฟลเดอร์ว่างชั่วคราว
-// ไม่งั้นเทสต์ "ไม่มีไฟล์เสียงเลย" จะไปเจอไฟล์จริงของคนที่กำลังพัฒนาอยู่
-//
-// ต้องชี้ไปที่ app.asar.unpacked ไม่ใช่ app.asar ทั้งที่ fs อ่านได้ทั้งคู่
-// เพราะ path นี้ถูกเอาไปโชว์ให้คนอ่านด้วย: /api/sounds, หน้า /sfx-test
-// และบรรทัดที่พิมพ์ตอนเปิดเซิร์ฟเวอร์ ซึ่งทั้งหมดมีไว้ตอบคำถาม "ทำไมไม่มีเสียง"
-// การบอกโฟลเดอร์ที่เปิดไม่ได้จริงคือคำตอบที่พาไปผิดทางพอดี
-export const USER_SOUND_DIR = process.env.ROV_USER_SOUND_DIR
-  || unpacked(path.join(PUBLIC_DIR, 'images', 'sounds'));
+// เดิมไฟล์ของผู้ใช้อยู่ใน public/images/sounds ซึ่งในตัวที่ติดตั้งแล้วอยู่ในโฟลเดอร์ current
+// ของ Velopack และการอัปเดตทุกครั้งเปลี่ยน current ทั้งโฟลเดอร์ เสียงที่ผู้ใช้เอามาวางจึงหายทุกรอบ
+// (docs/PLAN.md "Fix planned: sounds lost on update") แอพเดสก์ท็อปจึงตั้ง ROV_USER_SOUND_DIR
+// เป็น %APPDATA%\RovOverlayTool3\sounds ซึ่งการอัปเดตไม่แตะ
+// รันจาก source (ไม่ได้ตั้ง env) ใช้ public/images/sounds ตามเดิม
+// เทสต์ต้องตั้งให้ชี้โฟลเดอร์ชั่วคราว ไม่งั้นจะไปเจอไฟล์จริงของคนที่กำลังพัฒนาอยู่
+export const USER_SOUND_DIR = process.env.ROV_USER_SOUND_DIR || path.join(PUBLIC_DIR, 'images', 'sounds');
 
-// ตอนแพ็กเป็น .exe โค้ดอยู่ใน app.asar ซึ่งเป็นไฟล์ ไม่ใช่โฟลเดอร์
-// asarUnpack ใน package.json กันโฟลเดอร์เสียงไว้ข้างนอกให้เป็นโฟลเดอร์จริง
-// รันจาก source ไม่มีคำว่า app.asar ในเส้นทาง ฟังก์ชันนี้จึงคืนค่าเดิม
-function unpacked(dir: string): string {
-  const marker = `app.asar${path.sep}`;
-  return dir.includes(marker) ? dir.replace(marker, `app.asar.unpacked${path.sep}`) : dir;
-}
+// เสียงของ Nuzka เอง อ่านอย่างเดียว ไม่มีอะไรเขียนลงที่นี่ เล่นเมื่อผู้ใช้ไม่มีไฟล์ชื่อนั้น
+// ROV_SHIPPED_SOUND_DIR มีไว้ให้เทสต์ชี้ไปโฟลเดอร์ว่างหรือโฟลเดอร์ปลอม
+export const SHIPPED_SOUND_DIR = process.env.ROV_SHIPPED_SOUND_DIR || path.join(PUBLIC_DIR, 'sounds-builtin');
+
+// ที่เก่าของไฟล์ผู้ใช้ ตอนเปิดแอพจะคัดลอกไฟล์จากที่นี่ไปโฟลเดอร์ผู้ใช้ (rescueOldSounds)
+// ของแอพย้ายออกไป sounds-builtin แล้ว อะไรที่เหลืออยู่ที่นี่จึงเป็นของผู้ใช้ทั้งหมด
+export const OLD_SOUND_DIR = path.join(PUBLIC_DIR, 'images', 'sounds');

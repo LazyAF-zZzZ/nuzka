@@ -753,6 +753,10 @@
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleSoundCommand}"
                                     Content="{Binding ShowSound, Converter={StaticResource FoldGlyph}}"/>
+                            <!-- Always visible: since 3.4.1 the user's sounds live in %APPDATA%, where nobody would look -->
+                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="{svc:T Control.OpenSounds}"
+                                    ToolTip="{svc:T Control.OpenSoundsTip}" Command="{Binding OpenSoundsFolderCommand}"
+                                    Margin="0,0,8,0" Padding="12,0" Height="28"/>
                             <TextBlock DockPanel.Dock="Right" Text="{svc:T Control.SoundNote}" FontSize="11" Margin="0,0,10,0"
                                        Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
                                        Visibility="{Binding ShowSound, Converter={StaticResource BoolToVis}}"/>
