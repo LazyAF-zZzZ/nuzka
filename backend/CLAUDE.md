@@ -253,12 +253,23 @@ loads a recorded draft in a single update, and every filled slot counted as a ch
 eighteen sounds together, loud enough to be unusable. `isBoardSwap()` in `overlay.js`
 calls `RovSfx.disarm()` for that update — a changed `state.round`, or more than two heroes
 landing at once, is a board being loaded rather than somebody drafting. The `arm()` at the
-end of `updateOverlay` turns sound back on, so only that one update is silent. Files live in
-`public/images/sounds` (`USER_SOUND_DIR`), served at `/sounds`, with fixed names from a
-table in the module — never from user text, same rule as `domain/media.ts`.
+end of `updateOverlay` turns sound back on, so only that one update is silent. Files are served at `/sounds`, with
+fixed names from a table in the module — never from user text, same rule as `domain/media.ts`.
 
-**Sound files are the one piece of user-supplied media that does *not* follow
-`ROV_USER_MEDIA_DIR`.** Logos and skins are uploaded through the app, so they must land
+**Sound files live in two folders, and the server picks one per sound name (3.4.1).** The
+user's own files go in `USER_SOUND_DIR`: the desktop app sets `ROV_USER_SOUND_DIR` to
+`%APPDATA%\RovOverlayTool3\sounds`, which updates never touch (from source, unset, it is
+`public/images/sounds`). Nuzka's own sounds are read-only in `SHIPPED_SOUND_DIR`
+(`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR` for tests), are made for Nuzka (CC0,
+`scripts/make-builtin-sounds.js`) and are the only sounds `pack.ps1` ships. For each name
+(pick, ban, timer-warning) the user's file wins; otherwise Nuzka's plays. Every start,
+`rescueOldSounds()` copies files left in the old `public/images/sounds` into the user folder
+without overwriting. Why: the old folder sat inside Velopack's `current`, which every update
+replaces, so users lost their sounds on each update (docs/PLAN.md "Fix planned: sounds lost on
+update"). Never point `USER_SOUND_DIR` back inside the install folder.
+
+**Historical, v2 only (Electron):** sound files were the one piece of user-supplied media that
+did *not* follow `ROV_USER_MEDIA_DIR`. Logos and skins are uploaded through the app, so they must land
 somewhere writable outside `app.asar`; sounds are dropped into a folder by hand, and the
 user wants them beside the project and shipped with the installer. `USER_SOUND_DIR` is
 therefore `public/images/sounds` in every mode, and `asarUnpack` in `package.json` keeps
@@ -267,15 +278,16 @@ The default sounds are **committed and shipped**, like hero images and unlike te
 download has working sound out of the box, and a test asserts all three files are present so
 the installer cannot silently go quiet.
 
-`USER_SOUND_DIR` resolves `app.asar` to `app.asar.unpacked` itself, even though `fs` reads
+Historical (v2 Electron; gone in 3.4.1): `USER_SOUND_DIR` resolved `app.asar` to `app.asar.unpacked` itself, even though `fs` reads
 either path transparently. The value is shown to people — `/api/sounds`, `/sfx-test`, the
 startup banner — and all three exist to answer "why is there no sound", so naming a folder
 that cannot be opened sends the reader the wrong way. `electron-main.js` reads this same
 constant rather than recomputing it: a menu that opens a different folder from the one the
 server reads means files placed correctly and still no sound.
 
-Tests must set `ROV_USER_SOUND_DIR` to a temp folder, or the "no sound files at all" test
-reads whatever the developer happens to have on disk.
+Tests must set `ROV_USER_SOUND_DIR` (and `ROV_SHIPPED_SOUND_DIR` where the test needs it) to
+temp folders, or the "no sound files at all" test reads whatever the developer happens to have
+on disk.
 
 **Sound levels are per event and live in state, not in the URL.** `state.sfx` holds a 0..1
 level for `pick`, `ban` and `timer`, sanitized by `sanitizeSfx` and listed in

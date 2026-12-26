@@ -16,7 +16,7 @@ smoke.ps1, betas) kept starting and force-closing backends on the real data fold
 with a throwaway backend and `--port`:
 
 ```bash
-ROV_USER_DATA_DIR=<temp>/data ROV_USER_MEDIA_DIR=<temp>/media PORT=3918 node server.js
+ROV_USER_DATA_DIR=<temp>/data ROV_USER_MEDIA_DIR=<temp>/media ROV_USER_SOUND_DIR=<temp>/sounds PORT=3918 node server.js
 RovOverlay.Desktop/bin/Debug/net10.0-windows/RovOverlayTool.exe --port 3918 --page Home --snapshot out.png
 ```
 
