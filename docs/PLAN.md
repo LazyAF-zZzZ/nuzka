@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-26: 3.4.1 committed and packed locally, NOT pushed or released: user sounds live in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before, moved to `public/sounds-builtin` (the user's choice: they come from the game, like the hero portraits), and the Guide screen fix (see "Fix planned: sounds lost on update" at the end). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -1864,7 +1864,7 @@ for a beta must be taken down before the matching stable version ships, or the a
 - Screenshots came from a throwaway backend on port 3918 plus the snapshot-mode app; the crop/mark script is not kept.
   Retake them if the title bar, the OBS popup or the Style tab's Themes section changes.
 
-### Fix planned: sounds lost on update (3.4.1; planned 2026-12-25, reviewed twice; step 1 done; steps 2 to 5 committed and packed locally 2026-12-26, NOT released; see "Status 2026-12-26" below)
+### Fix planned: sounds lost on update (3.4.1; planned 2026-12-25, reviewed twice; step 1 done; steps 2 to 5 released in 3.4.1 on 2026-12-26; see "Status 2026-12-26" and "Release 3.4.1" below)
 
 **Bug** (confirmed, see §8): user sounds live in `backend/public/images/sounds` inside Velopack's `current` folder,
 because the desktop app never sets `ROV_USER_SOUND_DIR` (`backend/server/config.ts`). Every update replaces
@@ -1950,7 +1950,7 @@ Whether old copies in git history matter is the user's call.
 `%APPDATA%\RovOverlayTool3\sounds` survives the next update on the throwaway install; the Guide screen shows the
 guide in an installed copy. Then a `nuzka-3` branch is cut from `main` for later 3.x fixes.
 
-**Status 2026-12-26: steps 2 to 5 coded and tested; committed and packed locally, NOT released.**
+**Status 2026-12-26: steps 2 to 5 coded, tested and released in 3.4.1 (see "Release 3.4.1" below).**
 - Backend: `config.ts` has `USER_SOUND_DIR` (env, else `public/images/sounds` for source runs), `SHIPPED_SOUND_DIR`
   (`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR`) and `OLD_SOUND_DIR`; the asar code is gone. `domain/media.ts`:
   `findSounds()` per name with `source: 'user' | 'nuzka'` and `?v=<mtime>-<size>` URLs, `soundFilePath()` for the one
@@ -1977,3 +1977,14 @@ guide in an installed copy. Then a `nuzka-3` branch is cut from `main` for later
   backend reads the user folder (tests, throwaway backend), and Velopack leaves `%APPDATA%` alone (the NuzkaWipeTest
   run, §8). What is left for the user: install 3.4.1 from Explorer, press Open sounds folder, drop a sound in, hear
   it in OBS, check the Guide screen, and after the next update check the sound is still there.
+
+### Release 3.4.1 (2026-12-26)
+
+Published as Latest, stable channel: https://github.com/LazyAF-zZzZ/nuzka/releases/tag/v3.4.1 (tag on `2e041d9`, `main` pushed first; commits
+`168f3a9`, `bd0ec02`, `2e041d9`). The exact files the user installed and checked were uploaded, not rebuilt: `vpk upload github --channel win --tag v3.4.1
+--publish true --pre false`, then `Nuzka-win-Setup.exe` and `Nuzka-win-Portable.zip` added with `gh release upload` and the pack-id-named copies
+removed. Assets: full and delta `.nupkg` (delta from 3.4.0 is 1.4 MB), `releases.win.json`, `RELEASES`, the two Nuzka-named files; sizes match the
+local build. The user installed this Setup from Explorer and checked it ("good to go"). 540 backend tests.
+Notice `sounds-folder-3-4-1` (`minVersion` 3.4.1, `maxVersion` 3.99.99, expires 2027-06-30) pushed in `eb022b0`; the step-1 warning keeps its
+`maxVersion` 3.4.0, so 3.4.1 no longer shows it. `nuzka-3` branch cut from `main` at `eb022b0` (local only, not pushed).
+**Not done:** a sound surviving the *next* update (checkable only at the release after 3.4.1).
