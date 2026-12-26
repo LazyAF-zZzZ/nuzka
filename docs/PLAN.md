@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-26: 3.4.1 committed and packed locally, NOT pushed or released: user sounds live in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, new built-in sounds (the old three came from the game and could not be shared), and the Guide screen fix (see "Fix planned: sounds lost on update" at the end). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-26: 3.4.1 committed and packed locally, NOT pushed or released: user sounds live in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before, moved to `public/sounds-builtin` (the user's choice: they come from the game, like the hero portraits), and the Guide screen fix (see "Fix planned: sounds lost on update" at the end). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -522,11 +522,10 @@ docs/v2/            v2's plan, guide and notes, for reference
   2026-12-25, not checked on a real install).** `GuideViewModel.cs` reads `backend\docs\USER_GUIDE.md`, which
   `pack.ps1` never copied. **Fixed in code 2026-12-26** (pack.ps1 copies it, `packaging.test.ts` holds it); the user
   checks the Guide screen in the installed 3.4.1.
-  The three sounds shipped up to 3.4.0 came from the game (the user, 2026-12-26), so they could not be redistributed.
-  Replaced for 3.4.1 by `pick.wav`, `ban.wav` and `timer-warning.wav`, made for Nuzka by
-  `scripts/make-builtin-sounds.js` (CC0, `public/sounds-builtin/LICENSE.txt`); the user approved them 2026-12-26.
-  **Open, the user's call:** the old files remain in git history (v2 commit `162219e`, v3 since `e826fb3`) and in
-  every 3.4.0-and-older installer on the Releases page.
+  The three sounds shipped up to 3.4.0 came from the game (the user, 2026-12-26). **Decided by the user 2026-12-26:
+  3.4.1 keeps shipping them** (moved to `public/sounds-builtin`), on the same footing as the hero portraits Nuzka
+  already ships: game assets in a free fan tool, at the same risk. Generated CC0 replacements were made and heard
+  twice first; the user preferred the originals. This overrides the licence gate of step 5 below.
   `releases/RovOverlayTool3-3.2.0-*` and the 3.2.0 entries vpk wrote, then re-pack, before
   publishing. Shortcuts: Velopack updates them when `--packTitle` changes (velopack#67, fixed
   by PR #165, July 2024; our vpk is newer), so existing "ROV Overlay Tool" shortcuts should
@@ -1939,7 +1938,8 @@ test; the user checks the Guide screen in the installed 3.4.1.
 - The user installs the 3.4.1 Setup.exe from Explorer, presses Open sounds folder, drops in a sound, and hears it in
   OBS.
 
-**Step 5: the shipped sounds' licence, a gate for the next release of either app.** `pick.mp3`, `ban.mp3` and
+**Step 5: the shipped sounds' licence, a gate for the next release of either app.** (Settled 2026-12-26: they come
+from the game and the user chose to keep shipping them, like the hero portraits; see §8.) `pick.mp3`, `ban.mp3` and
 `timer-warning.mp3` came from v2 (commit `162219e`, 2026-09-01, "the default sounds ship with the download") with no
 recorded source, and they are in the public repo and every installer. The user says where they came from. Allowed:
 CC0, CC-BY (credit recorded) or made for Nuzka; most bought "royalty-free" licences forbid sharing the raw files. If
@@ -1959,8 +1959,8 @@ guide in an installed copy. Then a `nuzka-3` branch is cut from `main` for later
   banner names the rescue.
 - Desktop: `AppSettings.SoundDir`, `BackendHost` sets `ROV_USER_SOUND_DIR`; **Open sounds folder** in the SOUND EFFECTS
   card header (always visible), opening `/api/sounds`'s `dir`; `Sfx.Missing` now says neither file was found.
-- Built-in sounds: the game's three mp3s are deleted (`git rm`); `scripts/make-builtin-sounds.js` writes
-  `pick.wav`, `ban.wav`, `timer-warning.wav` (CC0, `LICENSE.txt` beside them). `pack.ps1` drops `public\images\sounds`
+- Built-in sounds: the same three mp3s as 3.4.0 (byte-identical), moved to `public/sounds-builtin` by the user's
+  decision (§8; generated CC0 sounds were tried first and dropped). `pack.ps1` drops `public\images\sounds`
   from the stage, keeps only those three in `sounds-builtin` (throws if one is missing) and copies
   `backend\docs\USER_GUIDE.md`.
 - Wording: guide.html and USER_GUIDE.md (sound section, "Where your files live" with RovOverlayTool3 paths, the `&v=2`

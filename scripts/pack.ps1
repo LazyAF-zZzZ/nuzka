@@ -105,7 +105,7 @@ foreach ($dir in $uploadDirs) {
 $oldSounds = Join-Path $backend 'public\images\sounds'
 if (Test-Path $oldSounds) { Remove-Item $oldSounds -Recurse -Force }
 $builtinSounds = Join-Path $backend 'public\sounds-builtin'
-$shippedSounds = @('pick.wav', 'ban.wav', 'timer-warning.wav')
+$shippedSounds = @('pick.mp3', 'ban.mp3', 'timer-warning.mp3')
 Get-ChildItem $builtinSounds -File | Where-Object { $shippedSounds -notcontains $_.Name } | Remove-Item -Force
 foreach ($sound in $shippedSounds) {
     if (-not (Test-Path (Join-Path $builtinSounds $sound))) { throw "missing shipped sound $sound" }

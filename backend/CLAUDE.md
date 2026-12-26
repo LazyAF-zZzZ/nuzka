@@ -260,8 +260,9 @@ fixed names from a table in the module — never from user text, same rule as `d
 user's own files go in `USER_SOUND_DIR`: the desktop app sets `ROV_USER_SOUND_DIR` to
 `%APPDATA%\RovOverlayTool3\sounds`, which updates never touch (from source, unset, it is
 `public/images/sounds`). Nuzka's own sounds are read-only in `SHIPPED_SOUND_DIR`
-(`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR` for tests), are made for Nuzka (CC0,
-`scripts/make-builtin-sounds.js`) and are the only sounds `pack.ps1` ships. For each name
+(`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR` for tests), are the same three mp3s v2
+shipped (from the game, kept by the user's choice like the hero portraits, 2026-12-26) and are
+the only sounds `pack.ps1` ships. For each name
 (pick, ban, timer-warning) the user's file wins; otherwise Nuzka's plays. Every start,
 `rescueOldSounds()` copies files left in the old `public/images/sounds` into the user folder
 without overwriting. Why: the old folder sat inside Velopack's `current`, which every update

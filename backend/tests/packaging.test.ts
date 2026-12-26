@@ -91,7 +91,7 @@ test('the installer ships only Nuzka\'s three sounds, and nothing from the old s
   const listed = /\$shippedSounds\s*=\s*@\(([^)]*)\)/.exec(packScript);
   assert.ok(listed, 'pack.ps1 must list the sounds it ships');
   const names = [...listed[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  assert.deepEqual(names, ['pick.wav', 'ban.wav', 'timer-warning.wav']);
+  assert.deepEqual(names, ['pick.mp3', 'ban.mp3', 'timer-warning.mp3']);
   names.forEach((name) => {
     assert.ok(fs.existsSync(path.join(publicDir, 'sounds-builtin', name)), `${name} must exist in public/sounds-builtin`);
   });
