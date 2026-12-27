@@ -12,6 +12,8 @@ window.RovLayout.editor.selection = function (L) {
 
     let hovered = null;        // element
     let lastNudge = { key: null, at: 0 };
+    // The editor's own chrome: the Pro panel, and in Easy mode its panel and hint (overlay-layout-easy.js)
+    const inChrome = (t) => panel.contains(t) || (t instanceof Element && !!t.closest('[data-le-chrome]'));
 
     /** @type {(el: HTMLElement | null) => HTMLElement | null} */
     const parentPart = (el) => (el && el.parentElement && el.parentElement.closest('[data-layout]')) || null;
@@ -72,7 +74,7 @@ window.RovLayout.editor.selection = function (L) {
 
     // --- mouse on the stage
     document.addEventListener('pointermove', (ev) => {
-        if (panel.contains(/** @type {Node} */ (ev.target))) { hovered = null; return; }
+        if (inChrome(ev.target)) { hovered = null; return; }
         if (!L.drag) { hovered = partAt(ev.clientX, ev.clientY); return; }
         if (L.drag.mode === 'resize') { resizeTo(ev); return; }
 
@@ -149,12 +151,14 @@ window.RovLayout.editor.selection = function (L) {
     }
 
     document.addEventListener('pointerdown', (ev) => {
-        if (panel.contains(/** @type {Node} */ (ev.target)) || ev.button !== 0) return;
+        if (inChrome(ev.target) || ev.button !== 0) return;
         ev.preventDefault();
         const handle = handles.find((h) => h === ev.target);
-        if (handle) { startResize(ev, handle.dataset.corner || 'se'); return; }
+        if (handle && !L.easy) { startResize(ev, handle.dataset.corner || 'se'); return; }
         let el = partAt(ev.clientX, ev.clientY);
         if (!el) { select(null); return; }
+        // Easy mode: a click selects the one part under it, never its group, and never starts a drag (moving is Pro)
+        if (L.easy) { select(el.dataset.layout); return; }
         // คลิกชิ้นส่วนบนภาพตอนอยู่แท็บสไตล์: พาไปแท็บตำแหน่ง ให้เห็นว่าเลือกอะไรอยู่
         if ($('[data-pane="layout"]').hidden) showTab('layout');
         const current = L.selected ? partByKey(L.selected) : null;
@@ -206,7 +210,7 @@ window.RovLayout.editor.selection = function (L) {
         if (!L.selected) return;
         const step = ev.shiftKey ? 10 : 1;
         const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-        if (moves[ev.key]) {
+        if (moves[ev.key] && !L.easy) {
             ev.preventDefault();
             const e = entryOf(L.selected);
             // A run of nudges on one part is one undo step.
@@ -221,5 +225,5 @@ window.RovLayout.editor.selection = function (L) {
         }
     });
 
-    Object.assign(L, { select, parentPart });
+    Object.assign(L, { select, parentPart, partAt });
 };

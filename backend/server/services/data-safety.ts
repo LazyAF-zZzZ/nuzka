@@ -125,7 +125,7 @@ export function listRestorePoints(): RestorePoint[] {
 }
 
 // Puts the backup's overlay design back, through sanitizeState like every other way in.
-function applyDesign(design: unknown): void {
+export function applyDesign(design: unknown): void {
   if (!design || typeof design !== 'object') return;
   const source = design as Record<string, unknown>;
   const merged = { ...getState() } as unknown as Record<string, unknown>;

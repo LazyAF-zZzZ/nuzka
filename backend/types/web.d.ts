@@ -185,6 +185,8 @@ interface RovLayoutEditorContext {
   selected: string | null;
   drag: any;
   undoStack: any[];
+  /** เปิดด้วย &mode=easy: ตัวแก้แบบง่าย (คลิกเลือก ไม่ลาก) */
+  easy: boolean;
   /** ที่ไฟล์ตัวแก้ใส่ไว้ให้กัน เช่น T, $, refreshPanel, change, select */
   [name: string]: any;
 }
@@ -210,12 +212,13 @@ interface Window {
   RovLayout?: {
     measuring: boolean;
     asDesigned<T>(fn: () => T): T;
-    editor?: Record<'panel' | 'history' | 'guides' | 'selection', (L: RovLayoutEditorContext) => void>;
+    editor?: Record<'panel' | 'history' | 'guides' | 'selection' | 'easy', (L: RovLayoutEditorContext) => void>;
   };
   /** overlay-style-editor.js: แท็บ Style ของตัวแก้ layout */
   RovStyleEditor?: {
     mount(box: HTMLElement, ctx: { scene: string; th: boolean }): void;
     fontLists(): Promise<{ bundled: string[]; imported: { family: string; name: string; thai: boolean | null }[]; installed: { family: string; thai: boolean }[] }>;
+    pages: Record<string, { colours: string[]; own?: boolean }>;
   };
   RovFonts?: { stack(family: string): string; declare(family: string): void };
   /** overlay-size.js: ย่อตัวหนังสือให้พอดีกล่อง */

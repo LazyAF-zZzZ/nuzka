@@ -8,7 +8,7 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-27: Nuzka 4's new shell: an icon rail (Home, Event, Teams, Overlay, Live, Stats; Help, Support, Settings), an On air panel, a Home of tiles, an app-wide Easy/Pro mode, the coral theme with contrast fixes, Oxanium and Kanit embedded, Hotkeys moved into Settings, UNRELEASED (see "Nuzka 4 shell" at the end). Before that the same day: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-28: the Easy overlay editor: a graphic opened in Easy shows one panel on the right instead of the Pro tools, where a click picks one part (never drags) and the panel changes its text, colour (saying whether that changes every graphic, this graphic or this part), picture, size (S/M/L/XL) and Show; looks, colours from the team logo, drag-and-drop pictures, Undo and Start over, UNRELEASED (see "Easy overlay editor" at the end). Before that 2026-12-27: Nuzka 4's new shell: an icon rail (Home, Event, Teams, Overlay, Live, Stats; Help, Support, Settings), an On air panel, a Home of tiles, an app-wide Easy/Pro mode, the coral theme with contrast fixes, Oxanium and Kanit embedded, Hotkeys moved into Settings, UNRELEASED (see "Nuzka 4 shell" at the end). Before that the same day: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| P4 | **Easy overlay editor**: `&mode=easy` opens one panel (looks, text, colour with its reach, team-logo colours, drop a picture, S/M/L/XL, Show), click selects and never drags, Undo for style and pictures, Start over from a copy taken when the editor opened ("Easy overlay editor" at the end) | **built 2026-12-28, UNRELEASED**. 4 tests in `tests/design-snapshot.test.ts`; driven in a browser on all 14 graphics against a throwaway backend, screenshots in both languages. **Not yet used inside the app's window, nor by a tester** |
 | D8 | **Overlay studio**: every graphic as a picture, the editor inside the app (WebView2), looks (5 built in; saved looks are the draft theme library), Pro table with addresses ("Overlay studio" at the end) | **built 2026-12-27, UNRELEASED**. 6 tests in `tests/looks.test.ts`, 8 checks in `RovOverlay.Desktop.Checks` (editor address); snapshots in both languages and modes. **Not yet checked in an installed build or in OBS** |
 | D7 | **Setup ring and demo event**: the four steps on Home from `GET /api/setup`, "Try with demo teams" and "Remove demo" (`POST`/`DELETE /api/demo`) ("Setup ring and demo event" at the end) | **built 2026-12-27, UNRELEASED**. 7 tests in `tests/setup-demo.test.ts`; clicked through in a real window with `scripts/uia.ps1` against a throwaway backend; **the look is not yet judged by the user** |
 | D6 | **Backend tidy**: the overlay editor split out of `overlay-layout.js` into four files, a rolling backend log, Help → Copy diagnostics with the user name and supporter key removed ("Backend tidy" at the end) | **built 2026-12-27, UNRELEASED**. 2 tests in `tests/layout.test.ts`, log and redaction checks in `RovOverlay.Desktop.Checks`; every overlay compared before and after on a throwaway backend. **Not yet looked at in OBS by the user** |
@@ -2474,3 +2475,70 @@ installed build, picking a look in OBS, hover motion, and Kanit in the new strin
   without it the editor falls back to the browser and the pictures stay empty.
 - The Pro overlay editor still has its own theme library (`overlay-style-editor.js`); it saves to the same files.
 - Graphic names come from the OBS source list and are English in Thai too.
+
+### Easy overlay editor (2026-12-28, UNRELEASED)
+
+A graphic opened with `&mode=easy` (the app's Easy mode; `OverlayUrls.Editor` already passes it) gets a simpler
+editor. A link without `mode` still opens Pro, so old bookmarks and Open in browser behave as before.
+
+**What Easy shows.** The Pro panel, the corner handles and the arrow-key nudges are hidden; one panel sits on the right
+(`public/js/overlay-layout-easy.js`, registered as `RovLayout.editor.easy` like the four other editor files, and loaded
+by all 14 graphics). Until the first click a hint says "Click anything on the picture to change it". A click selects
+the part under the pointer and never drags or resizes it (`overlay-layout-selection.js` returns right after
+`partAt` in Easy). The panel then shows only what that part has:
+
+- **Pick a look**: the five built-in looks and saved ones (`/api/looks`), the current one marked.
+- **Text**: team name and tag, tournament and match title go through the same socket events as the Control Panel;
+  added text writes its own text.
+- **Colour**: eight swatches, a picker and "Use colours from the team logo" (up to six colours read from the logo in
+  a 48px canvas, anti-aliased edges ignored). A line says how far the change reaches, from the page's colour list in
+  `overlay-style-editor.js` (`RovStyleEditor.pages`): a blue or red part on a page that reads the side colours
+  changes `theme.blue` / `theme.red` ("changes every graphic"); the timer, VS mark and similar parts change
+  `theme.accent`; a page with its own colour set changes `broadcast.colours[page]` ("this graphic only"); anything
+  else writes the part's own colour `tx.c` ("this part only").
+- **Picture**: drop a file anywhere on the graphic or press Choose picture. On a team logo or team name it becomes that
+  team's logo (`POST /api/team-logo/:team`); on a picture part it replaces that picture; elsewhere it adds a picture
+  part where it was dropped. A box shows where it will land while dragging.
+- **Size** S/M/L/XL (0.8, 1, 1.25, 1.5) sets only that part's scale; **Show** hides or shows it; **Reset this part**.
+
+**Undo** covers text, colours, sizes, Show, looks, team logos and pictures (a replaced picture or logo is put back
+from its old bytes; this also gives Pro picture replace an undo). **Start over** goes back to how the design was
+when the editor was opened.
+
+**Start over is built on the design backups.** `services/design-snapshot.ts` saves `designOf(state)` plus every layout
+picture under `backups/design/editor-<time>-<hex>/`, keeping the newest 10. `POST /api/design-snapshots` takes one
+(the editor does so on open and before a look), `POST /api/design-snapshots/:id/restore` puts it back through
+`applyDesign` from `data-safety.ts`, so `sanitizeState` stays the only gate; ids are checked against a fixed pattern
+and anything else is 404. The live match (team names, score, draft) is not part of the design and is left alone;
+logo and name changes made in the editor are undone too, from the page's own undo list. The opening copy's id is kept
+in `sessionStorage`, so switching language or Easy/Pro (which reloads the page) still starts over from the same point.
+
+**Checked:** 4 new tests in `tests/design-snapshot.test.ts` (Start over restores colours, layout, added text and
+picture bytes and leaves the match alone; bad ids refused; a tampered copy still cleaned by `sanitizeState`; only 10
+kept). `npm run typecheck:web` clean; `dotnet build` 0 warnings; `RovOverlay.Desktop.Checks` pass. Driven in a
+browser against a throwaway backend on port 3918 with the demo event: every task below done, every undo checked,
+Start over checked, all 14 graphics open in Easy with no console errors, Pro and the on-air graphic unchanged, the
+watermark still drawn. Screenshots in English and Thai.
+
+**Not verified:** the Easy panel inside the app's WebView2 window, dragging a real file from Explorer (only a
+browser-made file drop), and a tester doing the task below.
+
+**Tester task.** The tester is someone who has never used Nuzka and did not build it. Start: Nuzka 4 open in
+Easy mode, the demo event on (Home → Try with demo teams), a school logo PNG on the Desktop, Overlay → Draft 1080p
+opened in the editor. Say only the three tasks, one at a time, give no hints, and time each from the moment it is
+said:
+
+1. "Make the blue team's colour green."
+2. "Put the school logo on the blue team." (the PNG on the Desktop)
+3. "Hide the timer."
+
+Done when, in order: the blue side of the graphic is green; the school logo shows where the blue team's logo was;
+the timer is gone from the graphic. Write down each time and where the tester hesitated. The editor passes when each
+task takes under 2 minutes.
+
+**Open:**
+- Undo and Start over live in the editor's own panel, not in the app's toolbar above it.
+- After a page reload, Start over restores the design but can no longer undo logo and team-name changes made before
+  the reload (the undo list lives in the page).
+- The draft timer's yellow is fixed in its CSS, so its Colour sets the text colour only; the border stays yellow.
+- Style-tab changes in Pro still have no undo.

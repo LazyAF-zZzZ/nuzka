@@ -837,5 +837,6 @@
         return { bundled: BUNDLED_FONTS, imported, installed };
     }
 
-    window.RovStyleEditor = { mount, fontLists };
+    // pages: which shared colours each page reads; Easy mode's Colour card maps a part to one of them
+    window.RovStyleEditor = { mount, fontLists, pages: PAGES };
 })();
