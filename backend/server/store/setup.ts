@@ -16,6 +16,8 @@ export interface DemoIds {
 
 export interface SetupFile {
   lookPicked: boolean;
+  // a Nuzka draft graphic has reported from inside OBS at least once (S1): the setup ring's last step stays done
+  obsSeen: boolean;
   demo: DemoIds | null;
 }
 
@@ -25,10 +27,11 @@ const isId = (value: unknown): value is string => typeof value === 'string' && v
 
 // ไฟล์มาจากดิสก์ ผู้ใช้แก้เองได้ ตรวจทุกช่องก่อนใช้
 function sanitizeSetup(raw: unknown): SetupFile {
-  const file = (raw && typeof raw === 'object' ? raw : {}) as { lookPicked?: unknown; demo?: unknown };
+  const file = (raw && typeof raw === 'object' ? raw : {}) as { lookPicked?: unknown; obsSeen?: unknown; demo?: unknown };
   const demo = (file.demo && typeof file.demo === 'object' ? file.demo : null) as { tournamentId?: unknown; teamIds?: unknown } | null;
   return {
     lookPicked: file.lookPicked === true,
+    obsSeen: file.obsSeen === true,
     demo: demo && isId(demo.tournamentId) && Array.isArray(demo.teamIds)
       ? { tournamentId: demo.tournamentId, teamIds: demo.teamIds.filter(isId) }
       : null
@@ -55,6 +58,14 @@ export function markLookPicked(): void {
   const file = readSetup();
   if (!file.lookPicked) save({ ...file, lookPicked: true });
   lookPickedKnown = true;
+}
+
+let obsSeenKnown = false;
+export function markObsSeen(): void {
+  if (obsSeenKnown) return;
+  const file = readSetup();
+  if (!file.obsSeen) save({ ...file, obsSeen: true });
+  obsSeenKnown = true;
 }
 
 export function setDemo(demo: DemoIds | null): void {

@@ -23,6 +23,12 @@ interface RovSfxApi {
   disarm(): void;
   /** ตั้งระดับเสียงต่อเหตุการณ์ จาก state.sfx */
   setLevels(levels: unknown): void;
+  /** เล่นทันทีไม่สน arm: ปุ่ม Test on stream ในแอพ (S1) */
+  test(name: unknown): void;
+  /** โหลดเสียงใหม่จาก /api/sounds หลัง soundsChanged */
+  reload(): Promise<void>;
+  /** รายงานตัวทาง socket ทุกครั้งที่ต่อติด */
+  connect(socket: { emit: (event: string, payload?: unknown) => unknown }): void;
 }
 declare const RovSfx: RovSfxApi;
 

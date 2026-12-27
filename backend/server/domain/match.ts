@@ -17,7 +17,7 @@ import { sanitizeHero } from './heroes';
 import { TAG_MAX } from './team';
 import type { TeamKey, SlotType } from './draft';
 import { DRAFT_SEQUENCE, PICK_COUNT, BAN_COUNT, isSlotId, sanitizeTimer } from './draft';
-import type { OverlaySize, Theme, Hotkeys, SfxLevels, GlobalHotkeys } from './settings';
+import type { OverlaySize, Theme, Hotkeys, SfxSettings, GlobalHotkeys } from './settings';
 import {
   TEAM_LIST_PER_SET_DEFAULT,
   TEAM_LIST_AUTO_TEXT_DEFAULT,
@@ -104,7 +104,7 @@ export interface GameState {
   overlayVisible: boolean;
   theme: Theme;
   hotkeys: Hotkeys;
-  sfx: SfxLevels;
+  sfx: SfxSettings;
   globalHotkeys: GlobalHotkeys;
   skin: Skin;
   // ตำแหน่ง/ขนาด/การซ่อนของชิ้นส่วนบน overlay ที่ลากย้ายไว้ ดู domain/layout.ts

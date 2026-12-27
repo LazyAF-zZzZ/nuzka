@@ -18,6 +18,16 @@ public static class OverlayUrls
         return url[..q] + (rest.Length > 0 ? "?" + rest : "") + (hash < 0 ? "" : url[hash..]);
     }
 
+    // The OBS address the app hands out: ?sfx=1 only on the one graphic chosen on the Sound screen (state.sfx.graphic,
+    // "overlay" or "overlay-1440"), so two sources never play every sound twice. route is a path like /overlay-vs?x=1.
+    public static string WithSound(string route, string? soundGraphic)
+    {
+        var q = route.IndexOf('?');
+        var path = q < 0 ? route : route[..q];
+        if (!path.Equals("/" + (string.IsNullOrEmpty(soundGraphic) ? "overlay" : soundGraphic), StringComparison.Ordinal)) return route;
+        return route + (q < 0 ? "?" : "&") + "sfx=1";
+    }
+
     // The editor: the same page with edit=1, the app's language and the app-wide Easy/Pro mode (P4 reads mode).
     public static string Editor(string url, string lang, string mode)
     {

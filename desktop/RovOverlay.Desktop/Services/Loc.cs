@@ -48,6 +48,8 @@ public sealed partial class Loc : INotifyPropertyChanged
         foreach (var (key, text) in ShellTh) Th[key] = text;
         foreach (var (key, text) in StudioEn) En[key] = text;
         foreach (var (key, text) in StudioTh) Th[key] = text;
+        foreach (var (key, text) in SoundEn) En[key] = text;
+        foreach (var (key, text) in SoundTh) Th[key] = text;
     }
 
     private string _language = "th";

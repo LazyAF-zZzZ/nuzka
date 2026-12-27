@@ -67,7 +67,8 @@ public sealed class ControlViewModel : ObservableObject
         });
         ToggleSetupCommand = new RelayCommand(() => ShowSetup = !ShowSetup);
         ToggleSoundCommand = new RelayCommand(() => ShowSound = !ShowSound);
-        OpenSoundsFolderCommand = new AsyncRelayCommand(OpenSoundsFolderAsync);
+        // Live's sound card links to the same Sound screen as the Overlay studio (S1); the folder button lives there now.
+        OpenSoundsFolderCommand = new RelayCommand(() => shell.Open(new SoundViewModel(services, shell)));
         PutNextOnAirCommand = new AsyncRelayCommand(PutNextOnAirAsync, () => _nextMatch is not null);
 
         services.StateUpdated += OnState;
@@ -625,21 +626,6 @@ public sealed class ControlViewModel : ObservableObject
                 return;
             }
             SoundTest.Play(new Uri(Services.Url(found.Url)), volume);
-        }
-        catch (Exception error)
-        {
-            Toasts.Error(error.Message);
-        }
-    }
-
-    // Opens the folder the server actually reads (its /api/sounds dir), not one the app guesses.
-    private async Task OpenSoundsFolderAsync()
-    {
-        try
-        {
-            var sounds = await Services.Api.GetAsync<SoundsReply>("/api/sounds");
-            if (string.IsNullOrEmpty(sounds.Dir)) return;
-            Browser.OpenFolder(sounds.Dir);
         }
         catch (Exception error)
         {

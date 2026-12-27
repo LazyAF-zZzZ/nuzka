@@ -10,15 +10,15 @@
 // พารามิเตอร์:
 //   ?sfx=1        เปิดเสียง
 //   &vol=0.5      ระดับเสียง 0 ถึง 1 (ไม่ใส่ = 1 คือดังเต็มไฟล์)
-//   &v=2          เลขรุ่นของไฟล์เสียง ใส่ต่อท้ายชื่อไฟล์เพื่อล้าง cache
-//                 OBS จำไฟล์เก่าไว้แน่นมาก เปลี่ยนไฟล์แล้วเสียงไม่เปลี่ยน
-//                 ให้บวกเลขนี้ทีละหนึ่ง
+//   &v=2          ไม่ใช้แล้ว (S1) ลิงก์เก่าที่มีอยู่ยังใช้ได้ แค่ไม่มีผลอะไร
 //
-// ชื่อไฟล์ตายตัวสามชื่อ: pick, ban, timer-warning  (.mp3 หรือ .wav) เสิร์ฟที่ /sounds/
-// เซิร์ฟเวอร์เลือกทีละชื่อ: ไฟล์ของผู้ใช้ (%APPDATA%\Nuzka4\sounds) ชนะ
-// ไม่มีค่อยใช้เสียงของ Nuzka (public/sounds-builtin) และตอบ 404 กับนามสกุลที่แพ้
-// สคริปต์นี้จึงแค่ลอง .mp3 แล้ว .wav ตามเดิม (ดู soundFilePath ใน server/domain/media.ts)
-// ในแอพเปิดโฟลเดอร์ได้จากปุ่ม Open sounds folder ใน Control -> SOUND EFFECTS
+// ไฟล์ที่จะเล่นมาจาก /api/sounds ทุกครั้ง (url มี ?v=<mtime>-<size> ของไฟล์จริง) เซิร์ฟเวอร์เลือกตามโหมด
+// ของแต่ละช่อง: เสียงของ Nuzka, ไฟล์ของผู้ใช้ (%APPDATA%\Nuzka4\sounds) หรือปิด
+// ไฟล์เปลี่ยนหรือโหมดเปลี่ยน เซิร์ฟเวอร์ส่ง soundsChanged แล้ว overlay.js เรียก RovSfx.reload()
+// OBS จึงได้เสียงใหม่โดยไม่ต้อง refresh และไม่ต้องบวก &v= เอง
+//
+// หน้านี้รายงานตัวทาง socket (sfx:report): อยู่ใน OBS ไหม, OBS โชว์อยู่ไหม, โหลดเสียงได้ไหม
+// แอพใช้นับว่ามีกราฟิกที่มีเสียงกี่อัน และตัดสินว่าเสียงใช้ได้จริงไหม (server/domain/sound-status.ts)
 //
 // ใช้ Web Audio ไม่ใช่ <audio> ตั้งใจ และเป็นเรื่องที่เสียเวลาไปมากกว่าจะรู้
 //
@@ -54,17 +54,8 @@
     return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : 1;
   })();
 
-  const version = params.get('v') || '1';
-
-  // ชื่อเหตุการณ์ -> ชื่อไฟล์ ชื่อไฟล์มาจากตารางนี้เท่านั้น
-  // ไม่มีทางที่ข้อความจากผู้ใช้จะกลายเป็น path ได้ (กฎเดียวกับ domain/media.ts)
-  const FILES = {
-    pick: 'pick',
-    ban: 'ban',
-    timer: 'timer-warning'
-  };
-
-  const EXTS = ['mp3', 'wav'];
+  // สามเหตุการณ์ ชื่อไฟล์จริงมาจากเซิร์ฟเวอร์ (/api/sounds) ซึ่งเลือกจากตารางตายตัวใน domain/media.ts
+  const NAMES = ['pick', 'ban', 'timer'];
 
   // เปิดอยู่ใน OBS หรือในเบราว์เซอร์ธรรมดา
   //
@@ -72,6 +63,17 @@
   // ป้าย "กดเพื่อเปิดเสียง" ห้ามโผล่ใน OBS เด็ดขาด มันจะไปนั่งอยู่บนจอคนดู
   // ตลอดรายการ เพราะใน OBS ไม่มีใครคลิก ป้ายจึงไม่มีวันหายไปเอง
   const inOBS = typeof global.obsstudio === 'object' && global.obsstudio !== null;
+
+  // OBS กำลังโชว์ source นี้อยู่ไหม obs-browser บอกผ่าน obsSourceActiveChanged ตอนเปลี่ยนเท่านั้น
+  // ก่อนได้ยินอะไรถือว่าโชว์อยู่ (ปกติ source ที่เพิ่งเปิดคือ source ใน scene ที่ใช้อยู่)
+  let active = true;
+
+  // ผลการโหลดแต่ละช่อง ส่งไปกับรายงาน: ok / error (decode ไม่ได้) / none (ไม่มีไฟล์) / off
+  /** @type {Record<string, string>} */
+  const decoded = {};
+
+  /** @type {{ emit: (event: string, payload?: unknown) => unknown } | null} */
+  let socket = null;
 
   /** @type {AudioContext | null} */
   let ctx = null;
@@ -112,8 +114,10 @@
   function showBadge() {
     if (inOBS || badge || !document.body) return;
 
+    // หน้า overlay ไม่โหลด i18n.js (คนดูเห็นภาษาอังกฤษเสมอ) ป้ายนี้จึงเขียนสองภาษาไว้ตรงนี้เลย
+    // คนที่เห็นป้ายคือคนคุมงานที่เปิดแท็บเบราว์เซอร์ ไม่ใช่คนดู (ใน OBS ไม่มีวันขึ้น)
     badge = document.createElement('div');
-    badge.textContent = 'Click to enable sound';
+    badge.textContent = 'Click once to turn on sound · คลิกหนึ่งครั้งเพื่อเปิดเสียง';
     badge.setAttribute('style', [
       'position:fixed', 'left:16px', 'bottom:16px', 'z-index:99999',
       'padding:10px 16px', 'border-radius:8px',
@@ -145,38 +149,98 @@
     if (!ctx) return;
     ctx.resume().catch(() => { /* ขอไว้เฉยๆ ไม่ต้องรู้ผล */ });
     hideBadge();
+    report();
   }
 
-  // โหลดและ decode ไว้ล่วงหน้าตั้งแต่เปิดหน้า
+  // รายงานตัวให้เซิร์ฟเวอร์ ทุกหน้าดราฟต์รายงาน (มีเสียงหรือไม่ก็ได้) วงแหวนหน้า Home ใช้ว่ากราฟิกอยู่ใน OBS แล้ว
+  // แต่นับเป็นหน้าที่มีเสียงเฉพาะหน้าที่เปิดด้วย ?sfx=1
+  function report() {
+    if (!socket) return;
+    socket.emit('sfx:report', {
+      page: global.location.pathname,
+      sfx: enabled,
+      inObs: inOBS,
+      active,
+      audio: ctx ? ctx.state : 'none',
+      decoded: enabled ? decoded : {}
+    });
+  }
+
+  // overlay.js เรียกตอนต่อติดทุกครั้ง (ห้องและรายงานไม่รอดข้ามการต่อใหม่)
+  function connect(next) {
+    socket = next;
+    report();
+  }
+
+  // โหลดและ decode ไว้ล่วงหน้า ตอนเปิดหน้า และทุกครั้งที่เซิร์ฟเวอร์บอกว่าเสียงเปลี่ยน (reload)
   //
-  // decode ครั้งเดียวตอนเริ่ม ตอนเล่นจริงจึงไม่มีดีเลย์ ดราฟต์รอไม่ได้
+  // decode ไว้ก่อน ตอนเล่นจริงจึงไม่มีดีเลย์ ดราฟต์รอไม่ได้
   // ไฟล์ไหนไม่มีก็ข้ามไป เหตุการณ์นั้นจะเงียบ ส่วนที่เหลือยังทำงาน
+  // โหลดใหม่ทับของเดิมทีละช่องหลัง decode เสร็จ ระหว่างโหลดเสียงเก่ายังเล่นได้
+  let loading = 0;
+
+  async function fetchSounds() {
+    const run = ++loading;
+    /** @type {{ sounds?: Record<string, { url: string }>, slots?: Record<string, { mode: string }> }} */
+    let list = {};
+    try {
+      const res = await fetch('/api/sounds', { cache: 'no-store' });
+      if (res.ok) list = await res.json();
+    } catch (error) {
+      return;   // เซิร์ฟเวอร์ไม่ตอบ เก็บเสียงเดิมไว้ ต่อติดแล้วจะได้ soundsChanged/รายงานใหม่
+    }
+    /** @type {Record<string, AudioBuffer | null>} */
+    const next = {};
+    /** @type {Record<string, string>} */
+    const result = {};
+    await Promise.all(NAMES.map(async (name) => {
+      const found = list.sounds && list.sounds[name];
+      if (!found) {
+        next[name] = null;
+        result[name] = list.slots && list.slots[name] && list.slots[name].mode === 'off' ? 'off' : 'none';
+        return;
+      }
+      try {
+        const res = await fetch(found.url);
+        if (!res.ok) throw new Error(String(res.status));
+        next[name] = await ctx.decodeAudioData(await res.arrayBuffer());
+        result[name] = 'ok';
+      } catch (error) {
+        // โหลดไม่ได้หรือ Chromium decode ไฟล์นี้ไม่ได้ (WAV บางแบบ) การ์ด Sound บอกว่า "เล่นไฟล์นี้ไม่ได้"
+        next[name] = null;
+        result[name] = 'error';
+      }
+    }));
+    if (run !== loading) return;   // มีการโหลดรอบใหม่กว่าแล้ว
+    NAMES.forEach((name) => {
+      if (next[name]) buffers[name] = next[name];
+      else delete buffers[name];
+      decoded[name] = result[name];
+    });
+    report();
+  }
+
+  function reload() {
+    if (ctx) return fetchSounds();
+    return Promise.resolve();
+  }
+
   async function load() {
     const Ctor = global.AudioContext || global.webkitAudioContext;
     if (!Ctor) return;
 
     ctx = new Ctor();
+    ctx.addEventListener('statechange', report);
 
     // gain แยกต่อเหตุการณ์ เพื่อให้หรี่ pick โดยไม่กระทบ ban ได้
-    Object.keys(FILES).forEach((name) => {
+    NAMES.forEach((name) => {
       const node = ctx.createGain();
       node.connect(ctx.destination);
       gains[name] = node;
     });
     applyLevels();
 
-    await Promise.all(Object.entries(FILES).map(async ([name, file]) => {
-      for (const ext of EXTS) {
-        try {
-          const res = await fetch(`/sounds/${file}.${ext}?v=${encodeURIComponent(version)}`);
-          if (!res.ok) continue;   // ไม่มีนามสกุลนี้ ลองอันถัดไป
-          buffers[name] = await ctx.decodeAudioData(await res.arrayBuffer());
-          return;
-        } catch (error) {
-          // โหลดไม่ได้หรือ decode ไม่ผ่าน ลองนามสกุลถัดไป
-        }
-      }
-    }));
+    await fetchSounds();
 
     // ขึ้นป้ายเฉพาะตอนที่ยังไม่มีใครแตะหน้านี้เลยจริงๆ
     //
@@ -206,7 +270,13 @@
   }
 
   function play(name) {
-    if (!enabled || !armed || !ctx || !gains[name]) return;
+    if (!armed) return;
+    test(name);
+  }
+
+  // "Test on stream" จากแอพ: เล่นทันทีไม่สน arm (แต่ยังต้องเป็นหน้า ?sfx=1)
+  function test(name) {
+    if (!enabled || !ctx || !gains[name]) return;
 
     const buffer = buffers[name];
     if (!buffer) return;
@@ -231,6 +301,14 @@
     if (hasBeenActive()) hideBadge();
   }
 
+  if (inOBS) {
+    global.addEventListener('obsSourceActiveChanged', (event) => {
+      const detail = /** @type {CustomEvent<{ active?: boolean }>} */ (event).detail;
+      active = !(detail && detail.active === false);
+      report();
+    });
+  }
+
   if (enabled) {
     // คลิกที่ไหนก็ได้บนหน้าถือว่าอนุญาตแล้ว ไม่จำเป็นต้องกดที่ป้าย
     document.addEventListener('pointerdown', unlock);
@@ -238,5 +316,5 @@
     load();
   }
 
-  global.RovSfx = { enabled, play, arm, disarm, setLevels };
+  global.RovSfx = { enabled, play, test, arm, disarm, setLevels, reload, connect };
 })(window);

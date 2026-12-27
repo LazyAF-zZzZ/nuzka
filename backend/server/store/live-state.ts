@@ -40,6 +40,11 @@ export function emitToRoom(room: string, event: string, payload: unknown = {}): 
   if (io) io.to(room).emit(event, payload);
 }
 
+// ส่งถึงทุกหน้าที่ต่ออยู่ รวมหน้า overlay ที่ไม่เคยเข้าห้องไหน (soundsChanged ของ S1)
+export function broadcast(event: string, payload: unknown = {}): void {
+  if (io) io.emit(event, payload);
+}
+
 export function getState(): GameState {
   return gameState;
 }

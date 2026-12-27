@@ -13,64 +13,74 @@ public sealed class ObsSourceRow : ObservableObject
 {
     // Same list and order as v2's public/js/lib/obs-sources.js. The per-tournament ones
     // take ?tournament=<id> when copied from a tournament's own page.
-    private static readonly (string Name, string Path, string? Size, bool Sfx, bool PerTournament)[] Sources =
+    private static readonly (string Name, string Path, string? Size, bool PerTournament)[] Sources =
     [
-        ("Overlay 1080p", "/overlay", "1920 × 1080", true, false),
-        ("Overlay 1440p", "/overlay-1440", "2560 × 1440", true, false),
-        ("Result", "/result", null, false, false),
-        ("Previous picks & bans", "/overlay-prev", null, false, false),
-        ("Standings", "/overlay-standings", null, false, true),
-        ("Head to head", "/overlay-matchup", null, false, false),
-        ("Team picks & bans", "/overlay-team-drafts", null, false, false),
+        ("Overlay 1080p", "/overlay", "1920 × 1080", false),
+        ("Overlay 1440p", "/overlay-1440", "2560 × 1440", false),
+        ("Result", "/result", null, false),
+        ("Previous picks & bans", "/overlay-prev", null, false),
+        ("Standings", "/overlay-standings", null, true),
+        ("Head to head", "/overlay-matchup", null, false),
+        ("Team picks & bans", "/overlay-team-drafts", null, false),
         // One card per side. It follows whichever team is on that side now, so when the
         // teams swap after a game the two cards swap with them.
-        ("Team card, blue side", "/overlay-team-card?side=blue", null, false, false),
-        ("Team card, red side", "/overlay-team-card?side=red", null, false, false),
+        ("Team card, blue side", "/overlay-team-card?side=blue", null, false),
+        ("Team card, red side", "/overlay-team-card?side=red", null, false),
         // Break scenes with the animated background, driven from the Scenes card in the Control
         // Panel. Each is its own source so a scene collection can cut between them.
-        ("Starting soon", "/overlay-scene?scene=starting", null, false, false),
-        ("Be right back", "/overlay-scene?scene=brb", null, false, false),
-        ("Ending", "/overlay-scene?scene=ending", null, false, false),
-        ("VS screen", "/overlay-vs", null, false, false),
-        ("Lower third", "/overlay-lower-third", null, false, false),
-        ("Scoreboard", "/overlay-scoreboard", null, false, false),
-        ("Team list", "/overlay-teams", null, false, true),
-        ("Stats board", "/overlay-analytics", null, false, true)
+        ("Starting soon", "/overlay-scene?scene=starting", null, false),
+        ("Be right back", "/overlay-scene?scene=brb", null, false),
+        ("Ending", "/overlay-scene?scene=ending", null, false),
+        ("VS screen", "/overlay-vs", null, false),
+        ("Lower third", "/overlay-lower-third", null, false),
+        ("Scoreboard", "/overlay-scoreboard", null, false),
+        ("Team list", "/overlay-teams", null, true),
+        ("Stats board", "/overlay-analytics", null, true)
     ];
 
     private readonly string? _size;
+    private readonly AppServices _services;
+    private readonly string _route;
+    private string _soundGraphic = "overlay";
 
-    private ObsSourceRow(AppServices services, string name, string route, string? size, bool hasSfx)
+    private ObsSourceRow(AppServices services, string name, string route, string? size)
     {
         Name = name;
         _size = size;
-        HasSfx = hasSfx;
-        Url = services.Url(route);
+        _services = services;
+        _route = route;
         CopyCommand = new RelayCommand(() => Clip.Copy(Url));
         OpenCommand = new RelayCommand(() => Browser.Open(Url));
         // All design lives in the editor on the overlay page itself since 2026-09-30 (the
-        // Design screen is gone). ?sfx=1 is dropped: the editor must not play draft sounds.
-        var page = route.Replace("?sfx=1", "").Replace("&sfx=1", "");
+        // Design screen is gone). The route never carries ?sfx=1 (Url adds it): the editor must not play draft sounds.
+        var page = route;
         EditCommand = new RelayCommand(() => Browser.Open(services.Url(
             page + (page.Contains('?') ? "&" : "?") + "edit=1&lang=" + Loc.Instance.Language)));
         Loc.Instance.Changed += () => OnPropertyChanged(nameof(SizeText));
     }
 
     public static IReadOnlyList<ObsSourceRow> Create(AppServices services) =>
-        Sources.Select(s => new ObsSourceRow(services, s.Name, s.Sfx ? s.Path + "?sfx=1" : s.Path, s.Size, s.Sfx)).ToList();
+        Sources.Select(s => new ObsSourceRow(services, s.Name, s.Path, s.Size)).ToList();
 
     public static IReadOnlyList<ObsSourceRow> CreateForTournament(AppServices services, string tournamentId) =>
         Sources.Where(s => s.PerTournament)
-            .Select(s => new ObsSourceRow(services, s.Name, $"{s.Path}?tournament={Uri.EscapeDataString(tournamentId)}", s.Size, s.Sfx))
+            .Select(s => new ObsSourceRow(services, s.Name, $"{s.Path}?tournament={Uri.EscapeDataString(tournamentId)}", s.Size))
             .ToList();
 
     public string Name { get; }
-    public string Url { get; }
+    public string Url => _services.Url(OverlayUrls.WithSound(_route, _soundGraphic));
 
-    // Sound is opt-in per URL: only the source carrying ?sfx=1 plays, or the 1080p
-    // overlay, the 1440p overlay and the result screen would all echo each other.
-    // Which ones those are is impossible to tell from the list otherwise.
-    public bool HasSfx { get; }
+    // Sound is opt-in per URL: only the source carrying ?sfx=1 plays, or the 1080p and the 1440p overlay would echo
+    // each other. Which one carries it is chosen on the Sound screen (state.sfx.graphic); the shell passes it on.
+    public bool HasSfx => Url.Contains("sfx=1", StringComparison.Ordinal);
+
+    public void SetSoundGraphic(string graphic)
+    {
+        if (graphic == _soundGraphic) return;
+        _soundGraphic = graphic;
+        OnPropertyChanged(nameof(Url));
+        OnPropertyChanged(nameof(HasSfx));
+    }
     public string SizeText => _size ?? Loc.T("Obs.SameSize");
     public ICommand CopyCommand { get; }
     public ICommand OpenCommand { get; }

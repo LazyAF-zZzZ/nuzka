@@ -420,7 +420,8 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
-| P4 | **Easy overlay editor**: `&mode=easy` opens one panel (looks, text, colour with its reach, team-logo colours, drop a picture, S/M/L/XL, Show), click selects and never drags, Undo for style and pictures, Start over from a copy taken when the editor opened ("Easy overlay editor" at the end) | **built 2026-12-28, UNRELEASED**. 4 tests in `tests/design-snapshot.test.ts`; driven in a browser on all 14 graphics against a throwaway backend, screenshots in both languages. **Not yet used inside the app's window, nor by a tester** |
+| D10 | **Sound setup**: the Sound screen (three slots, each Nuzka sound / my file / off; drop or choose a file; which graphic carries `?sfx=1`; OBS checklist; the verdict from the page), replaced files playing without an OBS refresh, the draft graphics reporting from inside OBS, the On air sound line, the Home ring's last step ("Sound setup" at the end) | **built 2026-12-28, UNRELEASED**. 12 tests in `tests/sound-setup.test.ts` (602 in all), 5 checks in `RovOverlay.Desktop.Checks` (sound address); on a throwaway backend a file dropped in a slot played in an open overlay page with no refresh, and the double-sound warning was raised only by active OBS pages; snapshots in both languages and modes. **Not yet heard in real OBS, not yet installed over an older beta** |
+| D9 | **Easy overlay editor**: `&mode=easy` opens one panel (looks, text, colour with its reach, team-logo colours, drop a picture, S/M/L/XL, Show), click selects and never drags, Undo for style and pictures, Start over from a copy taken when the editor opened ("Easy overlay editor" at the end) | **built 2026-12-28, UNRELEASED**. 4 tests in `tests/design-snapshot.test.ts`; driven in a browser on all 14 graphics against a throwaway backend, screenshots in both languages. **Not yet used inside the app's window, nor by a tester** |
 | D8 | **Overlay studio**: every graphic as a picture, the editor inside the app (WebView2), looks (5 built in; saved looks are the draft theme library), Pro table with addresses ("Overlay studio" at the end) | **built 2026-12-27, UNRELEASED**. 6 tests in `tests/looks.test.ts`, 8 checks in `RovOverlay.Desktop.Checks` (editor address); snapshots in both languages and modes. **Not yet checked in an installed build or in OBS** |
 | D7 | **Setup ring and demo event**: the four steps on Home from `GET /api/setup`, "Try with demo teams" and "Remove demo" (`POST`/`DELETE /api/demo`) ("Setup ring and demo event" at the end) | **built 2026-12-27, UNRELEASED**. 7 tests in `tests/setup-demo.test.ts`; clicked through in a real window with `scripts/uia.ps1` against a throwaway backend; **the look is not yet judged by the user** |
 | D6 | **Backend tidy**: the overlay editor split out of `overlay-layout.js` into four files, a rolling backend log, Help → Copy diagnostics with the user name and supporter key removed ("Backend tidy" at the end) | **built 2026-12-27, UNRELEASED**. 2 tests in `tests/layout.test.ts`, log and redaction checks in `RovOverlay.Desktop.Checks`; every overlay compared before and after on a throwaway backend. **Not yet looked at in OBS by the user** |
@@ -2542,3 +2543,75 @@ task takes under 2 minutes.
   the reload (the undo list lives in the page).
 - The draft timer's yellow is fixed in its CSS, so its Colour sets the text colour only; the border stays yellow.
 - Style-tab changes in Pro still have no undo.
+
+## Sound setup (2026-12-28)
+
+Sound used to mean: find a hidden folder, name files exactly, add `?sfx=1` by hand to one OBS source, bump `&v=` after
+changing a file, and guess why it is silent. Now it is one **Sound** screen, opened from the Overlay screen (Sound button)
+and from Live (the sound card's "Sound setup" button). Built on branch `s1-sound-setup`.
+
+**Backend**
+- `state.sfx` keeps the three levels and gains optional `modes` (`pick`/`ban`/`timer` → `nuzka`, `file` or `off`) and
+  `graphic` (`overlay` or `overlay-1440`), both through `sanitizeSfx`. A slot nobody has set has no stored mode: it plays
+  the user's file if there is one, else Nuzka's (`effectiveMode` in `domain/media.ts`), so files brought from Nuzka 3 or
+  rescued from the old folder keep playing. `/sounds/:file` and `/api/sounds` follow the modes.
+- `http/api-sounds.ts`: `GET /api/sounds` (what plays, each slot's mode and file, the folder, the graphic),
+  `GET /api/sounds/status`, `POST /api/sounds/settings` (`{modes?, graphic?}`), `POST /api/sounds/reload`,
+  `POST /api/sounds/test` (`{name}`), `POST /api/sounds/:slot` (raw file) and `DELETE /api/sounds/:slot`. All writes take
+  `requireControl`. An upload is typed by its bytes (MP3: `ID3` or frame sync; WAV: `RIFF…WAVE`), at most 4 MB, written
+  to a temp file and renamed into place with retries on EPERM/EBUSY/EACCES, then the other extension is deleted. Files go
+  to `USER_SOUND_DIR` (the data folder in an install), never the install folder.
+- After every upload, Remove, mode change or Reload the server broadcasts `soundsChanged`; `overlay.js` calls
+  `RovSfx.reload()`, which reads `/api/sounds` again and decodes the new files (their urls carry `?v=<mtime>-<size>`).
+  `&v=` in old links is ignored.
+- Every draft graphic (`/overlay`, `/overlay-1440`) reports itself on connect and on every change with `sfx:report`
+  (`?sfx=1` or not, inside OBS from `window.obsstudio`, `active` from `obsSourceActiveChanged`, audio state, each slot's
+  decode result). `services/sound-pages.ts` keeps one report per socket and drops it on disconnect;
+  `domain/sound-status.ts` turns them into `none`/`on`/`double` and the verdict (`no-page`, `cant-play`, `no-file`,
+  `waiting-click`, `working`). Only sound pages inside OBS that OBS is showing count: browser tabs and pages in a hidden
+  scene are listed, never warned about. Changes are pushed to the data room as `sfxStatus`.
+- `GET /api/setup`'s `graphicsInObs` is true once any draft graphic has reported from inside OBS (remembered as
+  `obsSeen` in `setup.json`), else null ("Not checked").
+- The browser-tab chip says "Click once to turn on sound · คลิกหนึ่งครั้งเพื่อเปิดเสียง" (both languages on the page,
+  since overlay pages never load `i18n.js`); still never shown inside OBS.
+
+**Desktop**
+- `ViewModels/SoundViewModel.cs`, `Views/SoundView.xaml`, `Services/Loc.Sound.cs`, `Models/SoundModels.cs`. Easy: a card
+  per slot (mode, the file or a drop zone, ▶ here, volume, Test on stream, Remove), which graphic, the OBS checklist.
+  Pro: a slot table, the `?sfx=1` address with Copy, Open sounds folder, Reload, and the per-slot sound check.
+  "Use Nuzka sounds" sets empty "my file" slots to Nuzka sound and copies nothing. Test on stream asks first while a
+  match is on air (banner up or a draft running) and says so when no OBS graphic has sound.
+- The OBS addresses put `?sfx=1` only on the chosen graphic (`OverlayUrls.WithSound`; the shell passes
+  `state.sfx.graphic` to every row). Embedded views keep stripping it (`OverlayUrls.WithoutSound`, P3).
+- The On air panel's OBS line reads the reports: "Sound: on (Overlay 1080p)", "Two graphics have sound", "Graphic in
+  OBS · no sound", "No graphic has sound yet", or "Not checked" before any report. The Home ring re-reads `/api/setup`
+  when a graphic first reports from inside OBS. `--open sound` opens the screen for snapshots.
+
+**Shared files changed (watch for merge conflicts):** `backend/public/js/overlay.js` (three socket lines at the top),
+`overlay-sfx.js`, `types/web.d.ts`, `server/index.ts`, `server/http/api-media.ts` (`/api/sounds` moved out),
+`server/store/live-state.ts` (`broadcast`), `server/store/setup.ts`, `server/services/demo.ts`,
+`server/domain/settings.ts`, `server/domain/media.ts`, `server/domain/match.ts` (type name);
+desktop `App.xaml`, `AppServices.cs`, `ShellViewModel.cs`, `ShellPages.cs`, `PageViewModels.cs`, `OverlayStudio.cs`,
+`OverlayView.xaml`, `ControlViewModel.cs`, `ControlView.xaml` (comment), `Loc.cs`, `Loc.Control.cs`,
+`OverlayUrls.cs`, `RovOverlay.Desktop.Checks/Program.cs`; `backend/CLAUDE.md`.
+
+**Checked:** 602 backend tests, 601 pass (12 new in `tests/sound-setup.test.ts`; the one failure is the worktree-only
+`import-v2` folder-name test); `dotnet build` clean (0 warnings); `RovOverlay.Desktop.Checks` passes. On a throwaway
+backend (port 3919), in a browser: an open `/overlay?sfx=1` page played Nuzka's pick (3348 ms) on Test on stream; after
+uploading a 500 ms WAV to Pick the same page, never reloaded, played 500 ms. Two `?sfx=1` browser tabs gave no warning;
+one simulated active OBS page gave "on", a hidden one was not counted, a second active one gave "double", closing it
+went back to "on". Snapshots of the Sound screen in English and Thai, Easy and Pro.
+
+**Not verified (only the user can):** hearing it in real OBS (including whether obs-browser fires
+`obsSourceActiveChanged` for a source that starts in a hidden scene: until it does, a page counts as showing), and
+installing the next beta over an older one with the sound still there. Drag and drop onto the screen was not tried by
+hand (the code path is the same upload as Choose file).
+
+**Open:**
+- Starter sounds: Nuzka 4 still plays the three game sounds in `public/sounds-builtin` for "Nuzka sound". Whether
+  Nuzka 4 keeps them or gets a CC0/CC-BY set with a recorded licence is the user's decision.
+- The checklist has no pictures yet, and its ticks are not saved; with obs-websocket (P5) the app sets and checks them.
+- Only the two draft graphics report; other graphics in OBS do not count for the Home ring.
+- "OBS is muting it" needs obs-websocket (P5).
+- The Help guide text still describes the sounds folder and `?sfx=1` by hand (guide text is P6).
+- The graphic is called "Overlay 1080p" / "Overlay 1440p" as in the OBS list; the rename to "Draft 1080p" is not done.

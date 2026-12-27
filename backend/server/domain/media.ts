@@ -13,6 +13,7 @@
 import fs from 'fs';
 import path from 'path';
 import { PORT, USER_MEDIA_DIR, USER_SOUND_DIR, SHIPPED_SOUND_DIR, OLD_SOUND_DIR } from '../config';
+import type { SfxKey, SfxMode } from './settings';
 
 // ชื่อไฟล์เสียงที่ overlay มองหา ตายตัวสามชื่อ ตรงกับตารางใน public/js/overlay-sfx.js
 // ผู้ใช้เอาไฟล์มาวางเอง ไม่มีหน้าอัปโหลด จึงต้องมีที่เดียวที่บอกว่าชื่ออะไรบ้าง
@@ -43,7 +44,9 @@ const SOUND_README = [
   'Overlay sound effects',
   '=====================',
   '',
-  'Put your files here; updates never touch this folder.',
+  'Easiest: in Nuzka open Overlay -> Sound and drop a file on a slot. Files',
+  'you put here by hand work too (press Reload there); updates never touch',
+  'this folder.',
   '',
   'Use exactly these names:',
   '',
@@ -53,11 +56,11 @@ const SOUND_README = [
   '',
   '.wav works too (pick.wav, ban.wav, timer-warning.wav).',
   'You do not need all three: any sound you do not put here plays Nuzka\'s own.',
-  'To silence one, set its level to 0 in Control -> SOUND EFFECTS.',
+  'To silence one, set it to Off in Overlay -> Sound.',
   'Delete your file to go back to Nuzka\'s sound.',
   '',
-  'Then add ?sfx=1 to the end of the browser source URL of the ONE source',
-  'that should have sound, and restart / refresh that source:',
+  'The app puts ?sfx=1 on the ONE graphic you pick in Overlay -> Sound. Added',
+  'by hand it looks like this:',
   '',
   `    http://127.0.0.1:${PORT}/overlay?sfx=1`,
   '',
@@ -103,10 +106,40 @@ interface ResolvedSound {
   source: FoundSound['source'];
 }
 
-// เลือกทีละชื่อ: ไฟล์ของผู้ใช้ชื่อนี้ (นามสกุลไหนก็ได้) ชนะเสมอ ไม่มีเลยค่อยใช้ของ Nuzka
+export type SoundModes = Partial<Record<SfxKey, SfxMode>>;
+
+function soundKeyOf(name: string): SfxKey | null {
+  const hit = SOUND_KEYS.find(([, file]) => file === name);
+  return hit ? hit[0] : null;
+}
+
+// ไฟล์ของผู้ใช้ชื่อนี้ (นามสกุลไหนก็ได้) หรือ null
+function userSoundFile(name: string): string | null {
+  for (const ext of SOUND_EXTS) {
+    try {
+      if (fs.statSync(path.join(USER_SOUND_DIR, `${name}.${ext}`)).isFile()) return `${name}.${ext}`;
+    } catch (error) {
+      // ไม่มีนามสกุลนี้
+    }
+  }
+  return null;
+}
+
+// โหมดที่ใช้จริงของช่องนี้ ช่องที่ไม่เคยเลือกโหมด: มีไฟล์ของผู้ใช้ = 'file' ไม่มี = 'nuzka'
+// (กฎเดียวกับ 3.4.1 ไฟล์ที่ย้ายมาจาก Nuzka 3 จึงดังต่อโดยไม่ต้องตั้งอะไร)
+export function effectiveMode(key: SfxKey, modes: SoundModes = {}): SfxMode {
+  const name = SOUND_KEYS.find(([k]) => k === key)![1];
+  return modes[key] ?? (userSoundFile(name) ? 'file' : 'nuzka');
+}
+
+// เลือกทีละชื่อตามโหมด: 'file' = ไฟล์ของผู้ใช้เท่านั้น, 'nuzka' = ของ Nuzka เท่านั้น, 'off' = ไม่มี
 // pick.wav ของผู้ใช้จึงชนะ pick.mp3 ของแอพ ต่อให้ overlay ถามหา .mp3 ก่อนก็ตาม
-function resolveSound(name: string): ResolvedSound | null {
-  for (const [dir, source] of [[USER_SOUND_DIR, 'user'], [SHIPPED_SOUND_DIR, 'nuzka']] as const) {
+function resolveSound(name: string, modes: SoundModes = {}): ResolvedSound | null {
+  const key = soundKeyOf(name);
+  const mode = key ? effectiveMode(key, modes) : 'file';
+  if (mode === 'off') return null;
+  const dirs = mode === 'file' ? [[USER_SOUND_DIR, 'user']] as const : [[SHIPPED_SOUND_DIR, 'nuzka']] as const;
+  for (const [dir, source] of dirs) {
     for (const ext of SOUND_EXTS) {
       const file = `${name}.${ext}`;
       try {
@@ -123,10 +156,10 @@ function resolveSound(name: string): ResolvedSound | null {
 // ไฟล์เสียงที่จะเล่นตอนนี้ อ่านจากดิสก์ทุกครั้ง ไม่แคช
 // ผู้ใช้เอาไฟล์มาวางระหว่างที่แอพเปิดอยู่ได้ตลอด ไม่ต้องปิดเปิดใหม่
 // ?v= เปลี่ยนเมื่อไฟล์เปลี่ยน OBS กับ WebView จำไฟล์เก่าไว้แน่นมาก
-export function findSounds(): Record<string, FoundSound> {
+export function findSounds(modes: SoundModes = {}): Record<string, FoundSound> {
   const found: Record<string, FoundSound> = {};
   SOUND_KEYS.forEach(([key, name]) => {
-    const hit = resolveSound(name);
+    const hit = resolveSound(name, modes);
     if (!hit) return;
     found[key] = {
       file: hit.file,
@@ -142,15 +175,91 @@ export function findSounds(): Record<string, FoundSound> {
 //
 // รับเฉพาะชื่อในตาราง SOUND_FILES × SOUND_EXTS เทียบทั้งชื่อ ไม่เคยสร้าง path จากข้อความที่ส่งมา
 // นามสกุลที่แพ้ได้ 404: overlay จะลองนามสกุลถัดไปเอง และได้ไฟล์เดียวกับที่ findSounds เลือก
-export function soundFilePath(requested: string): string | null {
+export function soundFilePath(requested: string, modes: SoundModes = {}): string | null {
   for (const name of SOUND_FILES) {
     for (const ext of SOUND_EXTS) {
       if (requested !== `${name}.${ext}`) continue;
-      const hit = resolveSound(name);
+      const hit = resolveSound(name, modes);
       return hit && hit.file === requested ? path.join(hit.dir, hit.file) : null;
     }
   }
   return null;
+}
+
+// สถานะของแต่ละช่องสำหรับการ์ด Sound: โหมดที่ใช้จริง ไฟล์ของผู้ใช้ที่มีอยู่ และมีเสียงของ Nuzka ไหม
+export interface SoundSlot {
+  mode: SfxMode;
+  userFile: string | null;
+  nuzka: boolean;
+}
+
+export function soundSlots(modes: SoundModes = {}): Record<SfxKey, SoundSlot> {
+  const slots = {} as Record<SfxKey, SoundSlot>;
+  SOUND_KEYS.forEach(([key, name]) => {
+    slots[key] = {
+      mode: effectiveMode(key, modes),
+      userFile: userSoundFile(name),
+      nuzka: SOUND_EXTS.some((ext) => fs.existsSync(path.join(SHIPPED_SOUND_DIR, `${name}.${ext}`)))
+    };
+  });
+  return slots;
+}
+
+// ทุกหน้า OBS decode ไฟล์ทั้งไฟล์เข้าหน่วยความจำ ไฟล์ใหญ่จึงกินแรมทุกหน้า 4 MB พอสำหรับเสียงสั้นๆ
+export const SOUND_MAX_BYTES = 4 * 1024 * 1024;
+
+// ชนิดไฟล์ดูจาก magic bytes เท่านั้น ไม่เชื่อชื่อไฟล์หรือ content-type
+// MP3: แท็ก ID3 หรือ frame sync (11 บิตแรกเป็น 1) / WAV: RIFF....WAVE
+export function soundExtOf(body: Buffer): 'mp3' | 'wav' | null {
+  if (body.length >= 12 && body.toString('latin1', 0, 4) === 'RIFF' && body.toString('latin1', 8, 12) === 'WAVE') return 'wav';
+  if (body.length >= 3 && body.toString('latin1', 0, 3) === 'ID3') return 'mp3';
+  if (body.length >= 2 && body[0] === 0xff && (body[1]! & 0xe0) === 0xe0) return 'mp3';
+  return null;
+}
+
+export function soundFileName(key: SfxKey): string {
+  return SOUND_KEYS.find(([k]) => k === key)![1];
+}
+
+// แอนตี้ไวรัสชอบล็อกไฟล์ที่เพิ่งเขียนอยู่ครู่หนึ่ง rename/unlink จึงได้ EPERM/EBUSY ลองใหม่สักพัก
+async function withRetry(run: () => void): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      run();
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT') return;
+      if (attempt >= 9 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
+// เขียนลงไฟล์ชั่วคราวในโฟลเดอร์เดียวกันแล้ว rename เข้าที่ OBS ที่อ่านอยู่จึงไม่เคยเห็นไฟล์ครึ่งไฟล์
+// แล้วลบนามสกุลอีกแบบ ไม่งั้น pick.wav ใหม่จะแพ้ pick.mp3 เก่า (overlay ถามหา .mp3 ก่อน)
+export async function saveUserSound(key: SfxKey, ext: 'mp3' | 'wav', body: Buffer): Promise<string> {
+  const name = soundFileName(key);
+  ensureSoundDir();
+  const target = path.join(USER_SOUND_DIR, `${name}.${ext}`);
+  const temp = path.join(USER_SOUND_DIR, `.${name}.${process.pid}.${Date.now()}.tmp`);
+  fs.writeFileSync(temp, body);
+  try {
+    await withRetry(() => fs.renameSync(temp, target));
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch { /* ค้างไว้ก็ไม่มีใครอ่าน */ }
+    throw error;
+  }
+  for (const other of SOUND_EXTS) {
+    if (other !== ext) await withRetry(() => fs.unlinkSync(path.join(USER_SOUND_DIR, `${name}.${other}`)));
+  }
+  return `${name}.${ext}`;
+}
+
+// ลบไฟล์ของผู้ใช้ทุกนามสกุลของช่องนี้ ไม่เคยแตะเสียงของ Nuzka
+export async function removeUserSound(key: SfxKey): Promise<void> {
+  const name = soundFileName(key);
+  for (const ext of SOUND_EXTS) await withRetry(() => fs.unlinkSync(path.join(USER_SOUND_DIR, `${name}.${ext}`)));
 }
 
 let rescuedSounds: string[] = [];

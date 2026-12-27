@@ -300,6 +300,17 @@ would mean editing the browser source and refreshing it mid-broadcast. The overl
 GainNode per event so lowering one does not touch the others, and an invalid level falls
 back to the default rather than to 0 — silence is indistinguishable from a fault.
 
+**Sound slots and live reports (Nuzka 4, S1).** `state.sfx` also holds optional `modes` (per slot: `nuzka`, `file`
+or `off`) and `graphic` (`overlay` or `overlay-1440`, the one graphic whose app-made OBS address carries `?sfx=1`).
+A slot with no stored mode follows the 3.4.1 rule (the user's file, else Nuzka's), so imported and rescued files keep
+playing; `/sounds/:file` and `/api/sounds` both resolve through the modes. Files reach the user folder only through
+`POST /api/sounds/:slot` (bytes checked, temp file renamed, the other extension deleted); the app never copies one.
+Every upload, Remove, mode change or Reload broadcasts `soundsChanged`, and `overlay.js` calls `RovSfx.reload()`, which
+reads `/api/sounds` again: a replaced file plays in OBS with no refresh and no `&v=`. Every draft graphic reports itself
+with `sfx:report` on each connect and change (plain `socket.on`, no token, sanitized), and only **active OBS** `?sfx=1`
+pages count toward "sound on" and the double-sound warning: a browser tab or a page in a hidden scene never does
+(`domain/sound-status.ts`, tests in `sound-setup.test.ts`).
+
 **The user guide is a page in the app (`/guide`), not only a file in `docs/`.** People reach
 for a manual while standing at the desk mid-event, where nobody opens a .md and the machine
 may be offline, so it ships inside the app and links nothing external — a test asserts that.
@@ -345,7 +356,7 @@ removes the first-play delay.
 
 The same module handles the browser-versus-OBS split for autoplay. A normal browser
 refuses to play audio on a page nobody has clicked, so when a play is rejected the overlay
-shows a "Click to enable sound" chip and calls `AudioContext.resume()` from the resulting
+shows a "Click once to turn on sound · คลิกหนึ่งครั้งเพื่อเปิดเสียง" chip (both languages written on the page, which loads no `i18n.js`) and calls `AudioContext.resume()` from the resulting
 gesture handler — the call must start inside that handler or the gesture expires and the
 unlock silently fails. That chip must never appear in OBS: obs-browser lifts the
 restriction, and nobody is there to click, so it would sit on the broadcast forever. The

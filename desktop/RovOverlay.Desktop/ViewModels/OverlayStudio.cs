@@ -30,6 +30,7 @@ public sealed class OverlayViewModel : ObservableObject
         ImportLookCommand = new AsyncRelayCommand(ImportLookAsync);
         ExportLookCommand = new AsyncRelayCommand(ExportLookAsync);
         RefreshPicturesCommand = new RelayCommand(() => { _stale = true; StartCapture(); });
+        OpenSoundCommand = new RelayCommand(() => shell.Open(new SoundViewModel(services, shell)));
         // Pictures follow the design, never the match: a pick on air must not start sixteen captures.
         services.StateUpdated += state =>
         {
@@ -55,6 +56,7 @@ public sealed class OverlayViewModel : ObservableObject
     public ICommand ImportLookCommand { get; }
     public ICommand ExportLookCommand { get; }
     public ICommand RefreshPicturesCommand { get; }
+    public ICommand OpenSoundCommand { get; }
 
     public bool IsCapturing
     {

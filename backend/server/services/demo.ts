@@ -11,6 +11,7 @@ import path from 'path';
 import { PUBLIC_DIR } from '../config';
 import type { Stores } from '../store/index';
 import { readSetup, setDemo } from '../store/setup';
+import { soundStatus } from './sound-pages';
 import type { DemoIds } from '../store/setup';
 import { LOGO_DIR, teamLogoFilePath, removeTeamLogoFiles } from '../domain/media';
 import { POSITIONS } from '../domain/position';
@@ -33,8 +34,9 @@ export interface SetupStatus {
   eventMade: boolean;
   teamsAdded: boolean;
   lookPicked: boolean;
-  // ยังไม่มีทางรู้ว่ากราฟิกเปิดอยู่ใน OBS จนกว่าหน้ากราฟิกจะรายงานตัว (S1) null = ยังไม่ได้ตรวจ
-  // ห้ามเดาเป็น true/false: บอกผู้ใช้ว่า "เชื่อมแล้ว" ทั้งที่ไม่รู้ คือคำโกหกที่เขาจะเชื่อกลางงาน
+  // กราฟิกดราฟต์รายงานตัวจากใน OBS ตอนนี้ หรือเคยรายงานแล้ว (S1, services/sound-pages.ts)
+  // จำไว้ใน setup.json: ปิด OBS ไปแล้วขั้นนี้ยังเสร็จอยู่ เหมือน lookPicked
+  // ยังไม่เคยเห็น = null ("ยังไม่ได้ตรวจ") ไม่ใช่ false: OBS อาจแค่ยังไม่ได้เปิด
   graphicsInObs: boolean | null;
   demo: { tournamentId: string; name: string; teams: number } | null;
 }
@@ -55,7 +57,7 @@ export function setupStatus(stores: Stores): SetupStatus {
     eventMade: stores.tournaments.list().length > 0,
     teamsAdded: stores.teams.count() >= 2,
     lookPicked: readSetup().lookPicked,
-    graphicsInObs: null,
+    graphicsInObs: readSetup().obsSeen || soundStatus().graphicsInObs || null,
     demo: demo ? { tournamentId: demo.tournamentId, name: tournament?.name ?? DEMO_NAME, teams: demo.teamIds.length } : null
   };
 }
