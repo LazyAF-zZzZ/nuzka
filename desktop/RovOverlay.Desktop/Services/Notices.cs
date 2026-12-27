@@ -95,6 +95,8 @@ public sealed class NoticeService : ObservableObject, IDisposable
             if (_settings.DismissedNotices.Contains(dto.Id)) continue;
             if (dto.Expires is { } expires && expires < now) continue;
             if (!Versions.InRange(AppVersion.Text, dto.MinVersion, dto.MaxVersion)) continue;
+            // Narrows inside Nuzka 4 only: 3.x has no Channel field, so min/max must already keep 3.x out.
+            if (dto.Channel is { Length: > 0 } channel && channel != _settings.UpdateChannel) continue;
             showing.Add(dto);
         }
 
@@ -193,6 +195,8 @@ public sealed class NoticeDto
     public string? Url { get; set; }
     public string? MinVersion { get; set; }
     public string? MaxVersion { get; set; }
+    // "stable" or "beta" (AppSettings.UpdateChannel); unset reaches both.
+    public string? Channel { get; set; }
     public DateTimeOffset? Expires { get; set; }
 }
 
@@ -200,36 +204,4 @@ public sealed class NoticeTextDto
 {
     public string? Th { get; set; }
     public string? En { get; set; }
-}
-
-// Comparing "3.0.1" with "3.0.10" as text gets it wrong, and the app's own version can
-// carry a suffix ("3.0.0-dev"), so compare the numbers and ignore the rest.
-public static class Versions
-{
-    public static bool InRange(string version, string? min, string? max) =>
-        (min is null || Compare(version, min) >= 0) && (max is null || Compare(version, max) <= 0);
-
-    public static int Compare(string a, string b)
-    {
-        var left = Parts(a);
-        var right = Parts(b);
-        for (var i = 0; i < Math.Max(left.Length, right.Length); i++)
-        {
-            var l = i < left.Length ? left[i] : 0;
-            var r = i < right.Length ? right[i] : 0;
-            if (l != r) return l.CompareTo(r);
-        }
-        return 0;
-    }
-
-    private static int[] Parts(string version)
-    {
-        var cut = version.AsSpan();
-        var dash = cut.IndexOfAny('-', '+');
-        if (dash >= 0) cut = cut[..dash];
-        return cut.ToString()
-            .Split('.')
-            .Select(p => int.TryParse(p, out var n) ? n : 0)
-            .ToArray();
-    }
 }

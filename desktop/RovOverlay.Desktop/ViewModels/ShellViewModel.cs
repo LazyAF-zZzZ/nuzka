@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Input;
@@ -62,6 +63,7 @@ public sealed class ShellViewModel : ObservableObject
     private int _blueScore;
     private int _redScore;
     private bool _bannerOnAir;
+    private bool _draftRunning;
     private string _overlaySize = "1080";
     private LiveInfo? _live;
     private bool _isObsOpen;
@@ -102,9 +104,8 @@ public sealed class ShellViewModel : ObservableObject
             else item.IsSelected = true;
         });
 
-        // A finished download asks to go in, but never mid-broadcast: BannerOnAir is the
-        // overlay being visible to viewers, which is as close as this app gets to knowing
-        // "do not interrupt". It waits, and asks when the banner comes down.
+        // A finished download asks to go in, but never mid-broadcast (OnAir): it waits with
+        // only the title-bar pill lit, and asks once the overlay is down and no draft runs.
         services.Updates.Ready += () =>
         {
             _updatePending = true;
@@ -114,6 +115,7 @@ public sealed class ShellViewModel : ObservableObject
         {
             if (e.PropertyName == nameof(BannerOnAir)) TryShowUpdate();
         };
+        _whatsNew = WhatsNewNotes(services.Settings);
 
         services.StateUpdated += ApplyState;
         services.ConnectionChanged += connected =>
@@ -154,9 +156,54 @@ public sealed class ShellViewModel : ObservableObject
 
     private bool _updatePending;
 
+    // The release notes of the version just updated to, shown once (null: nothing to show).
+    private string? _whatsNew;
+
+    // "Do not interrupt": the overlay is visible to viewers, or a draft is under way (it stays
+    // under way until the board is reset, so a game being played after the draft counts too).
+    // No state yet counts as on air: the app has just started and does not know.
+    private bool OnAir => !HasState || BannerOnAir || _draftRunning;
+
+    private bool _asking;
+
+    // Called on every state update; _asking stops a second dialog opening over the first while it waits.
     private void TryShowUpdate()
     {
-        if (_updatePending && !BannerOnAir) ShowUpdate(force: false);
+        if (OnAir || _asking) return;
+        _asking = true;
+        try
+        {
+            if (_whatsNew is { } notes)
+            {
+                _whatsNew = null;
+                Dialogs.ShowWhatsNew(AppVersion.Text, notes);
+                _services.Settings.LastRunVersion = AppVersion.Text;
+                _services.Settings.Save();
+            }
+            if (_updatePending && !OnAir) ShowUpdate(force: false);
+        }
+        finally { _asking = false; }
+    }
+
+    // The bundle carries this version's docs/release-notes file (scripts/pack.ps1). Only an update shows it:
+    // a first install (no version recorded) and a build from the repo (no file) record the version quietly.
+    private static string? WhatsNewNotes(AppSettings settings)
+    {
+        if (settings.LastRunVersion == AppVersion.Text) return null;
+        var file = Path.Combine(AppContext.BaseDirectory, "release-notes.md");
+        string? notes = null;
+        try
+        {
+            if (settings.LastRunVersion is not null && File.Exists(file)) notes = File.ReadAllText(file);
+        }
+        catch (IOException) { }
+        if (string.IsNullOrWhiteSpace(notes))
+        {
+            settings.LastRunVersion = AppVersion.Text;
+            settings.Save();
+            return null;
+        }
+        return notes;
     }
 
     // force: the operator clicked the version pill, so they are asking for it. Otherwise
@@ -164,7 +211,7 @@ public sealed class ShellViewModel : ObservableObject
     private void ShowUpdate(bool force)
     {
         if (!Updates.IsReady) return;
-        if (!force && BannerOnAir) return;
+        if (!force && OnAir) return;
 
         _updatePending = false;
         if (Dialogs.AskUpdate(Updates.ReadyVersion ?? "", Updates.ReleaseNotes)) Updates.ApplyNow();
@@ -371,7 +418,9 @@ public sealed class ShellViewModel : ObservableObject
         RedName = J.Str(state["teamRed"]?["name"]) is { Length: > 0 } red ? red : "RED";
         BlueScore = J.Int(state["teamBlue"]?["score"]);
         RedScore = J.Int(state["teamRed"]?["score"]);
+        _draftRunning = J.Str(state["draftLabel"]) is { Length: > 0 } label && label != "coming soon";
         BannerOnAir = J.Bool(state["overlayVisible"]) != false;
+        TryShowUpdate();
 
         var size = J.Str(state["overlaySize"]) is { Length: > 0 } s ? s : "1080";
         if (size != _overlaySize)

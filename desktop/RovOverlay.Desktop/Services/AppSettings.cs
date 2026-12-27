@@ -33,6 +33,9 @@ public sealed class AppSettings
     // Messages from the maker the operator has already read, so they stay gone.
     public List<string> DismissedNotices { get; set; } = new();
 
+    // The version that last ran, so "What's new" shows once after an update (null: never recorded).
+    public string? LastRunVersion { get; set; }
+
     // Which version of the licence has been agreed to. A number, not a flag, so a
     // changed licence can be shown again instead of being assumed.
     public int AgreedLicence { get; set; }

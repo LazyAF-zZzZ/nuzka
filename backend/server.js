@@ -15,6 +15,13 @@
 const path = require('path');
 const fs = require('fs');
 
+// node:sqlite needs 22.13 or later without a flag; older, the database fails on its first request instead.
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error(`Node ${process.versions.node} is too old: Nuzka needs Node 22.13 or later (package.json "engines").`);
+  process.exit(1);
+}
+
 const COMPILED = path.join(__dirname, 'build', 'server', 'index.js');
 
 if (!fs.existsSync(COMPILED)) {

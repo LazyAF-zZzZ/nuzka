@@ -1,8 +1,8 @@
-# Builds an installable Nuzka and, optionally, publishes it as the update
-# feed users receive.
+# Builds an installable Nuzka 4 into releases-4\. Uploading it is scripts\release.ps1's job, which runs this
+# after its checks (branch, channel, node, output folder):
 #
-#   .\scripts\pack.ps1 -Version 4.0.0-beta.1 -Channel beta
-#   .\scripts\pack.ps1 -Version 4.0.0-beta.1 -Channel beta -Publish   # uploads to Nuzka 4's release repo
+#   .\scripts\pack.ps1 -Version 4.0.0-beta.1 -Channel beta     # a local build, nothing uploaded
+#   .\scripts\release.ps1 -Version 4.0.0-beta.1               # the real release
 #
 # This builds Nuzka 4 (pack id Nuzka4, Nuzka4.exe, its own release repo). Nuzka 3 (RovOverlayTool3) is
 # built from the nuzka-3 branch, never from here.
@@ -20,10 +20,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$Version,
-    [ValidateSet('stable', 'beta')][string]$Channel = 'stable',
-    [switch]$Publish,
-    # Read from UpdateService.RepoUrl, the one place Nuzka 4's release repo is named.
-    [string]$RepoUrl
+    [ValidateSet('stable', 'beta')][string]$Channel = 'stable'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,11 +31,6 @@ $app = Join-Path $stage 'app'
 # Its own folder: vpk builds deltas from whatever packages sit in the output folder, and releases\
 # holds Nuzka 3's.
 $releases = Join-Path $root 'releases-4'
-if (-not $RepoUrl) {
-    $updates = Get-Content (Join-Path $root 'desktop\RovOverlay.Desktop\Services\Updates.cs') -Raw
-    if ($updates -notmatch 'RepoUrl = "([^"]+)"') { throw 'RepoUrl not found in Updates.cs' }
-    $RepoUrl = $Matches[1]
-}
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $vpk = Join-Path $env:USERPROFILE '.dotnet\tools\vpk.exe'
 $nodeExe = (Get-Command node).Source
@@ -70,7 +62,7 @@ $operatorPages = @(
     'hotkeys.html'
 )
 
-Write-Host "Nuzka 4 $Version ($Channel) -> $RepoUrl" -ForegroundColor Cyan
+Write-Host "Nuzka 4 $Version ($Channel)" -ForegroundColor Cyan
 
 # --- 1. A clean stage -------------------------------------------------------------
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -162,6 +154,8 @@ $notesArgs = @()
 $notesFile = Join-Path $root "docs\release-notes\$Version.md"
 if (Test-Path $notesFile) {
     $notesArgs = @('--releaseNotes', $notesFile)
+    # The app shows this file once after updating to this version ("What's new", ShellViewModel).
+    Copy-Item $notesFile -Destination (Join-Path $app 'release-notes.md') -Force
     Write-Host "  notes: docs\release-notes\$Version.md"
 }
 else {
@@ -188,54 +182,13 @@ $friendly = @{
     "Nuzka4-$vpkChannel-Setup.exe" = "Nuzka4-$friendlyTag-Setup.exe"
     "Nuzka4-$vpkChannel-Portable.zip" = "Nuzka4-$friendlyTag-Portable.zip"
 }
-$friendlyFiles = @()
 foreach ($name in $friendly.Keys) {
     $from = Join-Path $releases $name
     if (Test-Path $from) {
         $to = Join-Path $releases $friendly[$name]
         if ($name -like "*Setup.exe") { & (Join-Path $PSScriptRoot "build-setup.ps1") -VelopackSetup $from -Output $to -Version $Version | Out-Null }
         else { Copy-Item $from $to -Force }
-        $friendlyFiles += $to
     }
 }
 
-Write-Host "  done: $releases" -ForegroundColor Green
-
-# --- 6. Publish -------------------------------------------------------------------
-# Uploading is the moment users start receiving this build, so it is never automatic.
-if ($Publish) {
-    Write-Host '  uploading to GitHub Releases…'
-    # vpk needs a token; the gh CLI on this machine is already logged in, so use its token unless one is set.
-    # (3.2.2's first publish stopped here after packing, and a repack of the same version is refused.)
-    # A beta must go up as a pre-release. Otherwise GitHub makes it the repo's Latest release and the stable
-    # channel, which only reads non-pre-releases, would look for its update files in a beta release.
-    $preFlag = if ($Channel -eq 'beta') { 'true' } else { 'false' }
-    $token = $env:GITHUB_TOKEN
-    if (-not $token) { $token = (& gh auth token) }
-    if (-not $token) { throw 'no GitHub token: set GITHUB_TOKEN or run gh auth login' }
-    & $vpk upload github `
-        --repoUrl $RepoUrl `
-        --channel $vpkChannel `
-        --outputDir $releases `
-        --tag "v$Version" `
-        --releaseName "Nuzka 4 $Version" `
-        --publish true `
-        --pre $preFlag `
-        --token $token
-    if ($LASTEXITCODE -ne 0) { throw 'vpk upload failed' }
-    # vpk uploads only the files it made; add the Nuzka-named copies to the same release.
-    if ($friendlyFiles.Count -gt 0) {
-        & gh release upload "v$Version" @friendlyFiles --repo ($RepoUrl -replace '^https://github.com/', '') --clobber
-        if ($LASTEXITCODE -ne 0) { throw 'uploading the Nuzka-named installer failed' }
-        # The old-named Setup.exe / Portable.zip are the same bytes under the pack id's name; the user asked
-        # for them off the release page (2026-09-30). The .nupkg files and releases.<channel>.json must stay:
-        # installed copies download the update by those exact names.
-        foreach ($name in $friendly.Keys) {
-            & gh release delete-asset "v$Version" $name --repo ($RepoUrl -replace '^https://github.com/', '') -y | Out-Null
-        }
-    }
-    Write-Host '  published.' -ForegroundColor Green
-}
-else {
-    Write-Host "  not published. Add -Publish when this build is meant to reach users." -ForegroundColor Yellow
-}
+Write-Host "  done: $releases (not uploaded; scripts\release.ps1 uploads)" -ForegroundColor Green

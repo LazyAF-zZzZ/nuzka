@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="RovOverlay.Desktop/RovOverlay.Desktop.csproj" />
+  <Project Path="RovOverlay.Desktop.Checks/RovOverlay.Desktop.Checks.csproj" />
 </Solution>

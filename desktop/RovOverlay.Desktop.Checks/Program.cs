@@ -1,0 +1,116 @@
+using System.Text.Json;
+using RovOverlay.Desktop.Services;
+
+// Notices: Nuzka 4's full-SemVer order, and the shared notices.json still read correctly by every 3.x build.
+var failures = 0;
+void Check(bool ok, string what)
+{
+    if (ok) return;
+    failures++;
+    Console.Error.WriteLine("FAIL " + what);
+}
+
+// --- Nuzka 4: full SemVer -----------------------------------------------------------
+string[] ordered = ["3.4.1", "3.99.99", "4.0.0-alpha", "4.0.0-beta", "4.0.0-beta.1", "4.0.0-beta.2", "4.0.0-beta.10",
+    "4.0.0-beta.10.1", "4.0.0-rc.1", "4.0.0", "4.0.1", "4.1.0", "10.0.0"];
+for (var i = 0; i < ordered.Length; i++)
+    for (var j = 0; j < ordered.Length; j++)
+        Check(Math.Sign(Versions.Compare(ordered[i], ordered[j])) == Math.Sign(i.CompareTo(j)), $"{ordered[i]} vs {ordered[j]}");
+Check(Versions.Compare("4.0.0+abc", "4.0.0") == 0, "build metadata ignored");
+Check(Versions.Compare("4.0.0-beta.1+x", "4.0.0-beta.1") == 0, "build metadata ignored on a pre-release");
+Check(Versions.InRange("4.0.0-beta.2", "4.0.0-beta.2", "4.0.0-beta.2"), "a notice for one beta reaches it");
+Check(!Versions.InRange("4.0.0-beta.1", "4.0.0-beta.2", "4.0.0-beta.2"), "... and not the one before");
+Check(!Versions.InRange("4.0.0-beta.3", "4.0.0-beta.2", "4.0.0-beta.2"), "... and not the one after");
+Check(!Versions.InRange("4.0.0-beta.1", null, "3.99.99"), "3.x-only notice hidden from Nuzka 4");
+Check(Versions.InRange("4.0.0-beta.1", "4.0.0-beta.1", null), "Nuzka 4 notice reaches the first beta");
+
+// --- Nuzka 3: the parser every 3.x build has, frozen ------------------------------------
+var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+string[] threeX = ["3.0.0", "3.0.9", "3.2.0", "3.3.1", "3.4.0", "3.4.1", "3.5.0", "3.99.99"];
+
+var root = AppContext.BaseDirectory;
+while (root is not null && !File.Exists(Path.Combine(root, "notices.json"))) root = Path.GetDirectoryName(root);
+Check(root is not null, "notices.json found above " + AppContext.BaseDirectory);
+var live = root is null ? "[]" : File.ReadAllText(Path.Combine(root, "notices.json"));
+
+// The kind of notice B2 makes possible: one beta of Nuzka 4, beta channel only.
+const string sample = """
+[{ "id": "n4-beta-2", "level": "warning", "title": { "en": "x" }, "minVersion": "4.0.0-beta.2",
+   "maxVersion": "4.0.0-beta.2", "channel": "beta", "expires": "2027-06-30T00:00:00Z" },
+ { "id": "n4-all", "title": { "en": "x" }, "minVersion": "4.0.0-beta.1" },
+ { "id": "n3-is-here", "title": { "en": "x" }, "maxVersion": "3.99.99" }]
+""";
+
+foreach (var (name, text) in new[] { ("notices.json", live), ("sample", sample) })
+{
+    List<NoticeDto3x>? feed = null;
+    try { feed = JsonSerializer.Deserialize<List<NoticeDto3x>>(text, json); }
+    catch (Exception e) { Check(false, $"{name}: 3.x cannot parse it: {e.Message}"); }
+    if (feed is null) continue;
+    foreach (var n in feed)
+    {
+        Check(!string.IsNullOrWhiteSpace(n.Id), $"{name}: a notice without an id");
+        var shownTo3x = threeX.Any(v => Versions3x.InRange(v, n.MinVersion, n.MaxVersion));
+        var shownTo4 = new[] { "4.0.0-beta.1", "4.0.0-beta.2", "4.0.0", "4.5.0" }
+            .Any(v => Versions.InRange(v, n.MinVersion, n.MaxVersion));
+        Check(!(shownTo3x && shownTo4), $"{name}: {n.Id} reaches both apps; give it maxVersion 3.99.99 or minVersion 4.0.0-beta.1");
+    }
+}
+
+var parsed = JsonSerializer.Deserialize<List<NoticeDto3x>>(sample, json)!;
+Check(!threeX.Any(v => Versions3x.InRange(v, parsed[0].MinVersion, parsed[0].MaxVersion)), "3.x hides a one-beta Nuzka 4 notice");
+Check(!threeX.Any(v => Versions3x.InRange(v, parsed[1].MinVersion, parsed[1].MaxVersion)), "3.x hides minVersion 4.0.0-beta.1");
+Check(threeX.All(v => Versions3x.InRange(v, parsed[2].MinVersion, parsed[2].MaxVersion)), "3.x shows maxVersion 3.99.99");
+
+Console.WriteLine(failures == 0 ? "notices: all checks passed" : $"notices: {failures} failed");
+return failures == 0 ? 0 : 1;
+
+// Copied unchanged from Services/Notices.cs on nuzka-3 (the same since 3.0.x). Never edit: these builds are
+// installed and read this repo's notices.json for ever.
+static class Versions3x
+{
+    public static bool InRange(string version, string? min, string? max) =>
+        (min is null || Compare(version, min) >= 0) && (max is null || Compare(version, max) <= 0);
+
+    public static int Compare(string a, string b)
+    {
+        var left = Parts(a);
+        var right = Parts(b);
+        for (var i = 0; i < Math.Max(left.Length, right.Length); i++)
+        {
+            var l = i < left.Length ? left[i] : 0;
+            var r = i < right.Length ? right[i] : 0;
+            if (l != r) return l.CompareTo(r);
+        }
+        return 0;
+    }
+
+    private static int[] Parts(string version)
+    {
+        var cut = version.AsSpan();
+        var dash = cut.IndexOfAny('-', '+');
+        if (dash >= 0) cut = cut[..dash];
+        return cut.ToString()
+            .Split('.')
+            .Select(p => int.TryParse(p, out var n) ? n : 0)
+            .ToArray();
+    }
+}
+
+sealed class NoticeDto3x
+{
+    public string? Id { get; set; }
+    public string? Level { get; set; }
+    public NoticeTextDto3x? Title { get; set; }
+    public NoticeTextDto3x? Body { get; set; }
+    public string? Url { get; set; }
+    public string? MinVersion { get; set; }
+    public string? MaxVersion { get; set; }
+    public DateTimeOffset? Expires { get; set; }
+}
+
+sealed class NoticeTextDto3x
+{
+    public string? Th { get; set; }
+    public string? En { get; set; }
+}

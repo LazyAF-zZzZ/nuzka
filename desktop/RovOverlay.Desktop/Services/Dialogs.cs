@@ -39,6 +39,10 @@ public static class Dialogs
         return dialog.ShowDialog() == true;
     }
 
+    // Once, after an update went in: that version's release notes, with one button.
+    public static void ShowWhatsNew(string version, string notes) =>
+        new UpdateDialog(version, notes, whatsNew: true) { Owner = Application.Current?.MainWindow }.ShowDialog();
+
     public static string? PickImage() =>
         PickOpen($"{Loc.T("Dialog.Images")} (*.png;*.jpg;*.webp)|*.png;*.jpg;*.jpeg;*.webp");
 

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Assert-based checks for desktop logic that has no window: dotnet run, project RovOverlay.Desktop.Checks.
+       No test framework, so no NuGet. Exit code 0 means every check passed. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\RovOverlay.Desktop\Services\Versions.cs" Link="Versions.cs" />
+  </ItemGroup>
+
+</Project>

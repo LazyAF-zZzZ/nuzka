@@ -15,7 +15,8 @@ namespace RovOverlay.Desktop.Views;
 // version number in the title bar brings this dialog back.
 public partial class UpdateDialog : Window
 {
-    public UpdateDialog(string version, string? notes)
+    // whatsNew: shown once after an update went in, so nothing is asked: the notes and one button.
+    public UpdateDialog(string version, string? notes, bool whatsNew = false)
     {
         InitializeComponent();
 
@@ -30,6 +31,15 @@ public partial class UpdateDialog : Window
         }
 
         RenderNotes(notes);
+
+        if (whatsNew)
+        {
+            TitleText.Text = Loc.F("Update.WhatsNewTitle", version);
+            ((FrameworkElement)WarnPanel.Parent).Visibility = Visibility.Collapsed;
+            LaterNote.Visibility = Visibility.Collapsed;
+            NowButton.Visibility = Visibility.Collapsed;
+            LaterButton.Content = Loc.T("Update.WhatsNewOk");
+        }
 
         // Enter is the safe answer here, not the destructive one: the dialog can appear
         // while somebody is typing, and Later loses nobody anything.

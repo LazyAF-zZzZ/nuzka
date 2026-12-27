@@ -8,11 +8,11 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-27: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-27: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **558 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **563 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
@@ -398,6 +398,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D3 | **Release pipeline and update QoL**: `scripts/release.ps1` for both apps, `engines` 22.13, no update question on air, What's new, full-SemVer notices with `channel` ("Release pipeline and update QoL" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/release.test.ts`, `RovOverlay.Desktop.Checks` (SemVer, 3.x parser); dry runs for both apps. **Not run for real**: no release repo yet, `nuzka-3` not pushed |
 | D2 | **Nuzka 4 as its own app**: own pack id, exe, data folder, port 3100, backend id, mutexes, icon, channels and release repo; Bring my events from Nuzka 3 with undo ("Nuzka 4: its own app, and the Nuzka 3 import" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/nuzka3-import.test.ts`; a local 4.0.0-beta.1 Setup built, **not yet installed by the user**; the release repo is **not created** (waits for the user) |
 | D1 | **Data safety**: start copies, copy before migrations, newer database refused, start check, Go back, design in backups, timeline ("Data safety" at the end) | **done 2026-12-27, UNRELEASED**, version not bumped. 13 tests in `tests/data-safety.test.ts`; the start question and Go back from the window are **not yet clicked through by the user** |
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
@@ -406,7 +407,8 @@ docs/v2/            v2's plan, guide and notes, for reference
 
 - **Nuzka 4's release repo does not exist yet** (2026-12-27). `UpdateService.RepoUrl` names `LazyAF-zZzZ/nuzka4`
   (proposed, not confirmed by the user). Creating it, uploading a beta and the update checks in both apps wait for
-  the user's yes. See "Nuzka 4: its own app, and the Nuzka 3 import" at the end.
+  the user's yes. See "Nuzka 4: its own app, and the Nuzka 3 import" at the end. `release.ps1` refuses until the repo
+  can be read, and refuses Nuzka 3 releases until `nuzka-3` is on origin (see "Release pipeline and update QoL").
 
 - **Image parts and groups need the user's eyes in OBS** (2026-12-07). Checked in the Browser pane only. Not built
   on purpose: one picture repeated on every pick card (card frames stay in the front plate), entrance/loop effects
@@ -2128,3 +2130,63 @@ the first run that finds Nuzka 3, and in Settings → Nuzka 3 with Choose folder
 - **Not verified:** installing that Setup next to Nuzka 3, the first-run offer, the hotkey message and Undo import
   clicked in a real window (the user, from Explorer); Nuzka 3 still updating after a Nuzka 4 upload, and a Nuzka 4
   beta finding the next one (needs the release repo); the registry `InstallLocation` lookup on a real 3.x install.
+
+### Release pipeline and update QoL (2026-12-27, UNRELEASED)
+
+**`scripts/release.ps1`, one command for either app.** `-App Nuzka4` (default) builds from `main`; `-App Nuzka3
+-Root <worktree>` builds from a worktree of `nuzka-3` (`git worktree add ..\nuzka3 nuzka-3`), with that branch's own
+`pack.ps1`, tests and `Updates.cs`. Every check runs and every failure is listed before anything happens; `-DryRun`
+stops there with the plan printed.
+
+| Check | Refuses when |
+|---|---|
+| Version | not three-part SemVer, or not this app's major (4 / 3) |
+| Channel | `-Channel` disagrees with the version (a beta on stable), Nuzka 3's `win`/`beta` for Nuzka 4, `nuzka4-*` for Nuzka 3 |
+| Branch | the checkout is not on `main` (Nuzka 4) / `nuzka-3` (Nuzka 3) |
+| Identity | the checkout's `pack.ps1` pack id, output folder (`releases-4/` / `releases/`) or channel names are the other app's; `Updates.cs` names the wrong repo (Nuzka 3 must be `LazyAF-zZzZ/nuzka`, Nuzka 4 must not be) |
+| Source | csproj / `package.json` don't say the version: stamps them (`npm version`, so the lock too) and stops for a commit and push |
+| Committed, pushed | tracked changes in `desktop`, `backend`, `scripts`, `LICENSE.md`, `docs/release-notes`; HEAD not on `origin/<branch>` |
+| Node | the `node.exe` `pack.ps1` would bundle is older than 22.13.0 |
+| Tools, repo | no `vpk`, `gh` not logged in, the release repo unreadable, `v<version>` already released |
+| Output folder | a package newer than the version (a rehearsal build); the newest older one on this channel never uploaded (the delta would build on it); the version already packed (`-UploadOnly` uploads it as it is, since vpk can't pack it twice) |
+
+Then: backend tests, the checkout's `pack.ps1`, `vpk upload github` (`--pre` for a beta), the app-named
+Setup/Portable uploaded and the pack-id-named copies deleted, a beta forced to pre-release, GitHub "Latest" put back
+on the previous release after a beta (or on the new one after a stable), and the `notices.json` entry printed with
+the right `minVersion`/`maxVersion` (and `channel` for a Nuzka 4 beta). It never edits `notices.json`. `pack.ps1`
+lost `-Publish` (uploading is `release.ps1`'s job) and copies the version's release notes into the bundle as
+`release-notes.md`. Missing release notes are a warning, not a refusal.
+
+**Node.** `engines` is `>=22.13` (`node:sqlite` without a flag), and `server.js` exits with a clear message on an
+older Node before the database can fail on its first request.
+
+**No update question on air.** `ShellViewModel.OnAir` = no state yet, or the overlay is visible, or a draft is under
+way (`draftLabel` set; it stays set after the draft until the board is reset, so the game being played counts too).
+While on air a finished download only lights the title-bar pill; the question comes when all three clear. Clicking
+the pill still asks at once.
+
+**What's new.** After an update, the first time the app is off air it shows the bundled `release-notes.md` once
+(`UpdateDialog` with one button), then records `AppSettings.LastRunVersion`. A first install, or a build from the
+repo (no file), records the version silently. Updates from builds without `LastRunVersion` (4.0.0-beta.1) show
+nothing the first time. Pictures in the notes are not drawn yet: text only.
+
+**Notices.** `Versions` (now `Services/Versions.cs`) compares full SemVer: `4.0.0-beta.2 < 4.0.0-beta.10 < 4.0.0-rc.1
+< 4.0.0`, so a notice can reach one beta. `NoticeDto.Channel` (`stable`/`beta`, matched against
+`AppSettings.UpdateChannel`) narrows a notice inside Nuzka 4. 3.x builds drop everything after `-` and have no
+`Channel`, so **every notice needs `maxVersion` 3.99.99 or lower (Nuzka 3) or `minVersion` 4.0.0-beta.1 or higher
+(Nuzka 4)**; `tests/release.test.ts` holds `notices.json` to that, and `desktop/RovOverlay.Desktop.Checks` (a console
+project, `dotnet run --project RovOverlay.Desktop.Checks`) checks the SemVer order and reads the live
+`notices.json` plus a sample Nuzka 4 beta notice through a frozen copy of the 3.x parser (identical from 3.0.10 to
+3.4.1): 3.x parses it and hides the Nuzka 4 ones.
+
+**Checked:** 563 backend tests; `dotnet build` clean (0 warnings); the checks project passes and fails when a notice
+reaches both apps; dry runs for Nuzka 4 from `main` and Nuzka 3 from a throwaway `nuzka-3` worktree each show
+branch, pack id, output folder, channel and repo, and refuse `-Channel win` for Nuzka 4, `nuzka4-beta` for Nuzka 3, a
+beta on the stable channel, the wrong app for the checkout, 2-part and wrong-major versions.
+
+**Not verified:** a real release (the release repo doesn't exist and `nuzka-3` isn't on origin), so the upload,
+the app-named assets, the Latest re-mark and the beta-to-beta update are untested; What's new and the on-air hold
+in a real window (they need an installed copy updating to a newer one); `pack.ps1` was not run after its edit.
+`releases-4/` still holds the unpublished local 4.0.0-beta.1: move it aside before the first real release, or upload
+it with `-UploadOnly`. A Nuzka 3 worktree starts with an empty `releases/`: copy this checkout's `releases/` into it
+for a delta, or the first 3.x release from it is a full download.

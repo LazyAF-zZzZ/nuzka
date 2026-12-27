@@ -21,7 +21,7 @@ namespace RovOverlay.Desktop.Services;
 // Settings screen says so plainly instead of pretending to check.
 public sealed class UpdateService : ObservableObject, IDisposable
 {
-    // Nuzka 4's own release repo, the one place its name is written (scripts/pack.ps1 reads it from here).
+    // Nuzka 4's own release repo, the one place its name is written (scripts/release.ps1 reads it from here).
     // Not Nuzka 3's LazyAF-zZzZ/nuzka: Velopack reads only a repo's 10 newest releases, so Nuzka 4
     // betas there would push Nuzka 3's updates out of sight. The code stays in LazyAF-zZzZ/nuzka.
     public const string RepoUrl = "https://github.com/LazyAF-zZzZ/nuzka4";
