@@ -24,6 +24,7 @@ import { hotkeyRoutes } from './http/api-hotkeys';
 import { backupRoutes } from './http/api-backup';
 import { draftThemeRoutes } from './http/api-draft-theme';
 import { supporterRoutes } from './http/api-supporter';
+import { setupRoutes } from './http/api-setup';
 import { startAutoBackups } from './services/auto-backup';
 import { checkDatabaseAtStart, goBackAtStart } from './services/data-safety';
 import { supporterStatus, onSupporterChange, startSupporterWatch } from './store/supporter';
@@ -122,6 +123,7 @@ export function createApp(): Express {
   app.use(teamRoutes());
   app.use(hotkeyRoutes());
   app.use(supporterRoutes());
+  app.use(setupRoutes());
 
   // ตัวจับ error ตัวสุดท้าย ต้องมาหลัง route ทั้งหมด และต้องรับสี่พารามิเตอร์
   // ไม่งั้น express จะนับมันเป็น middleware ธรรมดา ไม่ใช่ตัวจับ error

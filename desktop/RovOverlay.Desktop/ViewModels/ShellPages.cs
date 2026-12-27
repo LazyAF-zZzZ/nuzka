@@ -210,6 +210,7 @@ public sealed class HomeDashboardViewModel : ObservableObject
     private int _mostGames;
     private bool _loaded;
     private string _searchText = "";
+    private SetupReply? _setup;
 
     public HomeDashboardViewModel(AppServices services, ShellViewModel shell)
     {
@@ -229,6 +230,9 @@ public sealed class HomeDashboardViewModel : ObservableObject
         OpenTeamsCommand = new RelayCommand(() => shell.NavigateTo("Teams"));
         OpenOverlayCommand = new RelayCommand(() => shell.NavigateTo("Overlay"));
         OpenStatsCommand = new RelayCommand(() => shell.NavigateTo("Stats"));
+        SetupNextCommand = new RelayCommand(OpenNextStep);
+        TryDemoCommand = new AsyncRelayCommand(TryDemoAsync);
+        RemoveDemoCommand = new AsyncRelayCommand(RemoveDemoAsync);
 
         services.DataChanged += change =>
         {
@@ -249,6 +253,12 @@ public sealed class HomeDashboardViewModel : ObservableObject
     public ICommand OpenTeamsCommand { get; }
     public ICommand OpenOverlayCommand { get; }
     public ICommand OpenStatsCommand { get; }
+    public ICommand SetupNextCommand { get; }
+    public ICommand TryDemoCommand { get; }
+    public ICommand RemoveDemoCommand { get; }
+
+    // Home is kept while other screens are open; a look picked on the Overlay screen shows when Home is shown again.
+    public void Refresh() => _ = LoadAsync();
 
     public string SearchText { get => _searchText; set => Set(ref _searchText, value); }
 
@@ -282,6 +292,84 @@ public sealed class HomeDashboardViewModel : ObservableObject
     public string GamesLegend => Loc.F("HomeN.GamesLegend", _games, _mostGames);
     public string GamesFigure => _games.ToString();
 
+    // ---- the setup ring (GET /api/setup): event made → teams added → look picked → graphics in OBS ----
+    // The server decides each step; this only counts them and names the first one left.
+    public int SetupDone => _setup is null ? 0 : new[] { _setup.EventMade, _setup.TeamsAdded, _setup.LookPicked, _setup.GraphicsInObs == true }.Count(b => b);
+    public string SetupCount => Loc.F("Setup.Count", SetupDone);
+    public string SetupName => Loc.F("Setup.Name", SetupDone);
+    public IReadOnlyList<SetupStep> SetupSteps => _setup is null ? [] :
+    [
+        new(Loc.T("Setup.StepEvent"), _setup.EventMade, null),
+        new(Loc.T("Setup.StepTeams"), _setup.TeamsAdded, null),
+        new(Loc.T("Setup.StepLook"), _setup.LookPicked, null),
+        // Nothing can see OBS yet, so the step says so instead of a tick or a cross.
+        new(Loc.T("Setup.StepObs"), _setup.GraphicsInObs == true, _setup.GraphicsInObs is null ? Loc.T("Setup.NotChecked") : null)
+    ];
+    public string SetupNext => NextStep switch
+    {
+        "event" => Loc.T("Setup.NextEvent"),
+        "teams" => Loc.T("Setup.NextTeams"),
+        "look" => Loc.T("Setup.NextLook"),
+        "obs" => Loc.T("Setup.NextObs"),
+        _ => Loc.T("Setup.AllDone")
+    };
+    public bool HasDemo => _setup?.Demo is not null;
+    // Offered to someone who has no event yet; once a real event exists, it would only add noise.
+    public bool CanTryDemo => _setup is not null && _setup.Demo is null && !_setup.EventMade;
+    public string DemoText => _setup?.Demo is { } demo ? Loc.F("Setup.DemoLoaded", demo.Name) : "";
+
+    private string? NextStep => _setup switch
+    {
+        null => null,
+        { EventMade: false } => "event",
+        { TeamsAdded: false } => "teams",
+        { LookPicked: false } => "look",
+        { GraphicsInObs: not true } => "obs",
+        _ => null
+    };
+
+    private void OpenNextStep()
+    {
+        switch (NextStep)
+        {
+            case "event": OpenEvent(create: true); break;
+            case "teams": _shell.NavigateTo("Teams"); break;
+            case "look" or "obs": _shell.NavigateTo("Overlay"); break;
+        }
+    }
+
+    private async Task TryDemoAsync()
+    {
+        try
+        {
+            await _services.Api.PostAsync<JsonNode>("/api/demo", null);
+            Toasts.Info(Loc.T("Setup.DemoMade"));
+        }
+        catch (Exception error)
+        {
+            Toasts.Error(error.Message);
+        }
+        await LoadAsync();
+    }
+
+    private async Task RemoveDemoAsync()
+    {
+        if (_setup?.Demo is not { } demo) return;
+        if (!Dialogs.Confirm(Loc.T("Setup.RemoveTitle"), [Loc.F("Setup.RemoveBody", demo.Name, demo.Teams)],
+                Loc.T("Setup.RemoveDemo"), danger: true))
+            return;
+        try
+        {
+            await _services.Api.DeleteAsync<JsonNode>("/api/demo");
+            Toasts.Info(Loc.T("Setup.DemoRemoved"));
+        }
+        catch (Exception error)
+        {
+            Toasts.Error(error.Message);
+        }
+        await LoadAsync();
+    }
+
     // Pro's results table: the event's finished series, newest first.
     public ObservableCollection<ResultRow> Results { get; } = new();
     public bool HasResults => Results.Count > 0;
@@ -300,6 +388,7 @@ public sealed class HomeDashboardViewModel : ObservableObject
         List<ResultRow>? rows = null;
         try
         {
+            _setup = await _services.Api.GetAsync<SetupReply>("/api/setup");
             var tournaments = (await _services.Api.GetAsync<TournamentList>("/api/tournaments")).Tournaments ?? new();
             var live = (await _services.Api.GetAsync<LiveResponse>("/api/live-match")).Live;
             // The event on air, else the newest one still running, else the newest of all.
@@ -356,7 +445,8 @@ public sealed class HomeDashboardViewModel : ObservableObject
                      nameof(PlayedShare), nameof(PlayedPercent), nameof(PlayedFraction), nameof(TeamsFigure), nameof(TeamCountText), nameof(TeamsMeta), nameof(PeopleIcons),
                      nameof(GraphicsMeta), nameof(HasResult), nameof(LastResult), nameof(LastResultMeta), nameof(HasGames),
                      nameof(GamesShare), nameof(GamesText), nameof(GamesLegend), nameof(GamesFigure),
-                     nameof(HasResults)
+                     nameof(HasResults), nameof(SetupDone), nameof(SetupCount), nameof(SetupName), nameof(SetupSteps),
+                     nameof(SetupNext), nameof(HasDemo), nameof(CanTryDemo), nameof(DemoText)
                  })
             OnPropertyChanged(name);
     }
@@ -373,6 +463,16 @@ public sealed record ResultRow(string First, string Second, int FirstWins, int S
         var where = s.Bracket.Length == 1 ? Loc.F("HomeN.Group", s.Bracket.ToUpperInvariant()) : Loc.T("HomeN.Knockout");
         return new ResultRow(s.TeamA, s.TeamB, s.ScoreA, s.ScoreB, Loc.F("HomeN.Round", where, s.Round));
     }
+}
+
+// GET /api/setup (backend services/demo.ts). GraphicsInObs is null until the graphics report from inside OBS.
+public sealed record SetupReply(bool EventMade, bool TeamsAdded, bool LookPicked, bool? GraphicsInObs, DemoInfo? Demo);
+public sealed record DemoInfo(string TournamentId, string Name, int Teams);
+
+// One line under the ring: a tick when done; Note replaces the tick when the step cannot be checked yet.
+public sealed record SetupStep(string Text, bool Done, string? Note)
+{
+    public string Mark => Done ? "✓" : "○";
 }
 
 public sealed record FinishedSeries(string MatchId, string Bracket, int Round, string TeamA, string TeamB, int ScoreA, int ScoreB);
