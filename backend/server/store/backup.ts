@@ -51,6 +51,9 @@ export interface RestoreReport {
 export interface BackupStore {
   // design: the overlay design to carry (designOf(getState())); its layout pictures go with it.
   exportAll(appVersion: string, design?: Record<string, unknown> | null): BackupFile;
+  // One tournament, its teams (roster and anyone in its matches), their logos, its matches and
+  // games (B3). No backgrounds, fonts, themes or design: those are the PC's, not the event's.
+  exportTournament(id: string, appVersion: string): BackupFile | null;
   // Adds back only what is missing here; never overwrites or deletes anything current.
   // replaceDesign (go back to this point, into an empty database): backgrounds and layout
   // pictures from the file replace today's.
@@ -122,11 +125,11 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     insertGame: db.prepare(
       `INSERT INTO games
         (id, match_id, game_no, blue_team_id, red_team_id, blue_name, red_name,
-         draft_locked, winner, started_at, updated_at, sides_swapped)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         draft_locked, winner, started_at, updated_at, sides_swapped, ended_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ),
     insertSlot: db.prepare(
-      `INSERT INTO game_slots (game_id, side, kind, idx, hero) VALUES (?, ?, ?, ?, ?)`
+      `INSERT INTO game_slots (game_id, side, kind, idx, hero, lane) VALUES (?, ?, ?, ?, ?, ?)`
     ),
     // ไม่ใช่ insertPlayer: ชื่อนั้นเป็นของ team_players (รายชื่อในทะเบียน) อยู่แล้ว
     insertGamePlayer: db.prepare(
@@ -161,7 +164,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     return { images, leftOut };
   }
 
-  function collect(design: Record<string, unknown> | null): BackupData {
+  function collect(design: Record<string, unknown> | null, assets = true): BackupData {
     const playersByTeam = new Map<string, BackupTeam['players']>();
     all('SELECT * FROM team_players ORDER BY team_id, slot').forEach((r) => {
       const list = playersByTeam.get(String(r.team_id)) || [];
@@ -241,7 +244,8 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         side: String(r.side),
         kind: String(r.kind),
         idx: Number(r.idx),
-        hero: String(r.hero)
+        hero: String(r.hero),
+        lane: String(r.lane ?? '')
       });
       slotsByGame.set(String(r.game_id), list);
     });
@@ -268,7 +272,8 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
       slots: slotsByGame.get(String(r.id)) || [],
       // ไม่ส่งออกสองช่องนี้ = กู้คืนแล้วสถิติฝั่งกับรายผู้เล่นหายเงียบๆ
       sidesSwapped: r.sides_swapped === null || r.sides_swapped === undefined ? null : Number(r.sides_swapped) === 1,
-      players: playersByGame.get(String(r.id)) || []
+      players: playersByGame.get(String(r.id)) || [],
+      endedAt: r.ended_at === null || r.ended_at === undefined ? null : Number(r.ended_at)
     }));
 
     // ภาพ: อ่านเฉพาะของทีมที่มีอยู่จริง ไม่ได้กวาดทั้งโฟลเดอร์
@@ -281,6 +286,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     });
 
     const skins: Record<string, BackupImage> = {};
+    if (!assets) return { teams, tournaments, matches, games, logos, skins, state: null };
     (Object.keys(SKIN_SLOTS) as SkinSlot[]).forEach((slot) => {
       const image = findImage(SKIN_DIR, SKIN_SLOTS[slot]);
       if (image) skins[slot] = image;
@@ -381,6 +387,26 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
       };
     },
 
+    exportTournament(id, appVersion) {
+      const all = collect(null, false);
+      const tournament = all.tournaments.find((t) => t.id === id);
+      if (!tournament) return null;
+      const matches = all.matches.filter((m) => m.tournamentId === id);
+      const matchIds = new Set(matches.map((m) => m.id));
+      const games = all.games.filter((g) => matchIds.has(g.matchId));
+      const teamIds = new Set<string>(tournament.teams.map((e) => e.teamId));
+      matches.forEach((m) => { if (m.teamAId) teamIds.add(m.teamAId); if (m.teamBId) teamIds.add(m.teamBId); });
+      const logos = Object.fromEntries(Object.entries(all.logos).filter(([teamId]) => teamIds.has(teamId)));
+      return {
+        format: BACKUP_FORMAT,
+        version: BACKUP_VERSION,
+        kind: 'tournament',
+        app: appVersion,
+        exportedAt: new Date().toISOString(),
+        data: { teams: all.teams.filter((t) => teamIds.has(t.id)), tournaments: [tournament], matches, games, logos, skins: {}, state: null }
+      };
+    },
+
     existing() {
       return {
         teamIds: new Set((q.teamIds.all() as unknown as Row[]).map((r) => String(r.id))),
@@ -465,12 +491,13 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
             g.id, g.matchId, g.gameNo, g.blueTeamId, g.redTeamId,
             g.blueName, g.redName, g.draftLocked ? 1 : 0, g.winner,
             g.startedAt, g.updatedAt,
-            g.sidesSwapped === true ? 1 : g.sidesSwapped === false ? 0 : null
+            g.sidesSwapped === true ? 1 : g.sidesSwapped === false ? 0 : null,
+            g.endedAt ?? null
           );
           // ช่องซ้ำกันในไฟล์จะชน PRIMARY KEY ข้ามไปทีละช่อง ไม่ล้มทั้งการกู้
           g.slots.forEach((s) => {
             try {
-              q.insertSlot.run(g.id, s.side, s.kind, s.idx, s.hero);
+              q.insertSlot.run(g.id, s.side, s.kind, s.idx, s.hero, s.lane || '');
             } catch { /* ช่องซ้ำในไฟล์ อันแรกชนะ */ }
           });
           (g.players || []).forEach((p) => {

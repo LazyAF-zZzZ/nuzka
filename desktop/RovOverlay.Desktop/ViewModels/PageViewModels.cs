@@ -106,6 +106,10 @@ public sealed class SettingsViewModel : ObservableObject
         ImportNuzka3Command = new AsyncRelayCommand(() => Nuzka3Import.RunAsync(services, shell, null));
         ImportNuzka3FolderCommand = new AsyncRelayCommand(() => Nuzka3Import.ChooseFolderAsync(services, shell));
         UndoNuzka3Command = new AsyncRelayCommand(() => Nuzka3Import.UndoAsync(services));
+        AddHeroCommand = new RelayCommand(() => DataQol.AddHero(services));
+        _services.DataChanged += c => { if (c.Topic == "heroes") _ = LoadUserHeroesAsync(); };
+        _services.ConnectionChanged += up => { if (up) _ = LoadUserHeroesAsync(); };
+        _ = LoadUserHeroesAsync();
         Loc.Instance.Changed += () =>
         {
             OnPropertyChanged(nameof(Language));
@@ -118,6 +122,27 @@ public sealed class SettingsViewModel : ObservableObject
     public ShellViewModel Shell { get; }
 
     public ICommand ImportNuzka3Command { get; }
+
+    // ---- Heroes the operator added (B3, Services/DataQol.cs) ---------------------------------
+
+    public ObservableCollection<UserHeroRow> UserHeroes { get; } = new();
+    public ICommand AddHeroCommand { get; }
+    public bool HasUserHeroes => UserHeroes.Count > 0;
+
+    private async Task LoadUserHeroesAsync()
+    {
+        try
+        {
+            var names = await DataQol.UserHeroesAsync(_services);
+            UserHeroes.Clear();
+            foreach (var name in names) UserHeroes.Add(new UserHeroRow(_services, name));
+            OnPropertyChanged(nameof(HasUserHeroes));
+        }
+        catch
+        {
+            // Not connected yet: ConnectionChanged reads it again.
+        }
+    }
     public ICommand ImportNuzka3FolderCommand { get; }
     public ICommand UndoNuzka3Command { get; }
 
@@ -277,6 +302,13 @@ public sealed class SettingsViewModel : ObservableObject
 
 // One restore point in the Settings timeline: "Today 14:30 · 32 teams · 1 tournament", what kind
 // of copy it is, Go back, and for an automatic backup Add missing.
+public sealed class UserHeroRow(AppServices services, string name)
+{
+    public string Name { get; } = name;
+    public string IconUrl { get; } = services.Url($"/images/heroes-icons/{Uri.EscapeDataString(name)}.png");
+    public ICommand RemoveCommand { get; } = new AsyncRelayCommand(() => DataQol.RemoveHeroAsync(services, name));
+}
+
 public sealed class RestorePointRow
 {
     public RestorePointRow(RestorePoint point, Func<RestorePoint, Task> goBack, Func<RestorePoint, Task> addMissing)

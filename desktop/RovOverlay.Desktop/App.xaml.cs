@@ -111,7 +111,7 @@ public partial class App : Application
         if (args.SnapshotPath is not null)
         {
             await Task.Delay(args.SnapshotDelayMs);
-            SaveSnapshot(window, args.SnapshotPath);
+            if (!await DataQol.SnapshotDialogAsync(_services, args.SnapshotPath)) SaveSnapshot(window, args.SnapshotPath);
             Shutdown();
         }
     }

@@ -200,5 +200,15 @@ export const MIGRATIONS: readonly string[] = [
     name    TEXT NOT NULL,
     PRIMARY KEY (game_id, side, idx)
   );
+  `,
+
+  // 7 - when a game ended, and the lane of each pick (B3), for minutes per game and picks
+  // by lane on Stats. Games played before this have NULL and '' and show as not recorded.
+  // ended_at: set when the game's winner is recorded, cleared when the result is undone.
+  // lane: the row's position (domain/position.ts) at the time of the pick; '' for bans
+  // and for rows without a position. Lanes stay with the row, so this is the row's lane.
+  `
+  ALTER TABLE games ADD COLUMN ended_at INTEGER;
+  ALTER TABLE game_slots ADD COLUMN lane TEXT NOT NULL DEFAULT '';
   `
 ];

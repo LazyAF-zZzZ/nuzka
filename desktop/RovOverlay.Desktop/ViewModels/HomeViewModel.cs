@@ -106,6 +106,7 @@ public sealed class HomeViewModel : ObservableObject
             if (p is TournamentRow row) shell.Open(new TournamentViewModel(services, shell, row.Id));
         });
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
+        ImportTournamentCommand = new AsyncRelayCommand(() => DataQol.ImportTournamentAsync(services));
         GoToControlCommand = new RelayCommand(() => shell.NavigateTo("Control"));
         OpenLiveBracketCommand = new RelayCommand(() =>
         {
@@ -147,6 +148,7 @@ public sealed class HomeViewModel : ObservableObject
     public ICommand CreateCommand { get; }
     public ICommand OpenCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ImportTournamentCommand { get; }
     public ICommand GoToControlCommand { get; }
     public ICommand OpenLiveBracketCommand { get; }
 

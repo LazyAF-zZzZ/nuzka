@@ -97,6 +97,7 @@
                     <TextBlock Text="{svc:T Home.New}"/>
                 </StackPanel>
             </Button>
+            <Button DockPanel.Dock="Right" Content="{svc:T TourFile.Import}" Command="{Binding ImportTournamentCommand}" Margin="0,0,8,0"/>
             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" Margin="0,0,6,0"
                     Command="{Binding RefreshCommand}" ToolTip="{svc:T Common.Refresh}"/>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

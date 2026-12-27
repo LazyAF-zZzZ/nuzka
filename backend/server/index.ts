@@ -24,6 +24,10 @@ import { hotkeyRoutes } from './http/api-hotkeys';
 import { backupRoutes } from './http/api-backup';
 import { draftThemeRoutes } from './http/api-draft-theme';
 import { supporterRoutes } from './http/api-supporter';
+import { teamImportRoutes } from './http/api-team-import';
+import { tournamentFileRoutes } from './http/api-tournament-file';
+import { heroRoutes } from './http/api-heroes';
+import { USER_HERO_DIR, USER_HERO_ICON_DIR } from './domain/heroes';
 import { startAutoBackups } from './services/auto-backup';
 import { checkDatabaseAtStart, goBackAtStart } from './services/data-safety';
 import { supporterStatus, onSupporterChange, startSupporterWatch } from './store/supporter';
@@ -65,6 +69,10 @@ export function createApp(): Express {
   app.use(backupRoutes());
   // ไฟล์ธีมของแถบดราฟต์มีภาพและฟอนต์ฝังมาด้วย เหตุผลเดียวกับข้างบน
   app.use(draftThemeRoutes());
+  // B3: a pasted sheet, a tournament file with logos, hero pictures. Each has its own limit.
+  app.use(teamImportRoutes());
+  app.use(tournamentFileRoutes());
+  app.use(heroRoutes());
 
   app.use(express.json({ limit: '64kb' }));
 
@@ -85,6 +93,9 @@ export function createApp(): Express {
   app.use('/images/team-logos', noSniff, express.static(path.join(USER_MEDIA_DIR, 'team-logos')));
   app.use('/images/skins', noSniff, express.static(path.join(USER_MEDIA_DIR, 'skins')));
   app.use('/images/layout', noSniff, express.static(path.join(USER_MEDIA_DIR, 'layout-images')));
+  // Heroes the operator added (domain/heroes.ts), ahead of the built-in ones under the same URLs.
+  app.use('/images/heroes', noSniff, express.static(USER_HERO_DIR));
+  app.use('/images/heroes-icons', noSniff, express.static(USER_HERO_ICON_DIR));
   // เสียงเอฟเฟกต์ของ overlay: เส้นทางเดียว ตัดสินทีละชื่อว่าจะส่งไฟล์ของผู้ใช้หรือของ Nuzka
   // (soundFilePath ใน domain/media.ts) express.static สองโฟลเดอร์ต่อกันทำแบบนั้นไม่ได้:
   // pick.mp3 ของแอพจะชนะ pick.wav ของผู้ใช้ เพราะ overlay ถามหา .mp3 ก่อน

@@ -26,7 +26,8 @@ export type DataTopic =
   | 'matches'      // ตารางแข่ง จับคู่ ล้าง กรอกผล
   | 'games'        // ดราฟต์ล็อก หรือบันทึกผู้ชนะของเกม (สถิติขยับ)
   | 'live'         // แมตช์ที่กำลังออกอากาศเปลี่ยนตัว
-  | 'fonts';       // ฟอนต์ที่นำเข้า เพิ่ม/ลบ (สำรองข้อมูลอัตโนมัติฟังอยู่ ฟอนต์อยู่ในไฟล์สำรองด้วย)
+  | 'fonts'        // ฟอนต์ที่นำเข้า เพิ่ม/ลบ (สำรองข้อมูลอัตโนมัติฟังอยู่ ฟอนต์อยู่ในไฟล์สำรองด้วย)
+  | 'heroes';      // heroes the operator added or removed (B3): fetch /api/heroes again
 
 export interface DataChange {
   topic: DataTopic;

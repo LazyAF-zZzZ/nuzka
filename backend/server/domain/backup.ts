@@ -20,6 +20,7 @@ import {
   SKIN_MAGIC, SKIN_TYPES, isSafeMediaId, isTeamLogoId, isSkinSlot, LOGO_MAX_BYTES, SKIN_MAX_BYTES
 } from './media';
 import { MAX_TEAMS } from './tournament';
+import { sanitizePosition } from './position';
 import { FONT_MAX_BYTES, FONT_MAX_COUNT, fontExtOf, isFontId, sanitizeFontName } from './font-files';
 
 export const BACKUP_FORMAT = 'rov-overlay-export';
@@ -28,7 +29,8 @@ export const BACKUP_FORMAT = 'rov-overlay-export';
 // ไม่ใช่ทุกครั้งที่เพิ่มฟิลด์ การเพิ่มฟิลด์ที่ไม่บังคับยังอ่านย้อนหลังได้
 export const BACKUP_VERSION = 1;
 
-export type BackupKind = 'full';
+// 'tournament' (B3): one tournament with its teams, logos, matches and games, sent to another PC.
+export type BackupKind = 'full' | 'tournament';
 
 // เพดานทั้งหมดของไฟล์นำเข้า
 //
@@ -117,11 +119,13 @@ export interface BackupGame {
   winner: string | null;
   startedAt: number;
   updatedAt: number;
-  slots: { side: string; kind: string; idx: number; hero: string }[];
+  slots: { side: string; kind: string; idx: number; hero: string; lane?: string }[];
   // ไม่บังคับ: ไฟล์สำรองรุ่นก่อนหน้าไม่มีสองช่องนี้ และยังต้องกู้ได้ตามปกติ
   // ไม่ขึ้น BACKUP_VERSION เพราะไฟล์เก่ายังอ่านด้วยกฎใหม่ได้ครบ
   sidesSwapped?: boolean | null;
   players?: { side: string; idx: number; name: string }[];
+  // Also optional (B3, migration 7): when the game ended, and each pick's lane.
+  endedAt?: number | null;
 }
 
 // ฟอนต์ที่นำเข้า (domain/font-files.ts) ไม่บังคับ: ไฟล์สำรองก่อน 3.2.0 ไม่มี และยังกู้ได้ตามปกติ
@@ -406,10 +410,12 @@ function readGame(value: unknown): BackupGame | null {
         side: s.side === 'red' ? 'red' : 'blue',
         kind: s.kind === 'ban' ? 'ban' : 'pick',
         idx: clampNumber(s.idx, 0, 4),
-        hero: sanitizeText(s.hero, 40)
+        hero: sanitizeText(s.hero, 40),
+        lane: sanitizePosition(s.lane)
       };
     }).filter((s) => s.hero !== ''),
     sidesSwapped: g.sidesSwapped === true ? true : g.sidesSwapped === false ? false : null,
+    endedAt: g.endedAt === null || g.endedAt === undefined ? null : asTime(g.endedAt),
     players: asArray(g.players, 10).map((raw) => {
       const p = asRecord(raw);
       return {
@@ -425,7 +431,7 @@ function readGame(value: unknown): BackupGame | null {
 //
 // ทุกอย่างที่ออกจากฟังก์ชันนี้ถือว่าปลอดภัยพอจะเอาไปเขียนฐานได้แล้ว
 // ยกเว้นอย่างเดียว: การชนกันของ id กับของที่มีอยู่ ซึ่งเป็นเรื่องของชั้น store
-export function readBackup(raw: unknown): ReadResult {
+export function readBackup(raw: unknown, kind: BackupKind = 'full'): ReadResult {
   const file = asRecord(raw);
 
   if (file.format !== BACKUP_FORMAT) {
@@ -438,7 +444,8 @@ export function readBackup(raw: unknown): ReadResult {
   if (version > BACKUP_VERSION) {
     return { error: 'That backup was made by a newer version of the app' };
   }
-  if (file.kind !== 'full') {
+  if (file.kind !== kind) {
+    if (kind === 'tournament') return { error: 'That file is not a Nuzka tournament file' };
     return { error: 'Only full backups can be restored right now' };
   }
 
@@ -456,7 +463,7 @@ export function readBackup(raw: unknown): ReadResult {
     file: {
       format: BACKUP_FORMAT,
       version,
-      kind: 'full',
+      kind,
       app: sanitizeText(file.app, 24),
       exportedAt: sanitizeText(file.exportedAt, 40),
       data: {

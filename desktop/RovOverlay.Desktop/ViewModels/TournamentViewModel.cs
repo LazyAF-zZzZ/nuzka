@@ -190,6 +190,7 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
         _obsOpen = services.Settings.IsOpen(ObsFold, false);
 
         BackCommand = new RelayCommand(shell.Back);
+        SendFileCommand = new AsyncRelayCommand(() => DataQol.SendTournamentAsync(services, id, Title));
         SaveDetailsCommand = new AsyncRelayCommand(SaveDetailsAsync, () => _t is not null && FName.Trim().Length > 0);
         RevertCommand = new RelayCommand(() =>
         {
@@ -225,6 +226,7 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
     }
 
     public ICommand BackCommand { get; }
+    public ICommand SendFileCommand { get; }
     public ICommand SaveDetailsCommand { get; }
     public ICommand RevertCommand { get; }
     public ICommand DeleteCommand { get; }

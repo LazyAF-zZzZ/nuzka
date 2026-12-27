@@ -98,7 +98,8 @@ test('a migration: the version about to migrate takes a VACUUM INTO copy first, 
   assert.strictEqual(safety.checkDatabaseAtStart({ now: at(10) }).status, 'ok');
   assert.strictEqual(teamCount(), 1);
   const copy = must(listCopies(DB).find((c) => c.reason === 'migrate'));
-  assert.match(copy.name, /^migrate-5-6-/);
+  // To whatever this build knows (6 when written; B3 added 7).
+  assert.ok(copy.name.startsWith(`migrate-5-${MIGRATIONS.length}-`), copy.name);
   assert.strictEqual(copy.teams, 1);
 
   const inCopy = new DatabaseSync(path.join(copyDir(DB), copy.name));

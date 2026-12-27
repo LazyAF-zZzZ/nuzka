@@ -17,6 +17,8 @@ export interface GameSlot {
   kind: 'pick' | 'ban';
   idx: number;
   hero: string;
+  // The row's lane when picked (migration 7); '' for bans, unknown rows and older games.
+  lane?: string;
 }
 
 export interface Game {
@@ -31,6 +33,9 @@ export interface Game {
   winner: 'blue' | 'red' | null;
   // จอสลับฝั่งกับสำเนาแช่แข็งตอนดราฟต์ไหม null = ไม่รู้ (เกมที่เล่นก่อนมีคอลัมน์นี้)
   sidesSwapped: boolean | null;
+  startedAt: number;
+  // When the winner was recorded (migration 7); null while playing and for older games.
+  endedAt: number | null;
   slots: GameSlot[];
 }
 
@@ -47,6 +52,7 @@ interface GameRow {
   blue_name: string; red_name: string;
   draft_locked: number; winner: string | null;
   sides_swapped: number | null;
+  started_at: number; ended_at: number | null;
 }
 
 interface PlayerRow { side: string; idx: number; name: string }
@@ -70,7 +76,7 @@ function stateToPlayers(state: GameState, swapped: boolean): GamePlayer[] {
   return players;
 }
 
-interface SlotRow { side: string; kind: string; idx: number; hero: string }
+interface SlotRow { side: string; kind: string; idx: number; hero: string; lane: string }
 
 // ดราฟต์ครบ = แบนครบทั้งสองฝั่ง และเลือกครบทั้งสองฝั่ง
 function isDraftComplete(state: GameState): boolean {
@@ -92,7 +98,7 @@ function stateToSlots(state: GameState, swapped: boolean): GameSlot[] {
       ? (displaySide === 'blue' ? 'red' : 'blue')
       : displaySide;
     state[team].picks.forEach((hero, idx) => {
-      if (hero) slots.push({ side, kind: 'pick', idx, hero });
+      if (hero) slots.push({ side, kind: 'pick', idx, hero, lane: state[team].positions[idx] || '' });
     });
     state[team].bans.forEach((hero, idx) => {
       if (hero) slots.push({ side, kind: 'ban', idx, hero });
@@ -125,11 +131,15 @@ export function createGameStore(db: DatabaseSync): GameStore {
     byId: db.prepare('SELECT * FROM games WHERE id = ?'),
     byMatchNo: db.prepare('SELECT * FROM games WHERE match_id = ? AND game_no = ?'),
     byMatch: db.prepare('SELECT * FROM games WHERE match_id = ? ORDER BY game_no'),
-    slotsFor: db.prepare('SELECT side, kind, idx, hero FROM game_slots WHERE game_id = ? ORDER BY kind, side, idx'),
+    slotsFor: db.prepare('SELECT side, kind, idx, hero, lane FROM game_slots WHERE game_id = ? ORDER BY kind, side, idx'),
     clearSlots: db.prepare('DELETE FROM game_slots WHERE game_id = ?'),
-    insertSlot: db.prepare('INSERT INTO game_slots (game_id, side, kind, idx, hero) VALUES (?, ?, ?, ?, ?)'),
+    insertSlot: db.prepare('INSERT INTO game_slots (game_id, side, kind, idx, hero, lane) VALUES (?, ?, ?, ?, ?, ?)'),
     setLocked: db.prepare('UPDATE games SET draft_locked = ?, updated_at = ? WHERE id = ?'),
-    setWinner: db.prepare('UPDATE games SET winner = ?, updated_at = ? WHERE id = ?'),
+    // ended_at follows the winner: recorded = the game ended now, undone = still playing.
+    setWinner: db.prepare('UPDATE games SET winner = ?, ended_at = ?, updated_at = ? WHERE id = ?'),
+    // Game 1 is created when the pairing is known (freeze), maybe days before it is played, so
+    // its start is moved to the first hero drafted. Only while the game has no draft yet.
+    startNow: db.prepare('UPDATE games SET started_at = ? WHERE id = ? AND NOT EXISTS (SELECT 1 FROM game_slots WHERE game_id = ?)'),
     setSides: db.prepare('UPDATE games SET sides_swapped = ? WHERE id = ?'),
     clearPlayers: db.prepare('DELETE FROM game_players WHERE game_id = ?'),
     insertPlayer: db.prepare('INSERT INTO game_players (game_id, side, idx, name) VALUES (?, ?, ?, ?)'),
@@ -161,7 +171,9 @@ export function createGameStore(db: DatabaseSync): GameStore {
       side: s.side as 'blue' | 'red',
       kind: s.kind as 'pick' | 'ban',
       idx: s.idx,
-      hero: s.hero
+      hero: s.hero,
+      // Only when recorded, so a slot without a lane reads exactly as it did before migration 7.
+      ...(s.lane ? { lane: s.lane } : {})
     }));
     return {
       id: row.id,
@@ -174,6 +186,8 @@ export function createGameStore(db: DatabaseSync): GameStore {
       draftLocked: row.draft_locked === 1,
       winner: (row.winner as 'blue' | 'red' | null) ?? null,
       sidesSwapped: row.sides_swapped === null || row.sides_swapped === undefined ? null : row.sides_swapped === 1,
+      startedAt: row.started_at,
+      endedAt: row.ended_at ?? null,
       slots
     };
   }
@@ -283,8 +297,9 @@ export function createGameStore(db: DatabaseSync): GameStore {
 
       db.exec('BEGIN');
       try {
+        if (slots.length > 0) q.startNow.run(now, gameId, gameId);
         q.clearSlots.run(gameId);
-        slots.forEach((s) => q.insertSlot.run(gameId, s.side, s.kind, s.idx, s.hero));
+        slots.forEach((s) => q.insertSlot.run(gameId, s.side, s.kind, s.idx, s.hero, s.lane || ''));
 
         // ฝั่งที่ลงเล่นจริงกับผู้เล่นในแต่ละแถว สำหรับสถิติรายทีม (ดูขั้นที่ 6 ใน migrations.ts)
         // เขียนพร้อมดราฟต์เสมอ เพราะรู้แน่ๆ ตรงนี้เท่านั้นว่าจอสลับฝั่งอยู่หรือไม่
@@ -304,7 +319,8 @@ export function createGameStore(db: DatabaseSync): GameStore {
 
     setWinner(gameId, winner) {
       if (!q.byId.get(gameId)) return null;
-      q.setWinner.run(winner, Date.now(), gameId);
+      const now = Date.now();
+      q.setWinner.run(winner, winner ? now : null, now, gameId);
       return store.get(gameId);
     },
 

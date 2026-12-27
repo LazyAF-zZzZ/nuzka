@@ -505,6 +505,14 @@ public sealed class ControlViewModel : ObservableObject
     {
         if (change.Topic == "teams") _ = LoadTeamsAsync();
         if (change.Topic is "live" or "games" or "matches") _ = RefreshLiveAsync();
+        // A hero added or removed in Settings (B3): the picker searches the new list.
+        if (change.Topic == "heroes") _ = ReloadHeroesAsync();
+    }
+
+    private async Task ReloadHeroesAsync()
+    {
+        try { _heroes = (await Services.Api.GetAsync<HeroesReply>("/api/heroes")).Heroes ?? []; }
+        catch { /* the old list stays; the next change or a restart reads it again */ }
     }
 
     private void OnState(JsonNode node)

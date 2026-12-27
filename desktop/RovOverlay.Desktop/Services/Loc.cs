@@ -42,6 +42,8 @@ public sealed partial class Loc : INotifyPropertyChanged
         foreach (var (key, text) in BroadcastTh) Th[key] = text;
         foreach (var (key, text) in Nuzka4En) En[key] = text;
         foreach (var (key, text) in Nuzka4Th) Th[key] = text;
+        foreach (var (key, text) in DataQolEn) En[key] = text;
+        foreach (var (key, text) in DataQolTh) Th[key] = text;
         foreach (var (key, text) in ShellEn) En[key] = text;
         foreach (var (key, text) in ShellTh) Th[key] = text;
     }

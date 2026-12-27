@@ -134,6 +134,36 @@
                 </StackPanel>
             </Border>
 
+            <!-- Heroes the operator added (B3, Services/DataQol.cs) -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Hero.Section}" Margin="0,24,0,8"/>
+            <Border Style="{StaticResource Card}" Padding="16,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hero.SectionHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <ItemsControl ItemsSource="{Binding UserHeroes}" Margin="0,0,0,8"
+                                  Visibility="{Binding HasUserHeroes, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Pill}" Margin="0,0,6,6" Padding="4,3,4,3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding IconUrl}" Width="22" Height="22" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource DangerIconButton}" Content="&#xE711;" Margin="4,0,0,0"
+                                                Command="{Binding RemoveCommand}" ToolTip="{svc:T Hero.Remove}"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hero.None}" Margin="0,0,0,8"
+                               Visibility="{Binding HasUserHeroes, Converter={StaticResource BoolToVisInv}}"/>
+                    <Button HorizontalAlignment="Left" Style="{StaticResource PrimaryButton}" Content="{svc:T Hero.AddButton}"
+                            Command="{Binding AddHeroCommand}"/>
+                </StackPanel>
+            </Border>
+
             <!-- Bring my events from Nuzka 3 (Services/Nuzka3Import.cs): copy only, merge on a later run, undo -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T N3.Section}" Margin="0,24,0,8"/>
             <Border Style="{StaticResource Card}" Padding="16,12">

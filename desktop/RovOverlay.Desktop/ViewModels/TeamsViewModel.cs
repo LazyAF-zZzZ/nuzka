@@ -91,6 +91,7 @@ public sealed class TeamsViewModel : ObservableObject
         });
         DeleteSelectedCommand = new AsyncRelayCommand(DeleteSelectedAsync, () => SelectedCount > 0);
         RefreshCommand = new AsyncRelayCommand(LoadAsync);
+        ImportSheetCommand = new RelayCommand(() => DataQol.ImportTeams(services));
 
         // A roster or a result elsewhere changes the tournament and W-L counts shown here.
         services.DataChanged += change =>
@@ -118,6 +119,7 @@ public sealed class TeamsViewModel : ObservableObject
     public ICommand ClearSelectionCommand { get; }
     public ICommand DeleteSelectedCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ImportSheetCommand { get; }
 
     public bool CreateOpen { get => _createOpen; set => Set(ref _createOpen, value); }
 

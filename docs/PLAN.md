@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D5 | **Data QoL**: teams from a spreadsheet, a tournament sent to another PC (add or replace), heroes you add, a game's end time and each pick's lane ("Data QoL" at the end) | **built 2026-12-27, UNRELEASED**. 11 tests in `tests/data-qol.test.ts`; real-process checks on two throwaway backends; snapshots in both languages. **An added hero in OBS is not yet seen by the user** |
 | D4 | **Nuzka 4 shell**: icon rail, On air panel, Home tiles, Easy/Pro, coral theme and contrast fixes, Oxanium and Kanit, Hotkeys in Settings, `--mode` ("Nuzka 4 shell" at the end) | **built 2026-12-27, UNRELEASED**. 1 test (`/api/tournaments/:id/results`); snapshots in both languages and both modes; **the look is not yet judged by the user** |
 | D3 | **Release pipeline and update QoL**: `scripts/release.ps1` for both apps, `engines` 22.13, no update question on air, What's new, full-SemVer notices with `channel` ("Release pipeline and update QoL" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/release.test.ts`, `RovOverlay.Desktop.Checks` (SemVer, 3.x parser); dry runs for both apps. **Not run for real**: no release repo yet, `nuzka-3` not pushed |
 | D2 | **Nuzka 4 as its own app**: own pack id, exe, data folder, port 3100, backend id, mutexes, icon, channels and release repo; Bring my events from Nuzka 3 with undo ("Nuzka 4: its own app, and the Nuzka 3 import" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/nuzka3-import.test.ts`; a local 4.0.0-beta.1 Setup built, **not yet installed by the user**; the release repo is **not created** (waits for the user) |
@@ -2259,3 +2260,61 @@ port 3918.
 **Not verified:** the look (the user's call); the real window, so the rail's keyboard order, Enter in Home's search
 and the mode switch while a screen is open were not clicked through; the Kanit Light weight is what WPF picked from
 the embedded files, not checked against the design.
+
+### Data QoL (2026-12-27, UNRELEASED)
+
+Four things organisers asked for, each with its rules in the backend and a small window in the app.
+
+**Teams from a spreadsheet** (Teams → Import from sheet; `domain/team-import.ts`, `http/api-team-import.ts`).
+Paste rows from Excel or Google Sheets, or open a CSV: team, tag, then up to five players. A first row of known
+headings (Team, Tag, Player, or the Thai words) is read as a header and may put the columns in any order; an empty
+heading next to "Players" is a player column. Tab-separated pastes, commas and semicolons all work, and quoted
+cells keep commas, quotes and line breaks. A file's encoding is detected: UTF-8 with or without BOM, UTF-16, and
+anything that is not valid UTF-8 is read as cp874 (Excel's CSV on Thai Windows). `POST /api/team-import/preview`
+returns the plan: every team that will be saved and every note, by sheet row: name cut to 24, tag cut to 6, a player
+name cut to 24, players past the fifth left out, a row with no name, a name already higher up in the sheet, a name
+already in the registry (compared without case). `POST /api/team-import` saves exactly that plan, recomputed from
+the same body, so pasting the same sheet twice adds nothing the second time. Rows past 500 are reported, not read.
+
+**A tournament sent to another PC** (a tournament's Send to another PC; Event → Import tournament;
+`store/tournament-file.ts`, `http/api-tournament-file.ts`). The file is a backup of kind `tournament`
+(`exportTournament` in `store/backup.ts`): the tournament, its roster and anyone in its matches, their logos, its
+matches and games with drafts. No backgrounds, fonts, themes or design. `readBackup(raw, 'tournament')` reads it with
+every hostile-file rule of a backup, and a full restore turns it away (and the reverse). Importing **updates**, unlike
+a restore: a team is found by id, else by name without case, and takes the file's name, tag and roster; only a team
+found neither way is added. "Add as new" keeps the file's tournament id when this PC does not have it, so the next
+send of the same tournament is recognised (`sameId` in the preview) and offered as "Replace". Replace takes an
+automatic backup first, then swaps in the file's name, roster, matches and games; it refuses while one of that
+tournament's matches is on air. Match and game ids are always new, so a re-send never clashes with what is here.
+Logos are written after the database commits.
+
+**Heroes you add** (Settings → Heroes; `domain/heroes.ts`, `http/api-heroes.ts`). A name and one picture; the app
+makes the 240x390 picture and the 100x100 icon (its top square) and sends both as PNG. They live in the media folder
+(`user-heroes`, `user-heroes-icons`), which updates never replace, and are served under the same `/images/heroes` and
+`/images/heroes-icons` URLs ahead of the built-in ones, so the overlay and every screen need no change. The name is
+lowercase a-z, digits and single spaces, up to 24 (it becomes a file name, a URL and raw text in `game_slots`), and is
+refused when a built-in hero has it, compared without case. The hero set is rebuilt after an add or a remove, so
+`sanitizeState` keeps the new hero's picks with no restart, and `dataChanged` topic `heroes` tells the Control page
+to read the list again. Removing a hero deletes its pictures; games that used it keep its name.
+
+**A game's end time and each pick's lane** (migration 7). `games.ended_at` is set when the winner is recorded and
+cleared when the result is undone. `game_slots.lane` is the row's position when the pick was made ('' for bans and
+rows without one). Game 1 is created when the pairing is known, maybe days before it is played, so its `started_at`
+now moves to the first hero drafted, only while the game has no draft. Games from before keep NULL and '' and show as
+not recorded. Both travel in backups and tournament files (optional fields, so older files still read). The
+migration runs after B1's `VACUUM INTO` copy (`migrate-6-7-*`), checked in the test.
+
+**Checked:** 575 backend tests, of which 11 new in `tests/data-qol.test.ts` (the one failure in a worktree is
+`import-v2.test.ts` checking the folder is named `rov_overlay_v3`); `dotnet build` clean (0 warnings). On two
+throwaway backends (ports 3921 and 3922): 32 teams pasted with a Thai name cut, a tag cut, two reserves left out, a
+duplicate and a nameless row reported, then imported, then 0 the second time; a cp874 CSV read as Thai; a tournament
+sent from one to the other, edited (renamed, a team renamed with a new roster, a result), sent again and replaced:
+one tournament, eight teams, the same bracket and scores; a hero added, served, and picked on the overlay state.
+Snapshots in English and Thai: Teams, Event, a tournament, Settings, and the three windows (`--dialog sheet|hero|
+tournament` with `--snapshot`).
+
+**Not verified:** an added hero drawn in OBS (the user's check); the windows clicked through in the real app (paste
+with Ctrl+V, Open a CSV file, Choose picture, Save and Open dialogs); a picture whose subject is not centred (the
+icon is the top square of the tall picture). Hero pictures are not in backups or tournament files yet: on a new PC,
+add the hero again (games keep its name). Stats does not show minutes per game or picks by lane yet: the data is
+recorded from now on, the charts come with the Stats screen.
