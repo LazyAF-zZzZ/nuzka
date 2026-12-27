@@ -24,7 +24,6 @@ import {
   removeLayoutImageFiles
 } from '../domain/media';
 import { isLayoutName, isLayoutImageKey, patchLayout } from '../domain/layout';
-import { findSounds, ensureSoundDir, lastRescuedSounds } from '../domain/media';
 import { getState, emitState } from '../store/live-state';
 import { requireControl } from './auth';
 import { validateUpload, rawImage } from './upload';
@@ -32,13 +31,7 @@ import { validateUpload, rawImage } from './upload';
 export function mediaRoutes(): Router {
   const router = express.Router();
 
-  // ไฟล์เสียงมีอะไรบ้าง และโฟลเดอร์อยู่ที่ไหน
-  //
-  // หน้า /sfx-test ใช้ตอบคำถาม "ทำไมไม่มีเสียง" ให้ได้โดยไม่ต้องเปิด console
-  // ซึ่งใน OBS เปิดไม่ได้อยู่แล้ว จึงต้องมี endpoint ที่บอก path จริงกลับไป
-  router.get('/api/sounds', (_req, res) => {
-    res.json({ dir: ensureSoundDir(), sounds: findSounds(), rescued: lastRescuedSounds() });
-  });
+  // /api/sounds ย้ายไป api-sounds.ts (S1)
 
   router.post('/api/skin/:slot', requireControl, rawImage(SKIN_MAX_BYTES), (req, res) => {
     const slot = req.params.slot;

@@ -222,6 +222,9 @@ public sealed class ShellViewModel : ObservableObject
     // No state yet counts as on air: the app has just started and does not know.
     private bool OnAir => !HasState || BannerOnAir || _draftRunning;
 
+    // A match is on air right now (the banner is up or a draft is under way): "Test on stream" asks first.
+    public bool IsBroadcasting => BannerOnAir || _draftRunning;
+
     private bool _asking;
 
     // Called on every state update; _asking stops a second dialog opening over the first while it waits.
@@ -433,7 +436,7 @@ public sealed class ShellViewModel : ObservableObject
         }
     }
 
-    // "tournament:<id>" or "team:<id>", from --open on the command line.
+    // "tournament:<id>", "team:<id>" or "sound", from --open on the command line.
     public string? OpenOnStart { get; init; }
 
     // "bracket" or "drafts", opened on top of that tournament (--then).
@@ -441,6 +444,12 @@ public sealed class ShellViewModel : ObservableObject
 
     private void OpenFromArgument(string? target)
     {
+        // --open sound: the Sound screen (S1), for snapshots
+        if (target == "sound")
+        {
+            Open(new SoundViewModel(_services, this));
+            return;
+        }
         var colon = target?.IndexOf(':') ?? -1;
         if (target is null || colon <= 0) return;
         var id = target[(colon + 1)..];
@@ -502,6 +511,10 @@ public sealed class ShellViewModel : ObservableObject
         _draftRunning = J.Str(state["draftLabel"]) is { Length: > 0 } label && label != "coming soon";
         BannerOnAir = J.Bool(state["overlayVisible"]) != false;
         TryShowUpdate();
+
+        // The one graphic whose OBS address carries ?sfx=1 (Sound screen, S1).
+        var soundGraphic = J.Str(state["sfx"]?["graphic"]) is { Length: > 0 } g ? g : "overlay";
+        foreach (var row in ObsSources) row.SetSoundGraphic(soundGraphic);
 
         var size = J.Str(state["overlaySize"]) is { Length: > 0 } s ? s : "1080";
         if (size != _overlaySize)

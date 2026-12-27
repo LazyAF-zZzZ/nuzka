@@ -3,7 +3,15 @@ const socket = io();
 // Connect to server
 socket.on('connect', () => {
     console.log('Connected to server');
+    // รายงานตัวทุกครั้งที่ต่อติด เซิร์ฟเวอร์ลืมหน้านี้ไปตอนหลุด (S1, overlay-sfx.js)
+    RovSfx.connect(socket);
 });
+
+// ไฟล์เสียงหรือโหมดของช่องเปลี่ยน: โหลดใหม่ OBS ไม่ต้อง refresh
+socket.on('soundsChanged', () => RovSfx.reload());
+
+// "Test on stream" ในแอพ มีเสียงเฉพาะหน้า ?sfx=1
+socket.on('sfx:test', (payload) => RovSfx.test(payload && payload.name));
 
 // Update overlay when state changes
 socket.on('stateUpdate', (state) => {

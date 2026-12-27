@@ -1,0 +1,281 @@
+<UserControl x:Class="RovOverlay.Desktop.Views.SoundView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
+    <!-- Sound (S1, docs/NUZKA4-DESIGN-SYSTEM.md 3.13): three slots, which graphic plays them, the OBS checklist and the
+         verdict from the OBS page's own report. Easy: a card per slot. Pro: a slot table, the ?sfx=1 address with Copy,
+         Open sounds folder and Reload, and the sound check per slot. A file dropped anywhere on a slot uploads it. -->
+    <UserControl.Resources>
+        <!-- A slot's mode: Nuzka sound / My file / Off -->
+        <DataTemplate x:Key="ModeSwitch">
+            <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" Content="{svc:T Sound.Mode.nuzka}" IsChecked="{Binding IsNuzka, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{svc:T Sound.Mode.file}" IsChecked="{Binding IsFile, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{svc:T Sound.Mode.off}" IsChecked="{Binding IsOff, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- ▶ plays it here only (WPF MediaPlayer): it proves the file plays on Windows, not in OBS -->
+        <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource ShellButton}">
+            <Setter Property="Width" Value="{DynamicResource ButtonHeightSmall}"/>
+            <Setter Property="Height" Value="{DynamicResource ButtonHeightSmall}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
+            <Setter Property="Content" Value="&#xE768;"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="ToolTip" Value="{svc:T Sound.PlayTip}"/>
+            <Setter Property="AutomationProperties.Name" Value="{svc:T Sound.Play}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="{DynamicResource PagePadding}">
+            <Button Style="{StaticResource ShellLinkButton}" Content="{svc:T Sound.Back}" Command="{Binding BackCommand}" HorizontalAlignment="Left"/>
+
+            <!-- Title; Use Nuzka sounds (and Pro's folder buttons) on the right -->
+            <DockPanel Margin="{DynamicResource GapTopSmall}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.OpenFolder}" ToolTip="{svc:T Sound.OpenFolderTip}"
+                            Command="{Binding OpenFolderCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.Reload}" ToolTip="{svc:T Sound.ReloadTip}"
+                            Command="{Binding ReloadCommand}" Margin="0,0,10,0"
+                            Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource ShellPrimaryButton}" Content="{svc:T Sound.UseNuzka}" ToolTip="{svc:T Sound.UseNuzkaTip}"
+                            Command="{Binding UseNuzkaCommand}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource ShellTitle}" Text="{svc:T Sound.Title}"/>
+                    <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Hint}"
+                               TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- The verdict, from the OBS page's own report: green when working, amber otherwise (never colour alone: the text says it) -->
+            <Border Margin="{DynamicResource GapTop}" CornerRadius="{DynamicResource CardRadius}" Padding="{DynamicResource CardPadding}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{StaticResource WarningSoftBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource OkSoftBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.Check}" ToolTip="{svc:T Sound.CheckTip}"
+                            Command="{Binding CheckCommand}" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                    <Ellipse Width="10" Height="10" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource WarningBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource OkBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource ShellText}" Text="{Binding VerdictText}" TextWrapping="Wrap" TextTrimming="None"/>
+                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{Binding VerdictDetail}"
+                                   TextWrapping="Wrap" TextTrimming="None" Visibility="{Binding HasVerdictDetail, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Easy: a card per slot, three to a row -->
+            <ItemsControl ItemsSource="{Binding Slots}" Focusable="False" Margin="0,18,-18,0"
+                          Visibility="{Binding Shell.IsEasy, Converter={StaticResource BoolToVis}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource TileGutter}" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource ShellCardHeading}" Text="{Binding Title}"/>
+                                <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{Binding Note}"/>
+                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ModeSwitch}" Margin="{DynamicResource GapTopSmall}"/>
+
+                                <!-- The file that plays -->
+                                <Border Background="{StaticResource Surface2Brush}" CornerRadius="{DynamicResource TileRadius}" Padding="12,10"
+                                        Margin="{DynamicResource GapTopSmall}" Visibility="{Binding ShowFile, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Left" Style="{StaticResource PlayButton}" Command="{Binding PlayCommand}" Margin="0,0,12,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource ShellText}" FontWeight="Medium" Text="{Binding FileName}"/>
+                                            <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{Binding FileNote}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- An empty "my file" slot: drop here or click to choose -->
+                                <Button Margin="{DynamicResource GapTopSmall}" Command="{Binding ChooseCommand}" Cursor="Hand" Focusable="True"
+                                        AutomationProperties.Name="{svc:T Sound.Drop}" Visibility="{Binding ShowDrop, Converter={StaticResource BoolToVis}}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid Background="Transparent" Height="96">
+                                                <Rectangle Stroke="{StaticResource BorderStrongBrush}" StrokeThickness="1.5" StrokeDashArray="4 3" RadiusX="12" RadiusY="12"/>
+                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Drop}" HorizontalAlignment="Center"/>
+                                                    <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.DropHint}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <DockPanel Margin="{DynamicResource GapTopSmall}">
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource ShellLabel}" Text="{svc:T Sound.Volume}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellLabel}" Text="{Binding VolumeText}" Width="40" TextAlignment="Right" VerticalAlignment="Center"/>
+                                    <Slider Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}" VerticalAlignment="Center"
+                                            AutomationProperties.Name="{svc:T Sound.Volume}"/>
+                                </DockPanel>
+                                <UniformGrid Columns="2" Margin="{DynamicResource GapTopSmall}">
+                                    <Button Style="{StaticResource ShellGhostButton}" Foreground="{StaticResource TextBrush}" Content="{svc:T Sound.Test}"
+                                            ToolTip="{svc:T Sound.TestTip}" Command="{Binding TestCommand}" Margin="0,0,5,0"/>
+                                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.Remove}" ToolTip="{svc:T Sound.RemoveTip}"
+                                            Command="{Binding RemoveCommand}" Margin="5,0,0,0"
+                                            Visibility="{Binding HasUserFile, Converter={StaticResource BoolToVis}}"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Pro: a slot table -->
+            <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                    Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding Slots}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="{DynamicResource RowPadding}"
+                                    Background="Transparent" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="80"/>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ShellText}" FontWeight="Medium" Text="{Binding Title}"/>
+                                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{Binding Note}"/>
+                                    </StackPanel>
+                                    <ContentPresenter Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource ModeSwitch}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource ShellText}" Text="{Binding FileName}" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontLabel}"/>
+                                    <Border Grid.Column="3" Style="{StaticResource ShellChip}">
+                                        <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding SourceChip}"/>
+                                    </Border>
+                                    <DockPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellLabel}" Text="{Binding VolumeText}" Width="38" TextAlignment="Right"/>
+                                        <Slider Minimum="0" Maximum="100" Value="{Binding Volume, Mode=TwoWay}" VerticalAlignment="Center"
+                                                AutomationProperties.Name="{svc:T Sound.Volume}"/>
+                                    </DockPanel>
+                                    <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource PlayButton}" Command="{Binding PlayCommand}" Margin="0,0,6,0"/>
+                                        <Button Style="{StaticResource ShellGhostButton}" Foreground="{StaticResource TextBrush}" Content="{svc:T Sound.Test}"
+                                                ToolTip="{svc:T Sound.TestTip}" Command="{Binding TestCommand}" Margin="0,0,6,0"/>
+                                        <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.Replace}" Command="{Binding ChooseCommand}" Margin="0,0,6,0"/>
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE711;" Command="{Binding RemoveCommand}"
+                                                ToolTip="{svc:T Sound.RemoveTip}" AutomationProperties.Name="{svc:T Sound.Remove}"
+                                                Visibility="{Binding HasUserFile, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- Which graphic, and the OBS checklist, side by side -->
+            <Grid Margin="{DynamicResource GapTop}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="{DynamicResource BlockGapLength}"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource ShellCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource ShellCardHeading}" Text="{svc:T Sound.GraphicTitle}"/>
+                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.GraphicHint}"
+                                   TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0"/>
+                        <RadioButton GroupName="SoundGraphic" IsChecked="{Binding Is1080, Mode=TwoWay}" Margin="{DynamicResource GapTopSmall}">
+                            <DockPanel Width="380">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.GraphicNote.overlay}"/>
+                                <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Graphic.overlay}"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <RadioButton GroupName="SoundGraphic" IsChecked="{Binding Is1440, Mode=TwoWay}" Margin="0,8,0,0">
+                            <DockPanel Width="380">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.GraphicNote.overlay-1440}"/>
+                                <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Graphic.overlay-1440}"/>
+                            </DockPanel>
+                        </RadioButton>
+                        <!-- Pro: the address with Copy -->
+                        <StackPanel Margin="{DynamicResource GapTopSmall}" Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Link}"/>
+                            <DockPanel Margin="0,4,0,0">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource ShellPrimaryButton}" Height="{DynamicResource ButtonHeightSmall}"
+                                        Content="{svc:T Sound.Copy}" Command="{Binding CopyLinkCommand}" Margin="8,0,0,0"/>
+                                <TextBox Text="{Binding SoundLink, Mode=OneWay}" IsReadOnly="True" VerticalAlignment="Center"
+                                         FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontLabel}"/>
+                            </DockPanel>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.GraphicOld}"
+                                   TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource ShellCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource ShellCardHeading}" Text="{svc:T Sound.ChecklistTitle}"/>
+                        <CheckBox Margin="{DynamicResource GapTopSmall}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Check1}"/>
+                                <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Check1Note}"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Check2}"/>
+                                <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Check2Note}"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.Check3}"/>
+                                <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Check3Note}"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Monitor}"
+                                   TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}"/>
+
+                        <!-- Pro: the sound check, per slot, as the OBS page decoded it -->
+                        <StackPanel Margin="{DynamicResource GapTopSmall}" Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Style="{StaticResource ShellLabel}" FontWeight="Medium" Text="{svc:T Sound.CheckTitle}"/>
+                            <ItemsControl ItemsSource="{Binding CheckLines}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Style="{StaticResource ShellCaption}" Text="{Binding}"/></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

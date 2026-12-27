@@ -83,6 +83,9 @@
             <!-- Title and what to do; Save and Import on the right -->
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <!-- Sound (S1): pick, ban and last-10-seconds sounds, and which graphic plays them -->
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Sound.Open}" Command="{Binding OpenSoundCommand}"
+                            ToolTip="{svc:T Sound.OpenTip}" Margin="0,0,10,0"/>
                     <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Looks.Save}" Command="{Binding SaveLookCommand}"
                             ToolTip="{svc:T Looks.SaveTip}" Margin="0,0,10,0"/>
                     <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Looks.Import}" Command="{Binding ImportLookCommand}"

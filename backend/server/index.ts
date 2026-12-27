@@ -10,13 +10,15 @@ import { Server as SocketServer } from 'socket.io';
 import cors from 'cors';
 
 import { PORT, HOST, CONTROL_TOKEN, PUBLIC_DIR, USER_MEDIA_DIR, OLD_SOUND_DIR } from './config';
-import { attachIo } from './store/live-state';
+import { attachIo, getState } from './store/live-state';
 import { pageRoutes } from './http/pages';
 import { ensureSoundDir, rescueOldSounds, soundFilePath } from './domain/media';
 import { stateRoutes } from './http/api-state';
 import { appInfoRoutes } from './http/api-app-info';
 import { importRoutes } from './http/api-import';
 import { mediaRoutes } from './http/api-media';
+import { soundRoutes } from './http/api-sounds';
+import { registerSoundPage } from './services/sound-pages';
 import { fontFileRoutes } from './http/api-font-files';
 import { tournamentRoutes } from './http/api-tournaments';
 import { teamRoutes } from './http/api-teams';
@@ -101,7 +103,8 @@ export function createApp(): Express {
   // (soundFilePath ใน domain/media.ts) express.static สองโฟลเดอร์ต่อกันทำแบบนั้นไม่ได้:
   // pick.mp3 ของแอพจะชนะ pick.wav ของผู้ใช้ เพราะ overlay ถามหา .mp3 ก่อน
   app.get('/sounds/:file', noSniff, (req, res) => {
-    const file = soundFilePath(req.params.file);
+    // โหมดของแต่ละช่อง (state.sfx.modes) ตัดสินว่าชื่อนี้ได้ไฟล์ของใคร หรือไม่มีเลย
+    const file = soundFilePath(req.params.file, getState().sfx.modes);
     if (!file) {
       res.status(404).end();
       return;
@@ -129,6 +132,7 @@ export function createApp(): Express {
 
   app.use(stateRoutes());
   app.use(mediaRoutes());
+  app.use(soundRoutes());
   app.use(fontFileRoutes());
   app.use(tournamentRoutes());
   app.use(teamRoutes());
@@ -179,6 +183,8 @@ export function createServer(): {
 
   attachIo(io);
   io.on('connection', registerHandlers);
+  // หน้ากราฟิกดราฟต์รายงานตัว (S1): อยู่ใน OBS ไหม OBS โชว์อยู่ไหม เสียงโหลดได้ไหม
+  io.on('connection', registerSoundPage);
 
   // Every overlay learns on connect whether to show the watermark, and again whenever
   // that changes: a key pasted, removed, run out or revoked (docs/PLAN.md §10).

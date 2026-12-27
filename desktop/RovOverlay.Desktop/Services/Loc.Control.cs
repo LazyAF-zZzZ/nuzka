@@ -70,8 +70,8 @@ public sealed partial class Loc
         ["Control.Sound"] = "SOUND EFFECTS",
         ["Control.SoundNote"] = "Levels reach the overlay straight away. TEST plays here, not on stream.",
         ["Control.Test"] = "TEST",
-        ["Control.OpenSounds"] = "Open sounds folder",
-        ["Control.OpenSoundsTip"] = "Put your own pick, ban or timer-warning file here; updates never touch this folder. Any sound you don't add plays Nuzka's own.",
+        ["Control.OpenSounds"] = "Sound setup",
+        ["Control.OpenSoundsTip"] = "Choose each sound (Nuzka's, your own file or off), drop in your files, and pick which graphic plays them.",
 
         ["Control.Undo"] = "UNDO",
         ["Control.SwitchTeams"] = "SWITCH TEAMS",
@@ -172,8 +172,8 @@ public sealed partial class Loc
         ["Control.Sound"] = "เสียงเอฟเฟกต์",
         ["Control.SoundNote"] = "ระดับเสียงถึง overlay ทันที ปุ่มทดสอบดังที่เครื่องนี้ ไม่ออกอากาศ",
         ["Control.Test"] = "ทดสอบ",
-        ["Control.OpenSounds"] = "เปิดโฟลเดอร์เสียง",
-        ["Control.OpenSoundsTip"] = "วางไฟล์ pick, ban หรือ timer-warning ของคุณที่นี่ การอัปเดตไม่แตะโฟลเดอร์นี้ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka",
+        ["Control.OpenSounds"] = "ตั้งค่าเสียง",
+        ["Control.OpenSoundsTip"] = "เลือกแต่ละเสียง (ของ Nuzka ไฟล์ของคุณ หรือปิด) ลากไฟล์มาวาง และเลือกกราฟิกที่เล่นเสียง",
 
         ["Control.Undo"] = "ย้อนกลับ",
         ["Control.SwitchTeams"] = "สลับสองฝั่ง",

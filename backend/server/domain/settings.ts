@@ -380,15 +380,39 @@ export type SfxLevels = Record<SfxKey, number>;
 // เงียบโดยไม่รู้ตัวหาสาเหตุยากกว่าดังเกินไปมาก (บทเรียนจากบั๊ก vol=0)
 export const SFX_DEFAULTS: SfxLevels = { pick: 1, ban: 1, timer: 1 };
 
-export function sanitizeSfx(value: unknown): SfxLevels {
+// โหมดของช่องเสียงแต่ละช่อง (S1): เสียงของ Nuzka, ไฟล์ของฉัน, หรือปิด
+// ช่องที่ไม่เคยเลือกโหมดไม่มีค่าเก็บไว้ ตัดสินตอนอ่าน: มีไฟล์ของผู้ใช้ = 'file' ไม่มี = 'nuzka'
+// (effectiveMode ใน domain/media.ts) ไฟล์ที่ย้ายมาจาก Nuzka 3 หรือกู้มาจากที่เก่าจึงยังดังเหมือนเดิม
+export const SFX_MODES = ['nuzka', 'file', 'off'] as const;
+export type SfxMode = typeof SFX_MODES[number];
+
+// กราฟิกที่มี ?sfx=1 ในลิงก์ที่แอพแจก มีได้อันเดียว ไม่มีค่า = 'overlay' (Draft 1080p)
+// หน้า result ไม่ได้อยู่ในรายการ: มันไม่โหลด overlay-sfx.js และไม่มีดราฟต์ให้เล่นเสียง
+export const SFX_GRAPHICS = ['overlay', 'overlay-1440'] as const;
+export type SfxGraphic = typeof SFX_GRAPHICS[number];
+
+export interface SfxSettings extends SfxLevels {
+  modes?: Partial<Record<SfxKey, SfxMode>>;
+  graphic?: SfxGraphic;
+}
+
+export function sanitizeSfx(value: unknown): SfxSettings {
   const source = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
-  const levels = {} as SfxLevels;
+  const levels = {} as SfxSettings;
   SFX_KEYS.forEach((key) => {
     const n = Number(source[key]);
     // ค่าที่ใช้ไม่ได้ให้ถอยไปที่ค่าเริ่มต้น ไม่ใช่ 0
     // Number(undefined) เป็น NaN ตรงนี้จึงปลอดภัย ต่างจาก Number(null) ที่เป็น 0
     levels[key] = Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : SFX_DEFAULTS[key];
   });
+  const given = (source.modes && typeof source.modes === 'object' ? source.modes : {}) as Record<string, unknown>;
+  const modes: Partial<Record<SfxKey, SfxMode>> = {};
+  SFX_KEYS.forEach((key) => {
+    const mode = given[key];
+    if (SFX_MODES.includes(mode as SfxMode)) modes[key] = mode as SfxMode;
+  });
+  if (Object.keys(modes).length > 0) levels.modes = modes;
+  if (SFX_GRAPHICS.includes(source.graphic as SfxGraphic)) levels.graphic = source.graphic as SfxGraphic;
   return levels;
 }
 

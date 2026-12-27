@@ -107,6 +107,11 @@ Check(OverlayUrls.WithoutSound("http://x/overlay-scene?scene=brb&sfx=1") == "htt
 Check(OverlayUrls.WithoutSound("http://x/o?sfx=1&scene=a&SFX=true#top") == "http://x/o?scene=a#top", "every sfx, any case, hash kept");
 Check(OverlayUrls.WithoutSound("http://x/overlay-team-card?side=red") == "http://x/overlay-team-card?side=red", "no sfx: unchanged");
 Check(OverlayUrls.WithoutSound("http://x/result?sfxx=1") == "http://x/result?sfxx=1", "only the sfx key itself");
+Check(OverlayUrls.WithSound("/overlay", null) == "/overlay?sfx=1", "sound graphic defaults to Overlay 1080p");
+Check(OverlayUrls.WithSound("/overlay-1440", "overlay") == "/overlay-1440", "only the chosen graphic carries sfx");
+Check(OverlayUrls.WithSound("/overlay-1440", "overlay-1440") == "/overlay-1440?sfx=1", "1440p chosen");
+Check(OverlayUrls.WithSound("/overlay-vs?x=1", "overlay") == "/overlay-vs?x=1", "other graphics never carry sfx");
+Check(OverlayUrls.WithSound("/overlay?tournament=t1", "overlay") == "/overlay?tournament=t1&sfx=1", "sfx after a query");
 Check(OverlayUrls.Editor("http://x/overlay?sfx=1", "th", "easy") == "http://x/overlay?edit=1&lang=th&mode=easy", "editor url");
 Check(OverlayUrls.Editor("http://x/overlay-vs", "en", "pro") == "http://x/overlay-vs?edit=1&lang=en&mode=pro", "editor url, no query");
 Check(!OverlayUrls.Editor("http://x/overlay?sfx=1&a=1", "en", "pro").Contains("sfx"), "the editor never carries sfx");

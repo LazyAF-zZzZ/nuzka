@@ -57,6 +57,16 @@ public sealed class AppServices : IAsyncDisposable
             if (change is not null) DataChanged?.Invoke(change);
         });
 
+        // The draft graphics' own reports (S1, backend services/sound-pages.ts): sound on, twice, or none; and whether
+        // any graphic is open inside OBS. Pushed to the data room on every change, read once more on every connect.
+        socket.On("sfxStatus", node =>
+        {
+            SoundStatus? status = null;
+            try { status = node?.Deserialize<SoundStatus>(ApiClient.Json); } catch { /* ignore a malformed push */ }
+            if (status is not null) SetSoundStatus(status);
+        });
+        socket.On("soundsChanged", _ => SoundsChanged?.Invoke());
+
         socket.On("controlError", node => Toasts.Error(J.Str(node?["message"]) ?? "Control error"));
 
         // Sent on every connect and on every change: a key pasted or removed, one that
@@ -78,6 +88,7 @@ public sealed class AppServices : IAsyncDisposable
             _ = socket.EmitAsync("data:join");
             // The overlay editor's font boxes list what is installed here (SystemFonts.cs).
             _ = SystemFonts.SendAsync(Api);
+            _ = ReadSoundStatusAsync();
             ConnectionChanged?.Invoke(true);
         };
         socket.Disconnected += () => ConnectionChanged?.Invoke(false);
@@ -99,6 +110,24 @@ public sealed class AppServices : IAsyncDisposable
     }
 
     public GlobalHotkeyHost? Hotkeys { get; private set; }
+
+    // Null until the server has answered: the On air panel says "Not checked" rather than guess.
+    public SoundStatus? SoundStatus { get; private set; }
+    public event Action<SoundStatus>? SoundStatusChanged;
+    // A sound file or a slot's mode changed (an upload, Remove, a mode, Reload): the Sound screen reads /api/sounds again.
+    public event Action? SoundsChanged;
+
+    private void SetSoundStatus(SoundStatus status)
+    {
+        SoundStatus = status;
+        SoundStatusChanged?.Invoke(status);
+    }
+
+    public async Task ReadSoundStatusAsync()
+    {
+        try { SetSoundStatus(await Api.GetAsync<SoundStatus>("/api/sounds/status")); }
+        catch (Exception) { /* not up yet: the next connect reads it */ }
+    }
 
     // Null until the server has said; the Settings screen shows "waiting" rather than
     // guessing "no key".

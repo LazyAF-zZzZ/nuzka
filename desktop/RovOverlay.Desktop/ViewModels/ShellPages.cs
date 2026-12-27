@@ -72,6 +72,7 @@ public sealed class OnAirPanelViewModel : ObservableObject
             if (connected) _ = LoadAsync();
         };
         services.StateUpdated += ReadShortcuts;
+        services.SoundStatusChanged += _ => OnPropertyChanged(nameof(ObsStatusText));
         UiMode.Changed += () =>
         {
             Rebuild();
@@ -88,9 +89,16 @@ public sealed class OnAirPanelViewModel : ObservableObject
 
     public ShellViewModel Shell => _shell;
 
-    // Until Nuzka can see OBS (obs-websocket, or the graphics reporting from inside OBS), it says so rather than
-    // guess: a green "connected" here would be a lie the operator relies on mid-event.
-    public string ObsStatusText => Loc.T("OnAir.ObsNotChecked");
+    // From the draft graphics' own reports (S1): only a graphic OBS is showing counts. Until one has reported, it says
+    // "Not checked" rather than guess: a green "connected" here would be a lie the operator relies on mid-event.
+    public string ObsStatusText => _services.SoundStatus switch
+    {
+        { State: "on", ObsPages: [var page, ..] } => Loc.F("OnAir.SoundOn", Loc.T("Sound.Graphic." + page.TrimStart('/'))),
+        { State: "double" } => Loc.T("OnAir.SoundDouble"),
+        { GraphicsInObs: true } => Loc.T("OnAir.InObsNoSound"),
+        { BrowserTabs: > 0 } or { Inactive: > 0 } => Loc.T("OnAir.SoundNone"),
+        _ => Loc.T("OnAir.ObsNotChecked")
+    };
 
     public UpNextRow? UpNext { get => _upNext; private set => Set(ref _upNext, value); }
     public ObservableCollection<UpNextRow> ComingUp { get; } = new();
@@ -241,6 +249,11 @@ public sealed class HomeDashboardViewModel : ObservableObject
         services.ConnectionChanged += connected =>
         {
             if (connected) _ = LoadAsync();
+        };
+        // The ring's last step: a graphic reported from inside OBS (S1). Read again only when that is news.
+        services.SoundStatusChanged += status =>
+        {
+            if (status.GraphicsInObs && _setup is { GraphicsInObs: not true }) _ = LoadAsync();
         };
         Loc.Instance.Changed += NotifyAll;
         _ = LoadAsync();
@@ -465,7 +478,8 @@ public sealed record ResultRow(string First, string Second, int FirstWins, int S
     }
 }
 
-// GET /api/setup (backend services/demo.ts). GraphicsInObs is null until the graphics report from inside OBS.
+// GET /api/setup (backend services/demo.ts). GraphicsInObs is null until a draft graphic has reported from inside OBS
+// (S1), then true for good (setup.json remembers it).
 public sealed record SetupReply(bool EventMade, bool TeamsAdded, bool LookPicked, bool? GraphicsInObs, DemoInfo? Demo);
 public sealed record DemoInfo(string TournamentId, string Name, int Teams);
 
