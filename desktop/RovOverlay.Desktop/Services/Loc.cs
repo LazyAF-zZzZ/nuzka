@@ -40,6 +40,8 @@ public sealed partial class Loc : INotifyPropertyChanged
         foreach (var (key, text) in SupporterTh) Th[key] = text;
         foreach (var (key, text) in BroadcastEn) En[key] = text;
         foreach (var (key, text) in BroadcastTh) Th[key] = text;
+        foreach (var (key, text) in Nuzka4En) En[key] = text;
+        foreach (var (key, text) in Nuzka4Th) Th[key] = text;
     }
 
     private string _language = "th";
@@ -167,14 +169,14 @@ public sealed partial class Loc : INotifyPropertyChanged
 
         ["Startup.Title"] = "Starting the server…",
         ["Error.Title"] = "The server isn't running",
-        ["Error.PortBusy"] = "Port {0} is already used by another program, most likely ROV Overlay Tool v2. Close it, then press Retry.",
+        ["Error.PortBusy"] = "Port {0} is already used by another program. Close it, then press Retry.",
         ["Error.NoBackend"] = "The backend folder is missing next to the app.",
         ["Error.NotBuilt"] = "The backend hasn't been built yet. Run  npm run build  in:\n{0}",
         ["Error.NoNode"] = "Node.js wasn't found. Install Node.js 22.5 or newer, or put node.exe in backend\\runtime.",
         ["Error.Crashed"] = "The server stopped while starting. The last lines it wrote:",
         ["Error.Timeout"] = "The server didn't answer within 20 seconds.",
         ["Error.Exited"] = "The server stopped. The overlays in OBS are offline until it runs again.",
-        ["App.AlreadyOpen"] = "Nuzka is already open."
+        ["App.AlreadyOpen"] = "Nuzka 4 is already open."
     };
 
     private static readonly Dictionary<string, string> Th = new()
@@ -274,14 +276,14 @@ public sealed partial class Loc : INotifyPropertyChanged
 
         ["Startup.Title"] = "กำลังเปิดเซิร์ฟเวอร์…",
         ["Error.Title"] = "เซิร์ฟเวอร์ไม่ทำงาน",
-        ["Error.PortBusy"] = "พอร์ต {0} ถูกโปรแกรมอื่นใช้อยู่ น่าจะเป็น ROV Overlay Tool เวอร์ชัน 2 ปิดโปรแกรมนั้นก่อนแล้วกดลองใหม่",
+        ["Error.PortBusy"] = "พอร์ต {0} ถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมนั้นก่อนแล้วกดลองใหม่",
         ["Error.NoBackend"] = "ไม่พบโฟลเดอร์ backend ข้างตัวแอป",
         ["Error.NotBuilt"] = "ยังไม่ได้ build backend รัน  npm run build  ในโฟลเดอร์:\n{0}",
         ["Error.NoNode"] = "ไม่พบ Node.js ติดตั้ง Node.js 22.5 ขึ้นไป หรือวาง node.exe ไว้ใน backend\\runtime",
         ["Error.Crashed"] = "เซิร์ฟเวอร์หยุดทำงานระหว่างเปิด บรรทัดสุดท้ายที่มันเขียนไว้:",
         ["Error.Timeout"] = "เซิร์ฟเวอร์ไม่ตอบภายใน 20 วินาที",
         ["Error.Exited"] = "เซิร์ฟเวอร์หยุดทำงาน overlay ใน OBS จะดับจนกว่าจะเปิดใหม่",
-        ["App.AlreadyOpen"] = "Nuzka เปิดอยู่แล้ว"
+        ["App.AlreadyOpen"] = "Nuzka 4 เปิดอยู่แล้ว"
     };
 }
 

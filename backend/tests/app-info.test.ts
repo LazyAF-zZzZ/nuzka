@@ -28,7 +28,7 @@ test('/api/app-info names the v3 backend and where its data lives', async () => 
     const body = await res.json() as { app: string; version: string; dataDir: string; mediaDir: string };
     const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')) as { version: string };
 
-    assert.strictEqual(body.app, 'rov-overlay-v3');
+    assert.strictEqual(body.app, 'nuzka-4');
     assert.strictEqual(body.version, pkg.version);
     assert.strictEqual(body.dataDir, path.join(TMP, 'data'));
     assert.strictEqual(body.mediaDir, path.join(TMP, 'media'));

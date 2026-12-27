@@ -25,7 +25,8 @@ export const APP_VERSION = ((): string => {
   }
 })();
 
-export const PORT = Number(process.env.PORT) || 3000;
+// 3100, not Nuzka 3's 3000, so both apps can run at once (Nuzka 4 is a separate app).
+export const PORT = Number(process.env.PORT) || 3100;
 export const HOST = process.env.HOST || '127.0.0.1';
 export const CONTROL_TOKEN = process.env.CONTROL_TOKEN || '';
 
@@ -60,7 +61,7 @@ export const HERO_IMAGE_DIR = path.join(PUBLIC_DIR, 'images', 'heroes');
 // เดิมไฟล์ของผู้ใช้อยู่ใน public/images/sounds ซึ่งในตัวที่ติดตั้งแล้วอยู่ในโฟลเดอร์ current
 // ของ Velopack และการอัปเดตทุกครั้งเปลี่ยน current ทั้งโฟลเดอร์ เสียงที่ผู้ใช้เอามาวางจึงหายทุกรอบ
 // (docs/PLAN.md "Fix planned: sounds lost on update") แอพเดสก์ท็อปจึงตั้ง ROV_USER_SOUND_DIR
-// เป็น %APPDATA%\RovOverlayTool3\sounds ซึ่งการอัปเดตไม่แตะ
+// เป็น %APPDATA%\Nuzka4\sounds ซึ่งการอัปเดตไม่แตะ (Nuzka 3: %APPDATA%\RovOverlayTool3\sounds)
 // รันจาก source (ไม่ได้ตั้ง env) ใช้ public/images/sounds ตามเดิม
 // เทสต์ต้องตั้งให้ชี้โฟลเดอร์ชั่วคราว ไม่งั้นจะไปเจอไฟล์จริงของคนที่กำลังพัฒนาอยู่
 export const USER_SOUND_DIR = process.env.ROV_USER_SOUND_DIR || path.join(PUBLIC_DIR, 'images', 'sounds');

@@ -12,7 +12,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { USER_MEDIA_DIR, USER_SOUND_DIR, SHIPPED_SOUND_DIR, OLD_SOUND_DIR } from '../config';
+import { PORT, USER_MEDIA_DIR, USER_SOUND_DIR, SHIPPED_SOUND_DIR, OLD_SOUND_DIR } from '../config';
 
 // ชื่อไฟล์เสียงที่ overlay มองหา ตายตัวสามชื่อ ตรงกับตารางใน public/js/overlay-sfx.js
 // ผู้ใช้เอาไฟล์มาวางเอง ไม่มีหน้าอัปโหลด จึงต้องมีที่เดียวที่บอกว่าชื่ออะไรบ้าง
@@ -59,7 +59,7 @@ const SOUND_README = [
   'Then add ?sfx=1 to the end of the browser source URL of the ONE source',
   'that should have sound, and restart / refresh that source:',
   '',
-  '    http://127.0.0.1:3000/overlay?sfx=1',
+  `    http://127.0.0.1:${PORT}/overlay?sfx=1`,
   '',
   'In OBS: source Properties -> tick "Control audio via OBS" so viewers hear it,',
   'and leave "Shutdown source when not visible" unticked. The overlay has to stay',
@@ -74,7 +74,7 @@ const SOUND_README = [
   'If you get no sound, open the sound check page - it tells you which of the',
   'three possible causes it is, and whether each sound is yours or Nuzka\'s:',
   '',
-  '    http://127.0.0.1:3000/sfx-test',
+  `    http://127.0.0.1:${PORT}/sfx-test`,
   '',
   'Open that same page as a browser source INSIDE OBS to test what OBS itself',
   'can do. It prints the verdict on screen, because OBS has no console.',

@@ -10,6 +10,7 @@ import { readBackup, summarise } from '../domain/backup';
 import { getStores } from '../store/index';
 import { requireControl } from './auth';
 import { notifyData } from '../services/sync';
+import { findNuzka3, lastImport, mergeImport, prepareImport } from '../services/nuzka3-import';
 
 export function importRoutes(): Router {
   const router = express.Router();
@@ -79,6 +80,41 @@ export function importRoutes(): Router {
     notifyData({ topic: 'teams' });
     notifyData({ topic: 'tournaments' });
     res.json({ ok: true, source: found.source, summary: summarise(checked.file), report });
+  });
+
+  // Nuzka 3 (services/nuzka3-import.ts). Prepare copies Nuzka 3's files and says what they hold;
+  // a fill then happens at the next start (the desktop app restarts the server with
+  // ROV_RESTORE_POINT=import-nuzka3-<id>), a merge happens here. Undo is a restart too.
+  router.get('/api/import/nuzka3', requireControl, (_req, res) => {
+    res.json({ found: findNuzka3(), last: lastImport() });
+  });
+
+  router.post('/api/import/nuzka3/prepare', requireControl, (req, res) => {
+    const body = (req.body || {}) as { path?: unknown; installDir?: unknown };
+    const source = typeof body.path === 'string' && body.path ? body.path : findNuzka3();
+    if (!source) {
+      res.status(404).json({ error: 'No Nuzka 3 data found on this computer' });
+      return;
+    }
+    const result = prepareImport(source, typeof body.installDir === 'string' && body.installDir ? body.installDir : null);
+    if (result.error !== undefined) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.json(result);
+  });
+
+  router.post('/api/import/nuzka3/merge', requireControl, (req, res) => {
+    const id = typeof req.body?.id === 'string' ? req.body.id : '';
+    try {
+      const done = mergeImport(id);
+      notifyData({ topic: 'teams' });
+      notifyData({ topic: 'tournaments' });
+      notifyData({ topic: 'fonts' });
+      res.json({ ok: true, ...done });
+    } catch (error) {
+      res.status(400).json({ error: (error as Error).message });
+    }
   });
 
   return router;

@@ -47,6 +47,9 @@ namespace NuzkaSetup
         readonly bool preview;
         string version = "";
         string installDir;
+        // Which app this Setup installs, from build-setup.ps1 (the "identity" resource): pack id,
+        // exe and name. Nuzka 4 must never default to, or launch from, Nuzka 3's folder.
+        string packId = "Nuzka4", mainExe = "Nuzka4.exe", appName = "Nuzka 4";
         int page; // 0 welcome, 1 licence, 2 destination, 3 installing, 4 finish
         bool installing;
         bool succeeded;
@@ -68,10 +71,12 @@ namespace NuzkaSetup
             int.TryParse(ArgValue(args, "--page"), out startPage);
 
             version = ReadResource("version").Trim();
+            string[] identity = (ReadResource("identity") ?? "").Trim().Split('|');
+            if (identity.Length == 3) { packId = identity[0]; mainExe = identity[1]; appName = identity[2]; }
             installDir = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RovOverlayTool3");
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), packId);
 
-            Title = "Nuzka " + version + " Setup";
+            Title = appName + " " + version + " Setup";
             Width = 616; Height = 494;
             ResizeMode = ResizeMode.NoResize;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -215,10 +220,10 @@ namespace NuzkaSetup
 
         void PageWelcome()
         {
-            title.Text = "Welcome to Nuzka";
-            subtitle.Text = "This will install Nuzka " + version + " on your computer.";
+            title.Text = "Welcome to " + appName;
+            subtitle.Text = "This will install " + appName + " " + version + " on your computer.";
             next.Content = "Next";
-            var t = Note("Nuzka runs your tournament and sends the pick/ban overlays to OBS.\n\n"
+            var t = Note(appName + " runs your tournament and sends the pick/ban overlays to OBS.\n\n"
                 + "It installs just for you, so Windows will not ask for administrator rights, and it keeps itself up to date.\n\n"
                 + "Click Next to continue.");
             t.Margin = new Thickness(14, 34, 0, 0);
@@ -287,14 +292,14 @@ namespace NuzkaSetup
         void PageDestination()
         {
             title.Text = "Select Destination Location";
-            subtitle.Text = "Where should Nuzka be installed?";
+            subtitle.Text = "Where should " + appName + " be installed?";
             next.Content = "Install";
 
             var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 30, 0, 0) };
 
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0) };
             row.Children.Add(FolderGlyph());
-            var line = Note("Setup will install Nuzka into the following folder.");
+            var line = Note("Setup will install " + appName + " into the following folder.");
             line.Margin = new Thickness(26, 0, 0, 0);
             line.VerticalAlignment = VerticalAlignment.Center;
             row.Children.Add(line);
@@ -346,7 +351,7 @@ namespace NuzkaSetup
         void PageInstalling()
         {
             title.Text = "Installing";
-            subtitle.Text = "Please wait while Setup installs Nuzka on your computer.";
+            subtitle.Text = "Please wait while Setup installs " + appName + " on your computer.";
             back.Visibility = Visibility.Hidden;
             next.IsEnabled = false;
             next.Content = "Next";
@@ -358,7 +363,7 @@ namespace NuzkaSetup
             sp.Children.Add(status);
             bar = new ProgressBar { Height = 14, IsIndeterminate = true, Foreground = Accent, Background = Frozen(new SolidColorBrush(Color.FromArgb(0x99, 0x10, 0x12, 0x1C))), BorderBrush = Frozen(new SolidColorBrush(Color.FromRgb(0x3A, 0x3E, 0x56))) };
             sp.Children.Add(bar);
-            var small = Note("This takes about a minute. Nuzka is installed to " + installDir);
+            var small = Note("This takes about a minute. " + appName + " is installed to " + installDir);
             small.Margin = new Thickness(0, 10, 0, 0);
             small.Foreground = Frozen(new SolidColorBrush(Color.FromRgb(0x9A, 0x9E, 0xB4)));
             sp.Children.Add(small);
@@ -374,17 +379,17 @@ namespace NuzkaSetup
             if (succeeded)
             {
                 title.Text = "Setup is complete";
-                subtitle.Text = "Nuzka has been installed on your computer.";
+                subtitle.Text = appName + " has been installed on your computer.";
                 var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(14, 34, 0, 0) };
-                sp.Children.Add(Note("A shortcut was added to your desktop and Start menu. Nuzka checks for updates by itself and tells you when one is ready."));
-                launch = new CheckBox { Content = "Launch Nuzka", IsChecked = true, Foreground = Ink, Margin = new Thickness(0, 24, 0, 0) };
+                sp.Children.Add(Note("A shortcut was added to your desktop and Start menu. " + appName + " checks for updates by itself and tells you when one is ready."));
+                launch = new CheckBox { Content = "Launch " + appName, IsChecked = true, Foreground = Ink, Margin = new Thickness(0, 24, 0, 0) };
                 sp.Children.Add(launch);
                 body.Children.Add(sp);
             }
             else
             {
                 title.Text = "Setup could not finish";
-                subtitle.Text = "Nuzka was not installed.";
+                subtitle.Text = appName + " was not installed.";
                 var t = Note(failure ?? "Something went wrong.");
                 t.Margin = new Thickness(14, 34, 0, 0);
                 t.VerticalAlignment = VerticalAlignment.Top;
@@ -416,7 +421,7 @@ namespace NuzkaSetup
         {
             using (var d = new System.Windows.Forms.FolderBrowserDialog())
             {
-                d.Description = "Select the folder Nuzka should be installed in.";
+                d.Description = "Select the folder " + appName + " should be installed in.";
                 d.ShowNewFolderButton = true;
                 try { if (Directory.Exists(installDir)) d.SelectedPath = installDir; } catch (Exception) { }
                 if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK)
@@ -434,7 +439,11 @@ namespace NuzkaSetup
                 string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
                 string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
                 if (full.StartsWith(pf, StringComparison.OrdinalIgnoreCase) || full.StartsWith(pf86, StringComparison.OrdinalIgnoreCase))
-                    return "Nuzka installs just for you and updates itself, so it cannot live in Program Files. Pick a folder you own, such as the default.";
+                    return appName + " installs just for you and updates itself, so it cannot live in Program Files. Pick a folder you own, such as the default.";
+                // Velopack keeps Update.exe in the install root: one without our exe is another app's
+                // install (Nuzka 3's, say), and installing over it would break that app.
+                if (File.Exists(System.IO.Path.Combine(full, "Update.exe")) && !File.Exists(System.IO.Path.Combine(full, "current", mainExe)))
+                    return "That folder holds another app. Pick a different folder, such as the default.";
                 Directory.CreateDirectory(full);
                 string probe = System.IO.Path.Combine(full, ".nuzka-write-test");
                 File.WriteAllText(probe, "x");
@@ -488,7 +497,7 @@ namespace NuzkaSetup
                     using (var p = Process.Start(psi))
                     {
                         p.WaitForExit();
-                        if (p.ExitCode != 0) err = "The installer stopped with code " + p.ExitCode + ". Close Nuzka if it is running and try again.";
+                        if (p.ExitCode != 0) err = "The installer stopped with code " + p.ExitCode + ". Close " + appName + " if it is running and try again.";
                     }
                     try { File.Delete(exe); } catch (Exception) { }
                 }
@@ -538,7 +547,7 @@ namespace NuzkaSetup
         {
             try
             {
-                string exe = System.IO.Path.Combine(installDir, "current", "RovOverlayTool.exe");
+                string exe = System.IO.Path.Combine(installDir, "current", mainExe);
                 if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(exe) });
             }
             catch (Exception) { }
@@ -549,7 +558,7 @@ namespace NuzkaSetup
             if (installing) { e.Cancel = true; return; }
             if (page < 3 && !preview && Snapshotting == false)
             {
-                var r = MessageBox.Show(this, "Setup is not complete. If you exit now, Nuzka will not be installed.\n\nExit Setup?", "Exit Setup", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                var r = MessageBox.Show(this, "Setup is not complete. If you exit now, " + appName + " will not be installed.\n\nExit Setup?", "Exit Setup", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (r != MessageBoxResult.Yes) e.Cancel = true;
             }
         }

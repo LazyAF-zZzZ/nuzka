@@ -25,10 +25,10 @@ public partial class App : Application
         // One operator app per machine: two would fight over the same backend and port.
         // Snapshot runs (a development aid, see StartupArgs) use their own name so they
         // can run beside an open app.
-        _singleInstance = new Mutex(true, args.SnapshotPath is null ? "RovOverlayTool3.Desktop" : "RovOverlayTool3.Snapshot", out var first);
+        _singleInstance = new Mutex(true, args.SnapshotPath is null ? "Nuzka4.Desktop" : "Nuzka4.Snapshot", out var first);
         if (!first)
         {
-            MessageBox.Show(Loc.T("App.AlreadyOpen"), "Nuzka", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Loc.T("App.AlreadyOpen"), "Nuzka 4", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
@@ -93,10 +93,17 @@ public partial class App : Application
             settings.Save();
         }
 
+        // Nuzka 3 open too: Windows gives each hotkey to whichever app took it first, so ask before
+        // this app registers its own. Never closed from here (a kill skips Nuzka 3's shutdown backup).
+        if (args.SnapshotPath is null) Nuzka3Import.AskToCloseNuzka3("N3.OpenHotkeys");
+
         await shell.StartAsync();
 
         // The backend's start check found the data damaged or shrunk: offer to go back (B1).
         if (args.SnapshotPath is null) await DataSafety.CheckAtStartAsync(_services, () => shell.NavigateTo("Settings"));
+
+        // First run next to Nuzka 3: offer to bring its events across (once).
+        if (args.SnapshotPath is null && _services.Backend.Info is not null) await Nuzka3Import.OfferAtFirstRunAsync(_services, shell);
 
         if (args.SnapshotPath is not null)
         {
@@ -147,7 +154,7 @@ public partial class App : Application
         // early, and a crash handler must not depend on what may have crashed.
         MessageBox.Show(
             $"Nuzka could not start.\nเปิดโปรแกรมไม่สำเร็จ\n\n{error.Message}\n\n{path}",
-            "Nuzka", MessageBoxButton.OK, MessageBoxImage.Error);
+            "Nuzka 4", MessageBoxButton.OK, MessageBoxImage.Error);
         Shutdown();
     }
 

@@ -7,11 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <RootNamespace>RovOverlay.Desktop</RootNamespace>
-    <AssemblyName>RovOverlayTool</AssemblyName>
+    <!-- Nuzka4.exe, not Nuzka 3's RovOverlayTool.exe: a by-name kill of one must never close the other. -->
+    <AssemblyName>Nuzka4</AssemblyName>
     <!-- Velopack must run before any window: see Program.cs. WPF also generates a Main
          from App.xaml, and this is what picks ours over it. -->
     <StartupObject>RovOverlay.Desktop.Program</StartupObject>
-    <Product>Nuzka</Product>
+    <Product>Nuzka 4</Product>
     <Version>3.4.1</Version>
     <ApplicationIcon>..\..\backend\public\images\app-icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

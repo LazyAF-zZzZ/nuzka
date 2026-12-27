@@ -8,11 +8,11 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-27: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-27: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **553 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **558 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
@@ -230,8 +230,8 @@ Settled with the user on 2026-09-11. Do not re-litigate.
 
 ```
 ┌──────────────────────────────┐        HTTP + Socket.IO        ┌──────────────────────────┐
-│ desktop/  RovOverlayTool.exe │ ─────────────────────────────▶ │ backend/  node server.js │
-│ WPF, .NET 10                 │   127.0.0.1:3000               │ Express, Socket.IO       │
+│ desktop/  Nuzka4.exe         │ ─────────────────────────────▶ │ backend/  node server.js │
+│ WPF, .NET 10                 │   127.0.0.1:3100               │ Express, Socket.IO       │
 │ operator screens             │ ◀── stateUpdate, dataChanged ── │ node:sqlite, state.json  │
 └──────────────┬───────────────┘                                └────────────┬─────────────┘
                │ starts, owns, stops (stdin pipe + job object)               │ serves
@@ -247,7 +247,7 @@ client of the same API the HTML pages use.
 
 **Process model** (`desktop/.../Services/BackendHost.cs`):
 
-1. Probe `GET /api/app-info`. If a **v3** backend answers, attach to it (this is how
+1. Probe `GET /api/app-info`. If a backend with this app's id (`nuzka-4`) **and** its data folder answers, attach to it (this is how
    `npm run dev` works during development). Settings shows "attached".
 2. If anything else holds the port (almost always v2), **refuse** with a clear message.
    `/api/app-info` exists only in v3, which is what makes the check trustworthy.
@@ -257,18 +257,18 @@ client of the same API the HTML pages use.
    debounced `state.json` write, closes SQLite and exits (tested in
    `tests/lifecycle.test.ts`). Kill only if it has not gone after 3 s.
 5. **Crash safety:** the child is in a Windows job object with `KILL_ON_JOB_CLOSE`, so
-   it can never outlive the app and squat on port 3000.
+   it can never outlive the app and squat on its port.
 
 **Where node comes from:** `backend/runtime/node.exe` if present (the packaged app),
 otherwise `node` on PATH (development). Node must be 22.5+ for `node:sqlite`.
 
-**Data:** `%APPDATA%\RovOverlayTool3\` holds `data\` (tournament.db, state.json),
-`media\` (logos, skins) and `settings.json` (language, port). It is separate from
-v2's `%APPDATA%\ROV Overlay Tool\`, which v3 never reads on its own, and from the
-install folder, which the updater replaces wholesale.
+**Data:** `%APPDATA%\Nuzka4\` holds `data\` (tournament.db, state.json),
+`media\` (logos, skins), `sounds\` and `settings.json` (language, port). It is separate from
+Nuzka 3's `%APPDATA%\RovOverlayTool3\` (read only by the import the operator asks for), from
+v2's `%APPDATA%\ROV Overlay Tool\`, and from the install folder, which the updater replaces wholesale.
 
-**Port:** 3000 by default, so existing OBS scenes keep working. v2 and v3 cannot run
-at the same time on it.
+**Port:** 3100 by default, so Nuzka 4 and Nuzka 3 (3000) can run at once. OBS sources need the new
+addresses; the import lists them with Copy buttons.
 
 ## 3. Desktop app conventions
 
@@ -398,10 +398,15 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D2 | **Nuzka 4 as its own app**: own pack id, exe, data folder, port 3100, backend id, mutexes, icon, channels and release repo; Bring my events from Nuzka 3 with undo ("Nuzka 4: its own app, and the Nuzka 3 import" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/nuzka3-import.test.ts`; a local 4.0.0-beta.1 Setup built, **not yet installed by the user**; the release repo is **not created** (waits for the user) |
 | D1 | **Data safety**: start copies, copy before migrations, newer database refused, start check, Go back, design in backups, timeline ("Data safety" at the end) | **done 2026-12-27, UNRELEASED**, version not bumped. 13 tests in `tests/data-safety.test.ts`; the start question and Go back from the window are **not yet clicked through by the user** |
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
+
+- **Nuzka 4's release repo does not exist yet** (2026-12-27). `UpdateService.RepoUrl` names `LazyAF-zZzZ/nuzka4`
+  (proposed, not confirmed by the user). Creating it, uploading a beta and the update checks in both apps wait for
+  the user's yes. See "Nuzka 4: its own app, and the Nuzka 3 import" at the end.
 
 - **Image parts and groups need the user's eyes in OBS** (2026-12-07). Checked in the Browser pane only. Not built
   on purpose: one picture repeated on every pick card (card frames stay in the front plate), entrance/loop effects
@@ -931,6 +936,10 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
 
 ## 9. Traps already paid for
 
+- **`live-state` reads `state.json` when it is first required, long before `start()`** (2026-12-27). Swapping
+  `state.json` underneath it at start (the Nuzka 3 import, its undo) changes nothing in memory, and the next save
+  writes the old state back. Anything that swaps it must reload it through `sanitizeState` (`reloadState` in
+  `services/nuzka3-import.ts`).
 - **`--ov-font-*` is always set, so it cannot tell you whether the operator picked a font** (2026-10-01).
   `overlay-fonts.js` writes the Kanit stack into all four variables on load. A page whose own default face is
   different (Oxanium here) cannot read "unset" from them. `RovBroadcast.applyFontMode` reads `state.fonts`
@@ -2056,3 +2065,66 @@ Written so a loss like 2026-09-28 (§8 "Automatic backups") always ends restorab
 - **Not verified:** the start question and Go back from the window (a `--port` window can't restart a backend, and
   the real app must not be started from the Claude desktop app): the user clicks through them on an installed beta.
   The 20 s update wait against Velopack's own wait for the process is untested.
+
+### Nuzka 4: its own app, and the Nuzka 3 import (2026-12-27, UNRELEASED)
+
+`main` now builds **Nuzka 4**, installed next to Nuzka 3 and never touching it. Nuzka 3 is built from the
+`nuzka-3` branch.
+
+| | Nuzka 3 | Nuzka 4 |
+|---|---|---|
+| Pack id, exe | `RovOverlayTool3`, `RovOverlayTool.exe` | `Nuzka4`, `Nuzka4.exe` (csproj `AssemblyName`, `app.manifest`) |
+| Name, window title | Nuzka | Nuzka 4 |
+| Data, install | `%APPDATA%\RovOverlayTool3`, `%LOCALAPPDATA%\RovOverlayTool3` | `%APPDATA%\Nuzka4` (`AppSettings.Root`), `%LOCALAPPDATA%\Nuzka4` |
+| User sounds | `%APPDATA%\RovOverlayTool3\sounds` | `%APPDATA%\Nuzka4\sounds` (same per-name fallback) |
+| Port | 3000 | 3100 (`AppSettings.DefaultPort`, `PORT` in `config.ts`, the sounds README built from `PORT`, guide, skins README, `backend/.claude/launch.json`) |
+| Backend id | `rov-overlay-v3` | `nuzka-4`; the app attaches only to its own id **and** its own data folder (`BackendHost.SameFolder`; `--port` skips the folder check, it attaches to throwaway folders on purpose) |
+| Mutexes | `RovOverlayTool3.Desktop`, `.Snapshot` | `Nuzka4.Desktop`, `Nuzka4.Snapshot` |
+| Release repo | `LazyAF-zZzZ/nuzka` | `UpdateService.RepoUrl` = `LazyAF-zZzZ/nuzka4` (proposed, **not created**; `pack.ps1` reads the name from there) |
+| Channels | `win`, `beta` | `nuzka4-win`, `nuzka4-beta`; pre-releases always read and `UpdateChannel` defaults to beta until 4.0 (both marked `shortcut:` in code) |
+| Output folder | `releases/` | `releases-4/` (vpk builds deltas from whatever sits in its folder) |
+| Setup | `Nuzka-win-Setup.exe` | `Nuzka4-win-Setup.exe`, `Nuzka4-beta-Setup.exe`; the wizard gets pack id, exe and name from `build-setup.ps1` (an `identity` resource), defaults to `%LOCALAPPDATA%\Nuzka4` and refuses a folder holding another app's `Update.exe` |
+| Icon | the shield | the same with a small coral "4" badge (`app-icon.ico`, every size) |
+| WebView2 data | – | `AppSettings.WebView2Dir` = `%LOCALAPPDATA%\Nuzka4\WebView2`, for the in-app editor |
+
+`smoke.ps1` and `uia.ps1` look for `Nuzka4.exe` and `%APPDATA%\Nuzka4` only; `-FreshLicence` no longer sets
+Nuzka 3's real `settings.json` aside.
+
+**Bring my events from Nuzka 3** (`server/services/nuzka3-import.ts`, `Services/Nuzka3Import.cs`; offered once on
+the first run that finds Nuzka 3, and in Settings → Nuzka 3 with Choose folder… and Undo import):
+
+- **Nuzka 3's folder is only read**, by plain file copies, into `<data>/backups/nuzka3-import/<id>/incoming`. SQLite
+  opens only those copies. The `-shm` is not copied. `settings.json` is never read by the backend; the desktop app
+  copies only the language from it (it holds Nuzka 3's port and update channel). Nuzka 3 must be closed first
+  (its mutex); Nuzka 4 never closes it.
+- **What comes across:** `tournament.db` + `-wal`, `state.json` (design, texts, draft settings, `globalHotkeys`),
+  `draft-themes\`, `supporter.json`, `revoked-keys.json`, `media\team-logos`, `skins`, `fonts`, `layout-images`, and
+  sounds: `sounds\` first, then the old install folder's sound folder (from the `RovOverlayTool3` uninstall key) for
+  names the first lacks; a file byte-for-byte equal to a shipped sound is skipped.
+- **Fill** (Nuzka 4 has no teams and no tournaments): the backend restarts with
+  `ROV_RESTORE_POINT=import-nuzka3-<id>`, the same restart as Go back; before anything opens, today's files move to
+  `<id>/before` and the copies take their place, so the data matches exactly; `state.json` is reloaded through
+  `sanitizeState`. **Merge** (Nuzka 4 has events): live, after a `VACUUM INTO` copy of the database and copies of the
+  folders a merge can write to; teams and tournaments through the same merge restore as the v2 import, themes and
+  fonts it lacks through the backup's own writers, sound names it has no file for, and the supporter key through
+  `saveSupporterKey` (revoked list first) only when it has none. The design and layout pictures are never merged.
+- **Undo import:** a restart with `ROV_RESTORE_POINT=undo-nuzka3-<id>` moves the import's items to `<id>/undone` and
+  puts `<id>/before` back; nothing is deleted. It accepts the lower counts so the start check doesn't call it a loss.
+- Afterwards the app offers the OBS sources list with its Copy buttons (port 3100 now), and remembers
+  `ImportedFromNuzka3` for the Easy/Pro question that comes with the new shell. Slot modes for sounds don't exist
+  yet, so imported sounds are just files in the sounds folder.
+- **Nuzka 3 open at start:** "Nuzka 3 is open. Its hotkeys will drive Nuzka 3, not this app. Please close Nuzka 3."
+  with **I closed it** and **Keep both**, asked before this app registers its hotkeys.
+- Tests: `tests/nuzka3-import.test.ts` (5): a Nuzka 3 folder with its rows in the WAL is found through
+  `ROV_NUZKA3_DIR`; a fill matches table for table and file for file; undo; merge adds only what is missing, a second
+  run adds nothing, undo of a merge; the routes; and the Nuzka 3 folder is byte for byte unchanged (hash and mtime of
+  every file) after each. 558 tests in all.
+- Checked on throwaway backends (port 3918, temp folders): one backend made a "Nuzka 3" folder and was killed; a
+  second, empty one prepared, restarted with the import (3 teams, `db: ok`), restarted with the undo (0 teams), and the
+  source's 5 files were unchanged. Settings → Nuzka 3 rendered with `--snapshot --port 3918`. A local
+  `4.0.0-beta.1` Setup was packed into `releases-4/` (not uploaded).
+- A grep for `3000` outside `cloud/`, `docs/` history and `docs/v2/` finds only timeouts, limits and text that names
+  Nuzka 3's own port.
+- **Not verified:** installing that Setup next to Nuzka 3, the first-run offer, the hotkey message and Undo import
+  clicked in a real window (the user, from Explorer); Nuzka 3 still updating after a Nuzka 4 upload, and a Nuzka 4
+  beta finding the next one (needs the release repo); the registry `InstallLocation` lookup on a real 3.x install.

@@ -1,9 +1,11 @@
 # Builds an installable Nuzka and, optionally, publishes it as the update
 # feed users receive.
 #
-#   .\scripts\pack.ps1 -Version 3.0.0
-#   .\scripts\pack.ps1 -Version 3.0.1-beta.1 -Channel beta
-#   .\scripts\pack.ps1 -Version 3.0.1 -Publish          # uploads to GitHub Releases
+#   .\scripts\pack.ps1 -Version 4.0.0-beta.1 -Channel beta
+#   .\scripts\pack.ps1 -Version 4.0.0-beta.1 -Channel beta -Publish   # uploads to Nuzka 4's release repo
+#
+# This builds Nuzka 4 (pack id Nuzka4, Nuzka4.exe, its own release repo). Nuzka 3 (RovOverlayTool3) is
+# built from the nuzka-3 branch, never from here.
 #
 # What ends up in the bundle: the WPF app (self-contained, so no .NET to install), the
 # Node backend with only its production packages, and node.exe itself. Nothing on the
@@ -20,7 +22,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Version,
     [ValidateSet('stable', 'beta')][string]$Channel = 'stable',
     [switch]$Publish,
-    [string]$RepoUrl = 'https://github.com/LazyAF-zZzZ/nuzka'
+    # Read from UpdateService.RepoUrl, the one place Nuzka 4's release repo is named.
+    [string]$RepoUrl
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,13 +31,21 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $root 'publish'
 $app = Join-Path $stage 'app'
-$releases = Join-Path $root 'releases'
+# Its own folder: vpk builds deltas from whatever packages sit in the output folder, and releases\
+# holds Nuzka 3's.
+$releases = Join-Path $root 'releases-4'
+if (-not $RepoUrl) {
+    $updates = Get-Content (Join-Path $root 'desktop\RovOverlay.Desktop\Services\Updates.cs') -Raw
+    if ($updates -notmatch 'RepoUrl = "([^"]+)"') { throw 'RepoUrl not found in Updates.cs' }
+    $RepoUrl = $Matches[1]
+}
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
 $vpk = Join-Path $env:USERPROFILE '.dotnet\tools\vpk.exe'
 $nodeExe = (Get-Command node).Source
 
-# vpk's own name for the default channel is 'win'; 'beta' is ours.
-$vpkChannel = if ($Channel -eq 'beta') { 'beta' } else { 'win' }
+# Never Nuzka 3's 'win' and 'beta' (UpdateService.StableChannel / BetaChannel), so the apps' feeds never cross.
+$vpkChannel = if ($Channel -eq 'beta') { 'nuzka4-beta' } else { 'nuzka4-win' }
+$friendlyTag = if ($Channel -eq 'beta') { 'beta' } else { 'win' }
 
 # Images the operator uploaded. They live in the same folders as the app's own art, so
 # they are removed by name after the copy rather than filtered during it.
@@ -59,7 +70,7 @@ $operatorPages = @(
     'hotkeys.html'
 )
 
-Write-Host "Nuzka $Version ($Channel)" -ForegroundColor Cyan
+Write-Host "Nuzka 4 $Version ($Channel) -> $RepoUrl" -ForegroundColor Cyan
 
 # --- 1. A clean stage -------------------------------------------------------------
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -159,24 +170,23 @@ else {
 
 Write-Host '  packing…'
 & $vpk pack `
-    --packId RovOverlayTool3 `
+    --packId Nuzka4 `
     --packVersion $Version `
     --packDir $app `
-    --packTitle 'Nuzka' `
+    --packTitle 'Nuzka 4' `
     --packAuthors 'LazyAF' `
-    --mainExe RovOverlayTool.exe `
+    --mainExe Nuzka4.exe `
     --icon (Join-Path $root 'backend\public\images\app-icon.ico') `
     --instLicense (Join-Path $root 'LICENSE.md') `
     --channel $vpkChannel `
     --outputDir $releases @notesArgs
 if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
 
-# Velopack names the installer after the pack id (RovOverlayTool3-<channel>-Setup.exe). The pack id
-# cannot change without cutting every installed copy off from updates, so the download people see
-# is a copy under the app's name. The original stays too: older links point at it.
+# Velopack names the installer after the pack id and channel (Nuzka4-nuzka4-win-Setup.exe). The download
+# people see is a copy under a plain name, Nuzka4-win-Setup.exe or Nuzka4-beta-Setup.exe.
 $friendly = @{
-    "RovOverlayTool3-$vpkChannel-Setup.exe" = "Nuzka-$vpkChannel-Setup.exe"
-    "RovOverlayTool3-$vpkChannel-Portable.zip" = "Nuzka-$vpkChannel-Portable.zip"
+    "Nuzka4-$vpkChannel-Setup.exe" = "Nuzka4-$friendlyTag-Setup.exe"
+    "Nuzka4-$vpkChannel-Portable.zip" = "Nuzka4-$friendlyTag-Portable.zip"
 }
 $friendlyFiles = @()
 foreach ($name in $friendly.Keys) {
@@ -208,7 +218,7 @@ if ($Publish) {
         --channel $vpkChannel `
         --outputDir $releases `
         --tag "v$Version" `
-        --releaseName "Nuzka $Version" `
+        --releaseName "Nuzka 4 $Version" `
         --publish true `
         --pre $preFlag `
         --token $token

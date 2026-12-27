@@ -28,6 +28,10 @@ public static class Dialogs
         return dialog.ShowDialog() == true;
     }
 
+    // A question with two named answers, neither of them Cancel ("I closed it" / "Keep both").
+    public static bool Choose(string title, IEnumerable<string> body, string yesLabel, string noLabel) =>
+        Agree(title, body, yesLabel, noLabel);
+
     // A version has downloaded: what changed, what is about to happen, now or later.
     public static bool AskUpdate(string version, string? notes)
     {

@@ -1,9 +1,9 @@
 # Nuzka — User Guide / คู่มือการใช้งาน
 
 This same guide is inside the app: open it from **GUIDE** in the top bar, or go to
-`http://127.0.0.1:3000/guide` — that copy has a language switch and works offline.
+`http://127.0.0.1:3100/guide` — that copy has a language switch and works offline.
 คู่มือชุดเดียวกันนี้อยู่ในโปรแกรมด้วย กดที่ **GUIDE** บนแถบด้านบน หรือเปิด
-`http://127.0.0.1:3000/guide` มีปุ่มสลับภาษาและใช้งานแบบออฟไลน์ได้
+`http://127.0.0.1:3100/guide` มีปุ่มสลับภาษาและใช้งานแบบออฟไลน์ได้
 
 English first, Thai below it in every section.
 แต่ละหัวข้อมีภาษาอังกฤษก่อน แล้วตามด้วยภาษาไทย
@@ -239,7 +239,7 @@ sources in the scene you are broadcasting, so the overlay must be in *that* scen
 another one. Leave **Shutdown source when not visible** unticked, or OBS stops the page every
 time you switch away. Keep the app window open too — closing it stops the server.
 
-If you hear nothing, open **http://127.0.0.1:3000/sfx-test** — it tells you what is wrong.
+If you hear nothing, open **http://127.0.0.1:3100/sfx-test** — it tells you what is wrong.
 
 **TH**
 
@@ -264,7 +264,7 @@ If you hear nothing, open **http://127.0.0.1:3000/sfx-test** — it tells you wh
 และอย่าติ๊ก **Shutdown source when not visible** ไม่งั้นพอสลับซีนออกไป OBS จะปิดหน้านั้นทิ้ง
 ต้องเปิดหน้าต่างโปรแกรมค้างไว้ด้วย ถ้าปิดโปรแกรม เซิร์ฟเวอร์จะหยุดทำงาน
 
-ถ้าไม่ได้ยินเสียงเลย ให้เปิด **http://127.0.0.1:3000/sfx-test** มันจะบอกว่าติดตรงไหน
+ถ้าไม่ได้ยินเสียงเลย ให้เปิด **http://127.0.0.1:3100/sfx-test** มันจะบอกว่าติดตรงไหน
 
 ---
 
@@ -690,9 +690,9 @@ to set again and are meant to be per-machine.
 
 | What / อะไร | Where / ที่ไหน |
 |---|---|
-| Sounds / เสียง | `%APPDATA%\RovOverlayTool3\sounds` (the **Open sounds folder** button / ปุ่ม **Open sounds folder**) |
-| Teams, tournaments / ทีม ทัวร์นาเมนต์ | `%APPDATA%\RovOverlayTool3\data` |
-| Logos, backgrounds / โลโก้ ภาพพื้นหลัง | `%APPDATA%\RovOverlayTool3\media` |
+| Sounds / เสียง | `%APPDATA%\Nuzka4\sounds` (the **Open sounds folder** button / ปุ่ม **Open sounds folder**) |
+| Teams, tournaments / ทีม ทัวร์นาเมนต์ | `%APPDATA%\Nuzka4\data` |
+| Logos, backgrounds / โลโก้ ภาพพื้นหลัง | `%APPDATA%\Nuzka4\media` |
 
 Back these up by copying the folders. Nothing is stored online.
 สำรองข้อมูลด้วยการก๊อปโฟลเดอร์พวกนี้ไปเก็บไว้ ไม่มีอะไรถูกเก็บบนออนไลน์

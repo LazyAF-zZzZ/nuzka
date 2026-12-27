@@ -10,7 +10,8 @@ import express, { Router } from 'express';
 import { APP_VERSION, DATA_DIR, USER_MEDIA_DIR } from '../config';
 import { dbHealth, goBackOutcome } from '../services/data-safety';
 
-export const APP_ID = 'rov-overlay-v3';
+// Nuzka 3 answers 'rov-overlay-v3'. Different ids keep each desktop app off the other's server.
+export const APP_ID = 'nuzka-4';
 
 export function appInfoRoutes(): Router {
   const router = express.Router();

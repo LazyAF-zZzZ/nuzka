@@ -1,4 +1,4 @@
-# Drives one running Nuzka (RovOverlayTool.exe) process through UI Automation, the way a person would:
+# Drives one running Nuzka 4 (Nuzka4.exe) process through UI Automation, the way a person would:
 # finds a control by the text on it and presses it. Never touches any other process.
 #
 #   -Action click           press the button showing -Text, in the main window (not in a dialog)

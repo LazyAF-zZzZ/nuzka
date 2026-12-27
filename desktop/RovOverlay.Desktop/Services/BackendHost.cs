@@ -24,7 +24,8 @@ public sealed class BackendException(string message) : Exception(message);
 // on the port is refused, never attached to: see /api/app-info in the backend.
 public sealed class BackendHost : IDisposable
 {
-    private const string AppId = "rov-overlay-v3";
+    // Nuzka 3 answers "rov-overlay-v3": this app never attaches to its server.
+    private const string AppId = "nuzka-4";
     private const int LogLines = 400;
     private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(20);
     private static readonly HttpClient Probe = new() { Timeout = TimeSpan.FromMilliseconds(900) };
@@ -77,6 +78,10 @@ public sealed class BackendHost : IDisposable
         if (_process is { HasExited: false } && Info is not null) return;
 
         var existing = await ProbeAsync(ct);
+        // Ours, and on our own data folder: a Nuzka 4 server started on some other folder (a test
+        // copy) is not the operator's. --port attaches to a throwaway folder on purpose.
+        if (existing?.App == AppId && !AttachOnly && !SameFolder(existing.DataDir, AppSettings.DataDir))
+            throw new BackendException(Loc.F("Error.PortBusy", Port));
         if (existing?.App == AppId)
         {
             Info = existing;
@@ -245,6 +250,12 @@ public sealed class BackendHost : IDisposable
         {
             return false;
         }
+    }
+
+    private static bool SameFolder(string? a, string b)
+    {
+        try { return a is not null && string.Equals(Path.GetFullPath(a).TrimEnd('\\'), Path.GetFullPath(b).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase); }
+        catch { return false; }
     }
 
     private static string? FindBackendDir()

@@ -21,7 +21,14 @@ namespace RovOverlay.Desktop.Services;
 // Settings screen says so plainly instead of pretending to check.
 public sealed class UpdateService : ObservableObject, IDisposable
 {
-    public const string RepoUrl = "https://github.com/LazyAF-zZzZ/nuzka";
+    // Nuzka 4's own release repo, the one place its name is written (scripts/pack.ps1 reads it from here).
+    // Not Nuzka 3's LazyAF-zZzZ/nuzka: Velopack reads only a repo's 10 newest releases, so Nuzka 4
+    // betas there would push Nuzka 3's updates out of sight. The code stays in LazyAF-zZzZ/nuzka.
+    public const string RepoUrl = "https://github.com/LazyAF-zZzZ/nuzka4";
+
+    // Never Nuzka 3's "win" and "beta", so the two apps' update files can never cross.
+    public const string StableChannel = "nuzka4-win";
+    public const string BetaChannel = "nuzka4-beta";
 
     // A broadcast day is long. Six hours is often enough to catch a patch, rare enough
     // to be invisible.
@@ -79,8 +86,9 @@ public sealed class UpdateService : ObservableObject, IDisposable
         try
         {
             var beta = _settings.UpdateChannel == "beta";
-            var source = new GithubSource(RepoUrl, null, beta);
-            var manager = new UpdateManager(source, new UpdateOptions { ExplicitChannel = beta ? "beta" : null });
+            // shortcut: pre-releases always read, because every Nuzka 4 release is one until 4.0; pass `beta` at 4.0.
+            var source = new GithubSource(RepoUrl, null, true);
+            var manager = new UpdateManager(source, new UpdateOptions { ExplicitChannel = beta ? BetaChannel : StableChannel });
             return manager.IsInstalled ? manager : null;
         }
         catch

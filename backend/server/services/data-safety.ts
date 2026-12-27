@@ -21,6 +21,7 @@ import { sanitizeState } from '../domain/match';
 import { DESIGN_KEYS } from '../domain/settings';
 import { backupDir, isAutoBackupName, listBackups } from './auto-backup';
 import { loadJson, writeJson } from '../lib/json';
+import { IMPORT_POINT, UNDO_POINT, applyAtStart } from './nuzka3-import';
 
 export type DbStatus = 'none' | 'ok' | 'corrupt' | 'migrationFailed' | 'tooNew' | 'shrunk';
 
@@ -138,13 +139,24 @@ function applyDesign(design: unknown): void {
 // database is filled from it. Only at start, with the database closed.
 export function goBackAtStart(id: string, now = Date.now()): GoBackOutcome {
   lastGoBack = runGoBack(id, now);
-  if (lastGoBack.ok) console.log(`Went back to ${id}; today's files are in backups/db/${lastGoBack.aside ?? '(none)'}`);
+  if (lastGoBack.ok) console.log(`Went back to ${id}; today's files are in ${lastGoBack.aside && /[\\/]/.test(lastGoBack.aside) ? lastGoBack.aside : `backups/db/${lastGoBack.aside ?? '(none)'}`}`);
   else console.warn(`Could not go back to ${id}: ${lastGoBack.error}`);
   return lastGoBack;
 }
 
 function runGoBack(id: string, now: number): GoBackOutcome {
   closeStores();
+  // The Nuzka 3 import (services/nuzka3-import.ts) and its undo use the same restart.
+  if (IMPORT_POINT.test(id) || UNDO_POINT.test(id)) {
+    try {
+      const aside = applyAtStart(id);
+      // An undo lowers the counts on purpose: the start check must not call that a loss.
+      if (UNDO_POINT.test(id)) acceptDatabaseAsItIs();
+      return { id, ok: true, aside };
+    } catch (error) {
+      return { id, ok: false, error: (error as Error).message };
+    }
+  }
   if (COPY_NAME.test(id)) {
     try {
       return { id, ok: true, aside: putCopyInPlace(TOURNAMENT_DB_PATH, id, now) };

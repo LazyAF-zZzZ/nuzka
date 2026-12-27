@@ -1,5 +1,11 @@
 # Nuzka (formerly ROV Overlay Tool v3)
 
+`main` builds **Nuzka 4**, a separate app installed next to Nuzka 3: pack id `Nuzka4`, `Nuzka4.exe`,
+data in `%APPDATA%\Nuzka4`, install in `%LOCALAPPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`,
+releases in its own repo (`UpdateService.RepoUrl`). **Nuzka 3** (pack id `RovOverlayTool3`,
+`RovOverlayTool.exe`, `%APPDATA%\RovOverlayTool3`, port 3000, releases in `LazyAF-zZzZ/nuzka`) is built
+from the `nuzka-3` branch. The safety rules below apply to **both** apps' names.
+
 Native Windows operator app (WPF, .NET 10) in front of v2's Node backend, which still
 serves the HTML overlays to OBS. The design, decisions, status and traps are in
 `docs/PLAN.md`. Read it before starting work.
@@ -17,19 +23,24 @@ with a throwaway backend and `--port`:
 
 ```bash
 ROV_USER_DATA_DIR=<temp>/data ROV_USER_MEDIA_DIR=<temp>/media ROV_USER_SOUND_DIR=<temp>/sounds PORT=3918 node server.js
-RovOverlay.Desktop/bin/Debug/net10.0-windows/RovOverlayTool.exe --port 3918 --page Home --snapshot out.png
+RovOverlay.Desktop/bin/Debug/net10.0-windows/Nuzka4.exe --port 3918 --page Home --snapshot out.png
 ```
 
 `--port` only ever attaches; it never starts a backend of its own. Plain `--snapshot` without
 `--port` still attaches to, or starts, the real one: don't. smoke.ps1 launches the real app on
 purpose, so copy the data folder aside first if the operator has anything in it.
 
-Stop a test copy **by the PID you started**, never `taskkill /IM RovOverlayTool.exe`: the
-installed app has the same exe name, and that closes the operator's real Nuzka too, skipping its
-shutdown backup (done once, 2026-09-28).
+Stop a test copy **by the PID you started**, never `taskkill /IM Nuzka4.exe` or
+`taskkill /IM RovOverlayTool.exe`: the installed apps have the same exe names, and that closes the
+operator's real Nuzka 4 or Nuzka 3 too, skipping its shutdown backup (done once, 2026-09-28).
+
+**Never touch Nuzka 3's folders** (`%APPDATA%\RovOverlayTool3`, `%LOCALAPPDATA%\RovOverlayTool3`) or a
+real `%APPDATA%\Nuzka4`. The Nuzka 3 import only reads; test it with `ROV_NUZKA3_DIR` pointing at a
+throwaway folder (`tests/nuzka3-import.test.ts`).
 
 **Never run smoke.ps1 (or the app without `--port`) from inside the Claude desktop app.** A process started
-there sees a merged `%APPDATA%\RovOverlayTool3\data`: a sandbox copy of `tournament.db` from 2026-09-28
+there sees a merged `%APPDATA%` (the same trap holds for `%APPDATA%\Nuzka4` as for `%APPDATA%\RovOverlayTool3`).
+For Nuzka 3 it was a merged `%APPDATA%\RovOverlayTool3\data`: a sandbox copy of `tournament.db` from 2026-09-28
 shadows the real one while `tournament.db-wal` comes from the real folder, so the app would open an old
 database against the operator's live WAL. The pre-release smoke check is done by the user, installing the
 exact Setup.exe from Explorer.
@@ -63,7 +74,7 @@ The desktop app needs the backend built first (it runs `backend/build/server`). 
 a screen without a person at the keyboard:
 
 ```bash
-RovOverlay.Desktop/bin/Debug/net10.0-windows/RovOverlayTool.exe --page Home --lang en --snapshot out.png
+RovOverlay.Desktop/bin/Debug/net10.0-windows/Nuzka4.exe --port 3918 --page Home --lang en --snapshot out.png
 ```
 
 **A snapshot is not proof the app starts.** `--snapshot` skips the first-run licence, and

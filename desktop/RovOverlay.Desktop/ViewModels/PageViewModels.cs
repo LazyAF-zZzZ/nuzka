@@ -102,6 +102,9 @@ public sealed class SettingsViewModel : ObservableObject
         SaveBackupCommand = new AsyncRelayCommand(SaveBackupAsync);
         RestoreCommand = new AsyncRelayCommand(RestoreAsync);
         CheckUpdateCommand = new AsyncRelayCommand(() => Updates.CheckAsync(manual: true));
+        ImportNuzka3Command = new AsyncRelayCommand(() => Nuzka3Import.RunAsync(services, shell, null));
+        ImportNuzka3FolderCommand = new AsyncRelayCommand(() => Nuzka3Import.ChooseFolderAsync(services, shell));
+        UndoNuzka3Command = new AsyncRelayCommand(() => Nuzka3Import.UndoAsync(services));
         Loc.Instance.Changed += () =>
         {
             OnPropertyChanged(nameof(Language));
@@ -109,6 +112,10 @@ public sealed class SettingsViewModel : ObservableObject
         };
         RefreshLog();
     }
+
+    public ICommand ImportNuzka3Command { get; }
+    public ICommand ImportNuzka3FolderCommand { get; }
+    public ICommand UndoNuzka3Command { get; }
 
     // ---- Backup timeline (B1: backend/server/services/data-safety.ts) -----------
     //

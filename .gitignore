@@ -19,6 +19,7 @@ desktop/.vs/
 
 # Release output (Velopack)
 releases/
+releases-4/
 publish/
 
 # Editor / OS

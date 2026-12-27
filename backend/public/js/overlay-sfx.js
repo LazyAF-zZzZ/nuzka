@@ -15,7 +15,7 @@
 //                 ให้บวกเลขนี้ทีละหนึ่ง
 //
 // ชื่อไฟล์ตายตัวสามชื่อ: pick, ban, timer-warning  (.mp3 หรือ .wav) เสิร์ฟที่ /sounds/
-// เซิร์ฟเวอร์เลือกทีละชื่อ: ไฟล์ของผู้ใช้ (%APPDATA%\RovOverlayTool3\sounds) ชนะ
+// เซิร์ฟเวอร์เลือกทีละชื่อ: ไฟล์ของผู้ใช้ (%APPDATA%\Nuzka4\sounds) ชนะ
 // ไม่มีค่อยใช้เสียงของ Nuzka (public/sounds-builtin) และตอบ 404 กับนามสกุลที่แพ้
 // สคริปต์นี้จึงแค่ลอง .mp3 แล้ว .wav ตามเดิม (ดู soundFilePath ใน server/domain/media.ts)
 // ในแอพเปิดโฟลเดอร์ได้จากปุ่ม Open sounds folder ใน Control -> SOUND EFFECTS

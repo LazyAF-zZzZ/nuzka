@@ -6,7 +6,7 @@ namespace RovOverlay.Desktop.Services;
 // Ties child processes to this app's lifetime.
 //
 // The backend is a separate node.exe. If the desktop app crashes or is killed from
-// Task Manager, a plain child process keeps running and keeps holding port 3000:
+// Task Manager, a plain child process keeps running and keeps holding the port:
 // the next launch then finds the port taken, and the overlays in OBS keep talking to
 // a server nobody can control. A job object with KILL_ON_JOB_CLOSE makes Windows end
 // the child the moment the last handle to the job closes, which includes our process

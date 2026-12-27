@@ -5,22 +5,30 @@ namespace RovOverlay.Desktop.Services;
 
 // Desktop-app preferences, plus where v3 keeps the operator's data.
 //
-// The data lives under %APPDATA%\RovOverlayTool3, deliberately apart from v2's
-// %APPDATA%\ROV Overlay Tool. v3 never reads or writes v2's folder on its own; moving
-// data across is an explicit import the operator asks for.
+// The data lives under %APPDATA%\Nuzka4, deliberately apart from Nuzka 3's
+// %APPDATA%\RovOverlayTool3 and v2's %APPDATA%\ROV Overlay Tool. Nuzka 4 never writes to
+// either; bringing data across is an import the operator asks for, and it only reads.
 //
 // It is also apart from the install folder, because the updater replaces the install
 // folder wholesale on every update.
 public sealed class AppSettings
 {
-    public const int DefaultPort = 3000;
+    // Nuzka 3 uses 3000; both apps can run at once.
+    public const int DefaultPort = 3100;
 
     public string Language { get; set; } = "th";
     public int Port { get; set; } = DefaultPort;
 
     // "stable" or "beta". Test versions arrive earlier and break more often, so this is
     // opt-in and lives here rather than being guessed from the version number.
-    public string UpdateChannel { get; set; } = "stable";
+    // shortcut: "beta" by default because every Nuzka 4 build is a beta until 4.0; make it "stable" at 4.0.
+    public string UpdateChannel { get; set; } = "beta";
+
+    // The Nuzka 3 import was offered once on the first run (yes or no), so it is not asked again.
+    public bool Nuzka3ImportOffered { get; set; }
+
+    // Moved in from Nuzka 3: the Easy/Pro question (P1) starts on Pro for such an operator.
+    public bool ImportedFromNuzka3 { get; set; }
 
     // Messages from the maker the operator has already read, so they stay gone.
     public List<string> DismissedNotices { get; set; } = new();
@@ -54,7 +62,11 @@ public sealed class AppSettings
     }
 
     public static string Root { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RovOverlayTool3");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Nuzka4");
+
+    // For the in-app editor (P3): beside the install's "current" folder, which every update replaces.
+    public static string WebView2Dir { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nuzka4", "WebView2");
 
     public static string DataDir => Path.Combine(Root, "data");
     public static string MediaDir => Path.Combine(Root, "media");

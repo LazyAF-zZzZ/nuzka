@@ -258,7 +258,7 @@ fixed names from a table in the module — never from user text, same rule as `d
 
 **Sound files live in two folders, and the server picks one per sound name (3.4.1).** The
 user's own files go in `USER_SOUND_DIR`: the desktop app sets `ROV_USER_SOUND_DIR` to
-`%APPDATA%\RovOverlayTool3\sounds`, which updates never touch (from source, unset, it is
+`%APPDATA%\Nuzka4\sounds` (Nuzka 3: `%APPDATA%\RovOverlayTool3\sounds`), which updates never touch (from source, unset, it is
 `public/images/sounds`). Nuzka's own sounds are read-only in `SHIPPED_SOUND_DIR`
 (`public/sounds-builtin`, `ROV_SHIPPED_SOUND_DIR` for tests), are the same three mp3s v2
 shipped (from the game, kept by the user's choice like the hero portraits, 2026-12-26) and are

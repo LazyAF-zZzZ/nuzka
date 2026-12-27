@@ -24,10 +24,10 @@ $root = Split-Path -Parent $PSScriptRoot
 
 if (-not $Exe) {
     $Exe = if ($Installed) {
-        Join-Path $env:LOCALAPPDATA 'RovOverlayTool3\current\RovOverlayTool.exe'
+        Join-Path $env:LOCALAPPDATA 'Nuzka4\current\Nuzka4.exe'
     }
     else {
-        Join-Path $root 'desktop\RovOverlay.Desktop\bin\Debug\net10.0-windows\RovOverlayTool.exe'
+        Join-Path $root 'desktop\RovOverlay.Desktop\bin\Debug\net10.0-windows\Nuzka4.exe'
     }
 }
 if (-not (Test-Path $Exe)) { throw "not built: $Exe" }
@@ -68,12 +68,14 @@ public class RovSmokeProbe {
 
 # One app per machine (the single-instance mutex), so a copy already running would make
 # the new one show "already open" and exit - which is not what this is testing.
-$already = Get-Process RovOverlayTool -ErrorAction SilentlyContinue
+# Nuzka 4 only: Nuzka 3 (RovOverlayTool.exe, %APPDATA%\RovOverlayTool3) is a different app and is
+# never looked at or touched here.
+$already = Get-Process Nuzka4 -ErrorAction SilentlyContinue
 if ($already) {
-    throw "Nuzka is already running (pid $($already.Id -join ', ')). Close it first."
+    throw "Nuzka 4 is already running (pid $($already.Id -join ', ')). Close it first."
 }
 
-$settings = Join-Path $env:APPDATA 'RovOverlayTool3\settings.json'
+$settings = Join-Path $env:APPDATA 'Nuzka4\settings.json'
 $backup = $null
 if ($FreshLicence -and (Test-Path $settings)) {
     # Keep the operator's real preferences; put them back in the finally block.
@@ -82,7 +84,7 @@ if ($FreshLicence -and (Test-Path $settings)) {
     Write-Host '  settings set aside so the licence is asked for'
 }
 
-$errorLog = Join-Path $env:APPDATA 'RovOverlayTool3\startup-error.log'
+$errorLog = Join-Path $env:APPDATA 'Nuzka4\startup-error.log'
 if (Test-Path $errorLog) { Remove-Item $errorLog -Force }
 
 Write-Host "smoke: $Exe"
