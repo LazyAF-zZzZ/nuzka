@@ -48,7 +48,12 @@ public sealed class BackendHost : IDisposable
         Port = port;
         AttachOnly = attachOnly;
         BaseUri = new Uri($"http://127.0.0.1:{port}/");
+        // A test copy (--port) never writes into the operator's log folder.
+        LogFile = attachOnly ? null : new RollingLog(Path.Combine(AppSettings.Root, "logs", "backend.log"));
     }
+
+    // The ring below, also kept on disk so it outlives a crash or a restart (Help → Copy diagnostics reads it).
+    public RollingLog? LogFile { get; }
 
     public bool AttachOnly { get; }
 
@@ -131,6 +136,7 @@ public sealed class BackendHost : IDisposable
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) Append("! " + e.Data); };
         process.Exited += (_, _) => OnProcessExited(process);
 
+        Append($"-- Nuzka {Core.AppVersion.Text} on Windows {Environment.OSVersion.Version}");
         Append($"-- starting {NodePath} server.js in {BackendDir}");
         if (!process.Start()) throw new BackendException(Loc.T("Error.Crashed"));
         _job.Add(process);
@@ -296,6 +302,7 @@ public sealed class BackendHost : IDisposable
             _log.Enqueue(line);
             while (_log.Count > LogLines) _log.Dequeue();
         }
+        LogFile?.Write(line);
     }
 
     public void Dispose()

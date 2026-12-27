@@ -150,6 +150,9 @@ public sealed partial class Loc
 
         ["Guide.Search"] = "Search the guide",
         ["Guide.OpenWebTip"] = "Open the same guide as a web page",
+        ["Guide.CopyDiagnostics"] = "Copy diagnostics",
+        ["Guide.CopyDiagnosticsTip"] = "Copies the app version and the server's recent messages, for a message asking for help. Your Windows user name and supporter key are left out, and nothing is sent anywhere.",
+        ["Guide.DiagnosticsCopied"] = "Diagnostics copied. Paste them into your message.",
         ["Guide.Missing"] = "The guide file could not be read. It ships with the app at backend\\docs\\USER_GUIDE.md."
     };
 
@@ -300,6 +303,9 @@ public sealed partial class Loc
 
         ["Guide.Search"] = "ค้นหาในคู่มือ",
         ["Guide.OpenWebTip"] = "เปิดคู่มือชุดเดียวกันแบบหน้าเว็บ",
+        ["Guide.CopyDiagnostics"] = "คัดลอกข้อมูลวินิจฉัย",
+        ["Guide.CopyDiagnosticsTip"] = "คัดลอกเวอร์ชันของแอพและข้อความล่าสุดของเซิร์ฟเวอร์ ไว้แนบตอนขอความช่วยเหลือ ไม่มีชื่อผู้ใช้ Windows และคีย์ผู้สนับสนุน และไม่ถูกส่งไปไหน",
+        ["Guide.DiagnosticsCopied"] = "คัดลอกข้อมูลวินิจฉัยแล้ว วางลงในข้อความได้เลย",
         ["Guide.Missing"] = "อ่านไฟล์คู่มือไม่ได้ ไฟล์นี้มากับโปรแกรมที่ backend\\docs\\USER_GUIDE.md"
     };
 }

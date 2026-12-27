@@ -242,6 +242,44 @@ test('every broadcast page loads the style editor, just before the layout script
   }
 });
 
+// The editor half of overlay-layout.js lives in four files (B4). overlay-layout.js runs them by name, so a page
+// missing one opens ?edit=1 with a dead editor; loaded after it, the start-up finds nothing registered yet.
+const EDITOR_FILES = ['panel', 'history', 'guides', 'selection'];
+
+test('every broadcast page loads the four layout editor files after the style editor and before overlay-layout.js', () => {
+  const { PAGES } = require('../server/http/pages') as typeof import('../server/http/pages');
+  const publicDir = path.join(__dirname, '..', '..', 'public');
+  const broadcast = Object.entries(PAGES).filter(([route]) => route.startsWith('/overlay') || route === '/result');
+  for (const [route, file] of broadcast) {
+    const html = fs.readFileSync(path.join(publicDir, file), 'utf8');
+    const at = (name: string) => html.search(new RegExp(`src="/?js/${name}\\.js"`));
+    const order = ['overlay-style-editor', ...EDITOR_FILES.map((n) => `overlay-layout-${n}`), 'overlay-layout'].map(at);
+    order.forEach((pos, i) => assert.ok(pos > 0, `${route} loads script ${i} of the layout editor chain`));
+    assert.deepStrictEqual([...order].sort((a, b) => a - b), order, `${route} loads the layout editor files in order`);
+  }
+});
+
+test('the layout editor files only register themselves; overlay-layout.js runs them after the OBS early return', () => {
+  const js = path.join(__dirname, '..', '..', 'public', 'js');
+  const main = fs.readFileSync(path.join(js, 'overlay-layout.js'), 'utf8');
+  const early = main.indexOf('if (!editing) return;');
+  const run = main.indexOf('window.RovLayout.editor[name](L)');
+  assert.ok(early > 0 && run > early, 'OBS (no ?edit=1) never runs the editor');
+  assert.match(main, new RegExp(`\\[${EDITOR_FILES.map((n) => `'${n}'`).join(', ')}\\]\\.forEach`), 'run order');
+  for (const name of EDITOR_FILES) {
+    const src = fs.readFileSync(path.join(js, `overlay-layout-${name}.js`), 'utf8');
+    assert.match(src, new RegExp(`^window\\.RovLayout\\.editor\\.${name} = function \\(L\\) \\{$`, 'm'), `${name} registers itself`);
+    // Top level: comments and the three registration lines only, so loading the file in OBS does nothing.
+    const top = src.split(/\r?\n/).filter((l) => /^\S/.test(l) && !l.startsWith('//') && !l.startsWith('/**'));
+    assert.deepStrictEqual(top, [
+      'window.RovLayout = window.RovLayout || /** @type {any} */ ({});',
+      'window.RovLayout.editor = window.RovLayout.editor || {};',
+      `window.RovLayout.editor.${name} = function (L) {`,
+      '};'
+    ], `${name} does nothing at load but register`);
+  }
+});
+
 test('team tag on the draft: off unless asked, kept across matches, and each side keeps a short tag', () => {
   assert.strictEqual(defaultState.draftShowTag, false);
   assert.strictEqual(sanitizeState({ draftShowTag: 'yes' }).draftShowTag, false);

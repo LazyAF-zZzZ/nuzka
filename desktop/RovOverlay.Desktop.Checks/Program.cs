@@ -62,7 +62,46 @@ Check(!threeX.Any(v => Versions3x.InRange(v, parsed[0].MinVersion, parsed[0].Max
 Check(!threeX.Any(v => Versions3x.InRange(v, parsed[1].MinVersion, parsed[1].MaxVersion)), "3.x hides minVersion 4.0.0-beta.1");
 Check(threeX.All(v => Versions3x.InRange(v, parsed[2].MinVersion, parsed[2].MaxVersion)), "3.x shows maxVersion 3.99.99");
 
-Console.WriteLine(failures == 0 ? "notices: all checks passed" : $"notices: {failures} failed");
+// --- Copy diagnostics: no Windows user name, no supporter key -----------------------------
+const string profile = @"C:\Users\Somchai Jaidee";
+var dirty = string.Join("\n",
+    @"-- starting C:\Users\Somchai Jaidee\AppData\Local\Nuzka4\current\backend\runtime\node.exe server.js",
+    "  c:/users/somchai jaidee/AppData/Roaming/Nuzka4/sounds",
+    @"Could not load D:\Users\other.person\Desktop\state.json: bad",
+    @"OneDrive at E:\OneDrive - Somchai Jaidee\backup",
+    "! key RVS1-eyJ3IjoiU29tY2hhaSJ9.c2lnbmF0dXJlLWJ5dGVz pasted",
+    "! split key RVS1-eyJ3Ijoi U29tY2hhaSJ9 .c2ln bmF0 end");
+var clean = DiagnosticsText.Redact(dirty, profile, "Somchai Jaidee");
+Check(!clean.Contains("Somchai", StringComparison.OrdinalIgnoreCase), "redact: the user name is gone: " + clean);
+Check(!clean.Contains("other.person"), "redact: another X:\\Users\\<name> is gone too");
+Check(clean.Contains(@"%USERPROFILE%\AppData\Local\Nuzka4\current"), "redact: the rest of the path stays readable");
+Check(clean.Contains("%USERPROFILE%/AppData/Roaming/Nuzka4/sounds"), "redact: forward slashes, any case");
+Check(!clean.Contains("eyJ3") && !clean.Contains("c2ln") && !clean.Contains("bmF0"), "redact: no part of a supporter key stays");
+Check(clean.Contains("! key RVS1-(removed)\n") && clean.Contains("server.js"), "redact: the line a key is on keeps its start, the next line stays");
+Check(DiagnosticsText.Redact("user Al opened it", @"C:\Users\Al", "Al") == "user Al opened it", "redact: a name under 3 letters is left in words");
+var report = DiagnosticsText.Report(["App: Nuzka 4.0.0"], [@"-- starting C:\Users\Somchai Jaidee\x"], @"C:\Users\Somchai Jaidee\boom", profile, "Somchai Jaidee");
+Check(report.Contains("App: Nuzka 4.0.0") && report.Contains("--- backend log") && report.Contains("--- startup-error.log"), "report: every part present");
+Check(!report.Contains("Somchai"), "report: redacted as a whole");
+
+// --- Rolling log: two files at most, newest lines last ------------------------------------
+var dir = Path.Combine(Path.GetTempPath(), "nuzka-log-check-" + Guid.NewGuid().ToString("N"));
+try
+{
+    var rolling = new RollingLog(Path.Combine(dir, "logs", "backend.log"), maxBytes: 400);
+    for (var i = 0; i < 60; i++) rolling.Write($"line {i:D2} " + new string('x', 20));
+    Check(File.Exists(rolling.Path) && File.Exists(rolling.OldPath), "log: rolled into backend.1.log");
+    Check(Directory.GetFiles(Path.Combine(dir, "logs")).Length == 2, "log: never more than two files");
+    Check(new FileInfo(rolling.OldPath).Length < 400 + 200, "log: a file stops growing near maxBytes");
+    var tail = rolling.Tail(5);
+    Check(tail.Count == 5 && tail[^1].Contains("line 59") && tail[0].Contains("line 55"), "log: tail is the newest lines, oldest first");
+    Check(new RollingLog(Path.Combine(dir, "missing", "x.log")).Tail(10).Count == 0, "log: a missing file reads as empty");
+}
+finally
+{
+    try { Directory.Delete(dir, recursive: true); } catch { /* temp folder */ }
+}
+
+Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;
 
 // Copied unchanged from Services/Notices.cs on nuzka-3 (the same since 3.0.x). Never edit: these builds are

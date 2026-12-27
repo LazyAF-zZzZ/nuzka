@@ -16,6 +16,13 @@
                     <TextBlock Text="{svc:T Common.OpenBrowser}"/>
                 </StackPanel>
             </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding CopyDiagnosticsCommand}" Padding="10,0"
+                    Margin="0,0,8,0" ToolTip="{svc:T Guide.CopyDiagnosticsTip}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" FontSize="12" Margin="0,0,7,0"/>
+                    <TextBlock Text="{svc:T Guide.CopyDiagnostics}"/>
+                </StackPanel>
+            </Button>
             <Grid DockPanel.Dock="Right" Width="240" Margin="0,0,8,0">
                 <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="28,4,7,4" Tag="{svc:T Guide.Search}"/>
                 <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Margin="10,0,0,0"
