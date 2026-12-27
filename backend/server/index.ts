@@ -28,6 +28,7 @@ import { teamImportRoutes } from './http/api-team-import';
 import { tournamentFileRoutes } from './http/api-tournament-file';
 import { heroRoutes } from './http/api-heroes';
 import { USER_HERO_DIR, USER_HERO_ICON_DIR } from './domain/heroes';
+import { setupRoutes } from './http/api-setup';
 import { startAutoBackups } from './services/auto-backup';
 import { checkDatabaseAtStart, goBackAtStart } from './services/data-safety';
 import { supporterStatus, onSupporterChange, startSupporterWatch } from './store/supporter';
@@ -133,6 +134,7 @@ export function createApp(): Express {
   app.use(teamRoutes());
   app.use(hotkeyRoutes());
   app.use(supporterRoutes());
+  app.use(setupRoutes());
 
   // ตัวจับ error ตัวสุดท้าย ต้องมาหลัง route ทั้งหมด และต้องรับสี่พารามิเตอร์
   // ไม่งั้น express จะนับมันเป็น middleware ธรรมดา ไม่ใช่ตัวจับ error

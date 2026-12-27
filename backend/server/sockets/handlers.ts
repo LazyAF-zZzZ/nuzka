@@ -32,6 +32,7 @@ import {
   GLOBAL_HOTKEY_DEFAULTS
 } from '../domain/settings';
 import { deepClone } from '../lib/json';
+import { markLookPicked } from '../store/setup';
 import { patchLayout, resetSceneLayout } from '../domain/layout';
 import {
   applyBackgroundPatch,
@@ -327,6 +328,7 @@ export function registerHandlers(socket: Socket): void {
     const state = getState();
     state.theme = sanitizeTheme({ ...state.theme, ...(data as Payload) });
     emitState();
+    markLookPicked();
   });
 
   rawEvent(socket, 'updateHotkeys', (data) => {

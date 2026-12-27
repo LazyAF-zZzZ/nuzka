@@ -30,14 +30,40 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- The empty setup ring: four steps, filled once the steps are known. -->
+        <!-- The setup ring: done steps in coral, the next one in accent soft, the rest track; "2 of 4" in the centre.
+             Its text alternative is the step list beside it (Easy) and the automation name. -->
         <DataTemplate x:Key="SetupRing">
-            <Grid Width="{DynamicResource RingSize}" Height="{DynamicResource RingSize}">
-                <core:RingChart Segments="4" Done="0" Thickness="{DynamicResource RingThickness}"
-                                Brush="{StaticResource AccentBrush}" TrackBrush="{StaticResource ChartTrackBrush}"/>
-                <TextBlock Text="– / 4" Style="{StaticResource ShellFigure}" FontSize="{DynamicResource FontDonut}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Grid Width="{DynamicResource RingSize}" Height="{DynamicResource RingSize}" AutomationProperties.Name="{Binding SetupName}">
+                <core:RingChart Segments="4" Done="{Binding SetupDone}" Thickness="{DynamicResource RingThickness}"
+                                Brush="{StaticResource AccentBrush}" NextBrush="{StaticResource AccentSoftBrush}"
+                                TrackBrush="{StaticResource ChartTrackBrush}"/>
+                <!-- Shrinks to fit inside the ring: Pro's ring is small and "2 จาก 4" is wide. -->
+                <Viewbox Margin="{DynamicResource DonutInset}" StretchDirection="DownOnly">
+                    <TextBlock Text="{Binding SetupCount}" Style="{StaticResource ShellText}" FontFamily="{StaticResource HeadingFont}" Margin="6,0"
+                               FontWeight="Bold" FontSize="{DynamicResource FontDonut}"/>
+                </Viewbox>
             </Grid>
+        </DataTemplate>
+        <!-- One step under the ring: a coral tick when done, a hollow dot when not, "not checked" where nothing can tell yet. -->
+        <DataTemplate x:Key="SetupStepTemplate">
+            <DockPanel Margin="0,2">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Mark}" Width="20" FontWeight="Bold">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource ShellText}">
+                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Done}" Value="True">
+                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Style="{StaticResource ShellText}" TextWrapping="Wrap">
+                    <Run Text="{Binding Text, Mode=OneWay}"/><Run Text="{Binding Note, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}"
+                        Foreground="{StaticResource MutedBrush}"/>
+                </TextBlock>
+            </DockPanel>
         </DataTemplate>
     </UserControl.Resources>
 
@@ -116,13 +142,27 @@
                     </Grid>
                 </Border>
 
-                <!-- Setup ring (its four steps arrive with the setup checklist) -->
+                <!-- Setup ring: the four steps, what to do next, and the demo -->
                 <Border Grid.Column="4" Style="{StaticResource ShellCard}">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <ContentPresenter ContentTemplate="{StaticResource SetupRing}" HorizontalAlignment="Center"/>
-                        <TextBlock Style="{StaticResource ShellSubheading}" Text="{svc:T HomeN.Setup}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                        <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T HomeN.SetupSoon}" HorizontalAlignment="Center"
-                                   TextAlignment="Center" TextWrapping="Wrap" TextTrimming="None" Margin="0,2,0,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T HomeN.Setup}"/>
+                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource SetupRing}" HorizontalAlignment="Center"
+                                          Margin="{DynamicResource GapTopSmall}"/>
+                        <Button Style="{StaticResource ShellLinkButton}" Command="{Binding SetupNextCommand}" AutomationProperties.Name="{Binding SetupNext}"
+                                Foreground="{StaticResource TextBrush}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="{DynamicResource GapTopSmall}">
+                            <TextBlock Text="{Binding SetupNext}" TextWrapping="Wrap" TextAlignment="Center"/>
+                        </Button>
+                        <ItemsControl ItemsSource="{Binding SetupSteps}" ItemTemplate="{StaticResource SetupStepTemplate}" Focusable="False"
+                                      Margin="{DynamicResource GapTopSmall}"/>
+                        <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Setup.TryDemo}" Command="{Binding TryDemoCommand}"
+                                HorizontalAlignment="Left" Margin="{DynamicResource GapTopSmall}"
+                                Visibility="{Binding CanTryDemo, Converter={StaticResource BoolToVis}}"/>
+                        <DockPanel Margin="{DynamicResource GapTopSmall}" Visibility="{Binding HasDemo, Converter={StaticResource BoolToVis}}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Content="{svc:T Setup.RemoveDemo}"
+                                    Command="{Binding RemoveDemoCommand}" Height="{DynamicResource ButtonHeightSmall}" Padding="{DynamicResource ButtonPadding}"
+                                    core:Ui.CornerRadius="{DynamicResource ButtonRadiusSmall}"/>
+                            <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding DemoText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
 
@@ -239,10 +279,19 @@
                 <!-- Setup -->
                 <Border Grid.Column="2" Style="{StaticResource ShellCard}">
                     <DockPanel>
-                        <ContentPresenter DockPanel.Dock="Left" ContentTemplate="{StaticResource SetupRing}" Margin="0,0,10,0"/>
+                        <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource SetupRing}" Margin="0,0,10,0"
+                                          VerticalAlignment="Center"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T HomeN.Setup}"/>
-                            <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T HomeN.SetupSoon}" TextWrapping="Wrap" TextTrimming="None"/>
+                            <Button Style="{StaticResource ShellLinkButton}" Command="{Binding SetupNextCommand}" AutomationProperties.Name="{Binding SetupNext}"
+                                    Foreground="{StaticResource TextBrush}" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding SetupNext}" TextWrapping="Wrap"/>
+                            </Button>
+                            <Button Style="{StaticResource ShellLinkButton}" Content="{svc:T Setup.TryDemo}" Command="{Binding TryDemoCommand}"
+                                    HorizontalAlignment="Left" Visibility="{Binding CanTryDemo, Converter={StaticResource BoolToVis}}"/>
+                            <Button Style="{StaticResource ShellLinkButton}" Content="{svc:T Setup.RemoveDemo}" Command="{Binding RemoveDemoCommand}"
+                                    Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Left"
+                                    Visibility="{Binding HasDemo, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                     </DockPanel>
                 </Border>

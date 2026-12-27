@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D7 | **Setup ring and demo event**: the four steps on Home from `GET /api/setup`, "Try with demo teams" and "Remove demo" (`POST`/`DELETE /api/demo`) ("Setup ring and demo event" at the end) | **built 2026-12-27, UNRELEASED**. 7 tests in `tests/setup-demo.test.ts`; clicked through in a real window with `scripts/uia.ps1` against a throwaway backend; **the look is not yet judged by the user** |
 | D6 | **Backend tidy**: the overlay editor split out of `overlay-layout.js` into four files, a rolling backend log, Help → Copy diagnostics with the user name and supporter key removed ("Backend tidy" at the end) | **built 2026-12-27, UNRELEASED**. 2 tests in `tests/layout.test.ts`, log and redaction checks in `RovOverlay.Desktop.Checks`; every overlay compared before and after on a throwaway backend. **Not yet looked at in OBS by the user** |
 | D5 | **Data QoL**: teams from a spreadsheet, a tournament sent to another PC (add or replace), heroes you add, a game's end time and each pick's lane ("Data QoL" at the end) | **built 2026-12-27, UNRELEASED**. 11 tests in `tests/data-qol.test.ts`; real-process checks on two throwaway backends; snapshots in both languages. **An added hero in OBS is not yet seen by the user** |
 | D4 | **Nuzka 4 shell**: icon rail, On air panel, Home tiles, Easy/Pro, coral theme and contrast fixes, Oxanium and Kanit, Hotkeys in Settings, `--mode` ("Nuzka 4 shell" at the end) | **built 2026-12-27, UNRELEASED**. 1 test (`/api/tournaments/:id/results`); snapshots in both languages and both modes; **the look is not yet judged by the user** |
@@ -2373,3 +2374,49 @@ the same results before and after.
 
 **Not verified:** OBS itself (the user's call); the Copy diagnostics button in the real window (built, and its text
 assembly is covered by the checks, but not clicked); picture upload in the editor (not driven in the comparison).
+
+### Setup ring and demo event (2026-12-27, UNRELEASED)
+
+**The ring.** Home's setup ring shows four steps in order: event made, teams added, look picked, graphics in OBS.
+`GET /api/setup` (`server/http/api-setup.ts`, `server/services/demo.ts`) decides each one; the app only counts
+them and names the first one left ("Next: pick a look"), which is also a link to the screen that does it (New
+event, Teams, Overlay). Easy shows the ring, the next step and the four steps as a list (the ring's text
+alternative); Pro shows the ring, the next step and the demo link in its figure row.
+
+- **Event made:** any tournament exists. **Teams added:** two or more teams in the registry.
+- **Look picked:** a stored flag, because a default look always exists and the current theme cannot tell. It
+  lives in `setup.json` in the data folder (`server/store/setup.ts`), not in `state.json` (a whitelist) and not in
+  the database (it is this machine's flag, not tournament data). Set by applying a look (import, theme library,
+  Nuzka's own), saving one to the library, syncing one, or changing a theme colour.
+- **Graphics in OBS:** `null` from the server and "not checked" on screen until the graphics report from inside
+  OBS. It never counts as done, so the ring stops at 3 of 4 for now and does not yet disappear when complete.
+- Home is kept while other screens are open, so it reads `/api/setup` again whenever it is shown.
+
+**Demo event.** "Try with demo teams" (offered while there is no event and no demo) calls `POST /api/demo`: a
+"Demo Cup" (single elimination, Bo3), eight teams with logos and five players each, the bracket drawn, and the
+first match finished 2-0 with two complete drafts, so Results, Stats and the On air panel all have something in
+them. The logos are app files in `backend/public/images/demo/` (shipped, unlike uploaded logos). What is demo is
+remembered by id in `setup.json`, never by name: team names may repeat, and a real "Tigers" must survive.
+A second `POST` while a demo exists is a 409. "Remove demo" asks first, then `DELETE /api/demo` removes exactly
+the remembered tournament and teams (logo files first, as a single team delete does), clears the on-air pointer
+if the demo was on air, and forgets the ids. Anything already deleted by hand counts as gone, not as an error.
+
+**Removing the demo must not look like data loss.** If the demo was the only data, removing it leaves zero teams
+while the newest automatic backup still holds eight, and the start check (Data safety) would warn that the data
+shrank. So when the delete leaves no teams and no tournaments, the route accepts the database as it is against the
+newest backup; a later real loss still warns. A test proves the warning appears without this.
+
+**`scripts/uia.ps1`:** found no window, because it looked for a main window titled exactly "Nuzka" and Nuzka 4's
+is "Nuzka 4". It now matches by prefix, tells dialogs apart by window handle, and selects radio buttons (the rail)
+as well as pressing buttons.
+
+**Checked:** 571 backend tests, 570 pass in this worktree; the one failure expects the repo folder to be named
+`rov_overlay_v3` and passes in the main checkout. `dotnet build` clean (0 warnings). In a real window
+(`--snapshot` with a 60-second delay, which skips the first-run licence and writes no settings) against a
+throwaway backend on port 3919, `uia.ps1` pressed Try with demo teams (server: demo with 8 teams), Remove demo and
+its confirm (server: no demo, 0 teams), and Next: make your event (the Event screen opened with the new-event form);
+then, with a look applied while Overlay was open, going back to Home showed 3 of 4. Snapshots of Home in English and
+Thai, Easy and Pro.
+
+**Not verified:** the look (the user's call); the accent-soft "next" segment is close to the track colour, as the
+design asks; a plain `--port` window was not used, because its licence question would write the real settings file.

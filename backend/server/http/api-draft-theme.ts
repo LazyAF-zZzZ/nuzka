@@ -26,6 +26,7 @@ import { findFont, restoreFont, FONT_DIR } from '../store/font-files';
 import { listThemes, readStoredTheme, writeStoredTheme, deleteStoredTheme, isThemeId } from '../store/draft-themes';
 import { takeBackup } from '../services/auto-backup';
 import { notifyData } from '../services/sync';
+import { markLookPicked } from '../store/setup';
 
 function readSlotImage(slot: ThemeImageSlot): BackupImage | null {
   for (const ext of IMAGE_EXTS) {
@@ -112,6 +113,7 @@ function applyTheme(file: DraftThemeFile, fonts: ThemeFont[]): { images: number;
   state.draftShowTag = file.draftShowTag;
   state.draftFx = file.draftFx;
   emitState();
+  markLookPicked();
 
   const missing = usedFontIds(file.fonts, file.layout).filter((id) => !findFont(id)).length;
   return { images: Object.keys(file.images).length, fontsAdded, fontsMissing: missing };
@@ -155,6 +157,7 @@ export function draftThemeRoutes(): Router {
     if (read.error !== undefined) { res.status(400).json({ error: read.error }); return; }
     const name = read.file.name || sanitizeText(req.query.name, THEME_NAME_MAX) || 'Theme';
     const theme = writeStoredTheme(storable({ ...read.file, name }, read.fonts));
+    markLookPicked();
     const applied = req.query.apply === '1' ? applyTheme(read.file, read.fonts) : {};
     res.json({ ok: true, theme, ...applied });
   });
@@ -162,6 +165,7 @@ export function draftThemeRoutes(): Router {
   // บันทึกหน้าตาปัจจุบันเป็นธีมใหม่ในคลัง
   router.post('/api/draft-themes/current', requireControl, small, (req, res) => {
     const name = sanitizeText(req.body && req.body.name, THEME_NAME_MAX) || 'Theme';
+    markLookPicked();
     res.json({ ok: true, theme: writeStoredTheme(currentTheme(name)) });
   });
 
@@ -170,6 +174,7 @@ export function draftThemeRoutes(): Router {
     const id = String(req.params.id);
     const old = readDraftTheme(readStoredTheme(id));
     if (old.error !== undefined) { res.status(404).json(NOT_FOUND); return; }
+    markLookPicked();
     res.json({ ok: true, theme: writeStoredTheme(currentTheme(old.file.name), id) });
   });
 

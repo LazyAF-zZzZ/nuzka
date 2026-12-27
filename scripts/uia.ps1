@@ -53,15 +53,18 @@ function Get-TopWindows {
     @($root.FindAll($Scope::Children, $pidCondition))
 }
 
+# The main window is titled "Nuzka 4" (Nuzka 3: "Nuzka"); an unowned dialog can carry the same title, so the
+# main window is told apart from dialogs by its handle, not by its name.
 function Get-MainWindow {
-    Get-TopWindows | Where-Object { $_.Current.Name -eq 'Nuzka' } | Select-Object -First 1
+    Get-TopWindows | Where-Object { $_.Current.Name -like 'Nuzka*' } | Select-Object -First 1
 }
 
 function Get-Dialogs {
     $found = @()
     $main = Get-MainWindow
+    $mainHandle = if ($main) { $main.Current.NativeWindowHandle } else { 0 }
     if ($main) { $found += @($main.FindAll($Scope::Descendants, $windowCondition)) }
-    $found += @(Get-TopWindows | Where-Object { $_.Current.Name -ne 'Nuzka' })
+    $found += @(Get-TopWindows | Where-Object { $_.Current.NativeWindowHandle -ne $mainHandle })
     $found
 }
 
@@ -73,15 +76,21 @@ function Find-Named($within, [string]$name) {
 }
 
 # The text found may be the button itself (string content) or a TextBlock inside it.
+# A radio button (the Nuzka 4 rail: Home, Event, Teams…) is selected rather than invoked.
 function Invoke-Around($element) {
     $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+    $types = @([System.Windows.Automation.ControlType]::Button, [System.Windows.Automation.ControlType]::RadioButton)
     $current = $element
-    while ($null -ne $current -and $current.Current.ControlType -ne [System.Windows.Automation.ControlType]::Button) {
+    while ($null -ne $current -and $types -notcontains $current.Current.ControlType) {
         $current = $walker.GetParent($current)
     }
     if ($null -eq $current) { throw "no button around '$($element.Current.Name)'" }
     if (-not $current.Current.IsEnabled) { throw "button '$($element.Current.Name)' is disabled" }
-    $current.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    if ($current.Current.ControlType -eq [System.Windows.Automation.ControlType]::RadioButton) {
+        $current.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    } else {
+        $current.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    }
 }
 
 function Wait-For([scriptblock]$find, [string]$what) {
