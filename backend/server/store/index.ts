@@ -8,7 +8,7 @@
 // ไม่งั้นจะไปแตะไฟล์จริงของผู้ใช้
 
 import type { DatabaseSync } from 'node:sqlite';
-import { getDatabase } from './db';
+import { closeDatabase, getDatabase } from './db';
 import type { TeamStore } from './teams';
 import { createTeamStore } from './teams';
 import type { TournamentStore } from './tournaments';
@@ -76,4 +76,11 @@ export function getStores(): Stores {
     };
   }
   return stores;
+}
+
+// Closes the database and forgets the stores, whose prepared statements stay bound to the
+// closed handle. For going back to a restore point at start (services/data-safety.ts).
+export function closeStores(): void {
+  stores = null;
+  closeDatabase();
 }

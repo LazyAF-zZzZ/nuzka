@@ -3,7 +3,17 @@ namespace RovOverlay.Desktop.Models;
 // Shapes of the backend's JSON replies. Property names match the server's camelCase
 // through JsonSerializerDefaults.Web; see backend/server/http/*.ts for the source.
 
-public sealed record AppInfo(string App, string Version, string? DataDir, string? MediaDir, int Pid);
+// Db: the backend's start check (none | ok | corrupt | migrationFailed | tooNew | shrunk);
+// Restore: the go-back this start ran (backend/server/services/data-safety.ts).
+public sealed record AppInfo(string App, string Version, string? DataDir, string? MediaDir, int Pid,
+    string? Db = null, string? DbMessage = null, GoBackOutcome? Restore = null);
+
+public sealed record GoBackOutcome(string Id, bool Ok, string? Error, string? Aside);
+
+// One point "go back to this point" can return to: an automatic backup (Kind "backup") or a raw
+// copy of the database file (Kind "copy"). Counts are null for a copy whose file never opened.
+public sealed record RestorePoint(string Id, string Kind, string Reason, long At, int? Teams, int? Tournaments, int? Matches);
+public sealed record RestorePointList(List<RestorePoint> Points);
 
 public sealed record Tournament(
     string Id,

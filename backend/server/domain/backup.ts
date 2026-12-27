@@ -142,6 +142,15 @@ export const MAX_FONT_BYTES_IN_FILE = 24 * 1024 * 1024;
 // ธีมที่ไม่พอดีไม่ได้อยู่ในไฟล์ หน้ากู้คืนบอกจำนวน (ผู้ใช้ยังส่งออกธีมนั้นเป็นไฟล์เองได้)
 export const MAX_THEME_BYTES_IN_FILE = 16 * 1024 * 1024;
 
+// Pictures of the layout editor's image parts (B1), read only for parts the design uses.
+// Up to this much (before base64) per file; the rest are counted in layoutImagesLeftOut.
+export const MAX_LAYOUT_IMAGE_BYTES_IN_FILE = 8 * 1024 * 1024;
+
+// <scene>-image-<n>, the file name layoutImagePath gives (domain/media.ts). It becomes a file name.
+export function isLayoutImageName(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,39}-image-\d{1,2}$/.test(value) && isSafeMediaId(value);
+}
+
 export interface BackupData {
   teams: BackupTeam[];
   tournaments: BackupTournament[];
@@ -155,6 +164,10 @@ export interface BackupData {
   // คลังธีม: id -> ไฟล์ธีมดิบ ตรวจด้วย readDraftTheme ตอนกู้ (domain/draft-theme import ไฟล์นี้อยู่ ตรวจที่นี่จะวนกัน)
   draftThemes?: Record<string, unknown>;
   draftThemesLeftOut?: number;
+  // The overlay design (designOf in domain/settings.ts) and its layout pictures, from B1.
+  // Older files have state: null and no layoutImages; both stay optional.
+  layoutImages?: Record<string, BackupImage>;
+  layoutImagesLeftOut?: number;
   state: unknown;
 }
 
@@ -467,7 +480,10 @@ export function readBackup(raw: unknown): ReadResult {
         draftThemes: Object.fromEntries(Object.entries(asRecord(data.draftThemes))
           .filter(([id, raw]) => /^[a-f0-9]{12}$/.test(id) && raw && typeof raw === 'object')),
         draftThemesLeftOut: clampNumber(data.draftThemesLeftOut ?? 0, 0, 1000),
-        state: data.state ?? null
+        layoutImages: readImageMap(data.layoutImages, isLayoutImageName, SKIN_MAX_BYTES),
+        layoutImagesLeftOut: clampNumber(data.layoutImagesLeftOut ?? 0, 0, 1000),
+        // Only ever applied through sanitizeState (services/data-safety.ts).
+        state: data.state && typeof data.state === 'object' && !Array.isArray(data.state) ? data.state : null
       }
     }
   };

@@ -125,6 +125,13 @@ public sealed class AppServices : IAsyncDisposable
         else Toasts.Error(Loc.F("Supporter.RemindExpired", date));
     }
 
+    // After going back to a restore point every list is out of date: tell every screen to re-read.
+    public void AnnounceEverythingChanged()
+    {
+        foreach (var topic in new[] { "teams", "tournaments", "roster", "matches", "games", "fonts" })
+            DataChanged?.Invoke(new DataChange(topic, null, null));
+    }
+
     public string Url(string route) => new Uri(Backend.BaseUri, route.TrimStart('/')).ToString();
 
     public async ValueTask DisposeAsync()

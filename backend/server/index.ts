@@ -25,6 +25,7 @@ import { backupRoutes } from './http/api-backup';
 import { draftThemeRoutes } from './http/api-draft-theme';
 import { supporterRoutes } from './http/api-supporter';
 import { startAutoBackups } from './services/auto-backup';
+import { checkDatabaseAtStart, goBackAtStart } from './services/data-safety';
 import { supporterStatus, onSupporterChange, startSupporterWatch } from './store/supporter';
 import { registerHandlers } from './sockets/handlers';
 import { attachDraftCapture } from './services/live-match';
@@ -194,6 +195,13 @@ export function start(
   // The revoked-keys download and the hourly expiry check. Here and not in
   // createServer, so tests never reach the network.
   startSupporterWatch();
+
+  // Data safety (services/data-safety.ts), before the server listens so no request can open
+  // the database first: go back to a restore point if the desktop app asked for one, else take
+  // the raw start copy; then open eagerly and check. Here, not in createServer, so tests
+  // choose their own files.
+  const goBack = process.env.ROV_RESTORE_POINT ? goBackAtStart(process.env.ROV_RESTORE_POINT) : null;
+  checkDatabaseAtStart({ copy: !goBack?.ok });
 
   // Automatic backups and WAL checkpoints (services/auto-backup.ts). Here, not in
   // createServer, so tests never write backups on their own.

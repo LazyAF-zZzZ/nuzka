@@ -95,6 +95,9 @@ public partial class App : Application
 
         await shell.StartAsync();
 
+        // The backend's start check found the data damaged or shrunk: offer to go back (B1).
+        if (args.SnapshotPath is null) await DataSafety.CheckAtStartAsync(_services, () => shell.NavigateTo("Settings"));
+
         if (args.SnapshotPath is not null)
         {
             await Task.Delay(args.SnapshotDelayMs);
@@ -114,6 +117,9 @@ public partial class App : Application
             // user asked for that to stop: an update goes in only when the operator presses
             // "Update now" (see UpdateService.ApplyNow).
             _ = _services.Socket?.DisposeAsync().AsTask();
+            // Applying an update: the new version's start copy is the backup before the update, but
+            // the old one's shutdown backup and checkpoint must still finish, so it gets longer.
+            if (_services.Updates.IsApplying) _services.Backend.ShutdownWait = TimeSpan.FromSeconds(20);
             _services.Backend.Dispose();
         }
         _singleInstance?.Dispose();

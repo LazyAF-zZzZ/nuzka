@@ -30,6 +30,8 @@ import { readBackup, summarise } from '../domain/backup';
 import type { RestoreReport } from '../store/backup';
 import { onDataChange, notifyData } from './sync';
 import { loadJson, writeJson } from '../lib/json';
+import { getState } from '../store/live-state';
+import { designOf } from '../domain/settings';
 
 export const KEEP = 30;
 const DAILY_DAYS = 14;
@@ -37,6 +39,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const AFTER_CHANGE_MS = 60 * 1000;
 const EVERY_MS = 15 * 60 * 1000;
 const NAME = /^auto-\d{8}-\d{6}(-\d+)?\.json$/;
+export const isAutoBackupName = (name: string): boolean => NAME.test(name);
 
 export type BackupReason = 'change' | 'interval' | 'start' | 'shutdown' | 'before-restore' | 'manual';
 
@@ -117,7 +120,8 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
   // be what creates one (the database opens lazily on purpose; see store/db.ts).
   if (!isDatabaseOpen() && !fs.existsSync(TOURNAMENT_DB_PATH)) return { written: false, skipped: 'empty' };
   try {
-    const file = getStores().backup.exportAll(APP_VERSION);
+    // The overlay design rides along (B1), so going back to this point brings the look back too.
+    const file = getStores().backup.exportAll(APP_VERSION, designOf(getState()));
     const s = summarise(file);
     if (s.teams === 0 && s.tournaments === 0) return { written: false, skipped: 'empty' };
 
@@ -192,12 +196,28 @@ export function restoreBackup(name: string): { report: RestoreReport } | { error
   if (read.error !== undefined) return { error: read.error, status: 400 };
 
   takeBackup('before-restore');
-  const report = getStores().backup.restore(read.file);
+  let report: RestoreReport;
+  try {
+    report = getStores().backup.restore(read.file);
+  } catch (error) {
+    // The restore runs in one transaction, so nothing changed. Say why in words, not a bare 500.
+    return { error: restoreFailure(error), status: 409 };
+  }
   notifyData({ topic: 'teams' });
   notifyData({ topic: 'tournaments' });
   notifyData({ topic: 'fonts' });
   checkpoint();
   return { report };
+}
+
+// The one merge failure people actually meet: a bracket drawn again after the backup was taken
+// has new match ids in the same positions (UNIQUE idx_matches_pos).
+export function restoreFailure(error: unknown): string {
+  const message = (error as Error).message || String(error);
+  if (/UNIQUE constraint failed: matches\./.test(message)) {
+    return 'Nothing was added: a bracket in this backup was drawn again here since, so its matches clash with today\'s. Use Go back to this point to return to the backup exactly as it was.';
+  }
+  return `Nothing was added, and nothing changed: ${message}`;
 }
 
 let changeTimer: NodeJS.Timeout | null = null;

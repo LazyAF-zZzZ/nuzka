@@ -408,6 +408,21 @@ export const CARRIED_OVER_KEYS = [
 
 export type CarriedOverKey = typeof CARRIED_OVER_KEYS[number];
 
+// The overlay design, as backups carry it (B1): looks, layouts, texts and draft-bar settings.
+// Never the live match, hotkeys, sound levels or tool switches. A restore puts these back
+// through sanitizeState, which stays the only gate.
+export const DESIGN_KEYS = [
+  'theme', 'skin', 'layout', 'overlaySize', 'fonts', 'draftShowTag', 'draftFx', 'textures', 'broadcast',
+  'teamListPerSet', 'teamListStyle', 'teamListScrollSpeed', 'teamListAutoText', 'teamListColumns'
+] as const;
+
+export function designOf(state: unknown): Record<string, unknown> {
+  const source = (state && typeof state === 'object' ? state : {}) as Record<string, unknown>;
+  const design: Record<string, unknown> = {};
+  DESIGN_KEYS.forEach((key) => { if (source[key] !== undefined) design[key] = deepClone(source[key]); });
+  return design;
+}
+
 // T extends object ไม่ใช่ Record<string, unknown>
 // เพราะ interface อย่าง GameState ไม่มี index signature จึงไม่เข้าเงื่อนไขตัวหลัง
 export function carryOverSettings<T extends object>(

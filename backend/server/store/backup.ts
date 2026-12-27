@@ -20,15 +20,17 @@ import type { DatabaseSync } from 'node:sqlite';
 import type {
   BackupFile, BackupData, BackupImage, BackupTeam, BackupTournament, BackupMatch, BackupGame
 } from '../domain/backup';
-import { BACKUP_FORMAT, BACKUP_VERSION, MAX_FONT_BYTES_IN_FILE, MAX_THEME_BYTES_IN_FILE } from '../domain/backup';
+import {
+  BACKUP_FORMAT, BACKUP_VERSION, MAX_FONT_BYTES_IN_FILE, MAX_THEME_BYTES_IN_FILE, MAX_LAYOUT_IMAGE_BYTES_IN_FILE, isLayoutImageName
+} from '../domain/backup';
 import { fontExtOf } from '../domain/font-files';
 import { readDraftTheme, storable } from '../domain/draft-theme';
 import { fontsForBackup, restoreFont } from './font-files';
 import { themesForBackup, hasStoredTheme, writeStoredTheme } from './draft-themes';
 import type { ImageExt, SkinSlot } from '../domain/media';
 import {
-  SKIN_DIR, LOGO_DIR, SKIN_SLOTS, IMAGE_EXTS, isSkinSlot, isTeamLogoId,
-  teamLogoFilePath, skinFilePath, removeTeamLogoFiles
+  SKIN_DIR, LOGO_DIR, LAYOUT_IMAGE_DIR, SKIN_SLOTS, IMAGE_EXTS, isSkinSlot, isTeamLogoId,
+  teamLogoFilePath, skinFilePath, removeTeamLogoFiles, removeSkinFiles
 } from '../domain/media';
 import { USER_MEDIA_DIR } from '../config';
 
@@ -43,12 +45,16 @@ export interface RestoreReport {
   skinsWritten: number;
   fontsWritten: number;
   draftThemesWritten: number;
+  layoutImagesWritten: number;
 }
 
 export interface BackupStore {
-  exportAll(appVersion: string): BackupFile;
+  // design: the overlay design to carry (designOf(getState())); its layout pictures go with it.
+  exportAll(appVersion: string, design?: Record<string, unknown> | null): BackupFile;
   // Adds back only what is missing here; never overwrites or deletes anything current.
-  restore(file: BackupFile): RestoreReport;
+  // replaceDesign (go back to this point, into an empty database): backgrounds and layout
+  // pictures from the file replace today's.
+  restore(file: BackupFile, options?: { replaceDesign?: boolean }): RestoreReport;
   /** อะไรอยู่ในเครื่องตอนนี้บ้าง ใช้เทียบกับไฟล์ก่อนถามยืนยัน */
   existing(): { teamIds: Set<string>; tournamentIds: Set<string> };
 }
@@ -134,7 +140,28 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     hasGame: db.prepare('SELECT 1 AS n FROM games WHERE id = ?')
   };
 
-  function collect(): BackupData {
+  // Pictures of the image parts the design uses, within MAX_LAYOUT_IMAGE_BYTES_IN_FILE.
+  function layoutImagesOf(design: Record<string, unknown> | null | undefined): { images: Record<string, BackupImage>; leftOut: number } {
+    const images: Record<string, BackupImage> = {};
+    let total = 0;
+    let leftOut = 0;
+    const layout = (design && design.layout && typeof design.layout === 'object' ? design.layout : {}) as Record<string, Record<string, { im?: unknown }>>;
+    Object.entries(layout).forEach(([scene, parts]) => {
+      Object.entries(parts || {}).forEach(([key, entry]) => {
+        const name = `${scene}-${key}`;
+        if (!entry || !entry.im || !isLayoutImageName(name)) return;
+        const image = findImage(LAYOUT_IMAGE_DIR, name);
+        if (!image) return;
+        const bytes = Buffer.byteLength(image.bytes, 'base64');
+        if (total + bytes > MAX_LAYOUT_IMAGE_BYTES_IN_FILE) { leftOut += 1; return; }
+        total += bytes;
+        images[name] = image;
+      });
+    });
+    return { images, leftOut };
+  }
+
+  function collect(design: Record<string, unknown> | null): BackupData {
     const playersByTeam = new Map<string, BackupTeam['players']>();
     all('SELECT * FROM team_players ORDER BY team_id, slot').forEach((r) => {
       const list = playersByTeam.get(String(r.team_id)) || [];
@@ -264,16 +291,19 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
 
     const themes = themesForBackup(MAX_THEME_BYTES_IN_FILE);
 
+    const layoutImages = layoutImagesOf(design);
+
     return {
       teams, tournaments, matches, games, logos, skins, fonts: fonts.fonts, fontsLeftOut: fonts.leftOut,
-      draftThemes: themes.themes, draftThemesLeftOut: themes.leftOut, state: null
+      draftThemes: themes.themes, draftThemesLeftOut: themes.leftOut,
+      layoutImages: layoutImages.images, layoutImagesLeftOut: layoutImages.leftOut, state: design
     };
   }
 
   // Only logos of teams this restore added, and only backgrounds this PC does not have:
   // a merge must never replace an image the operator changed after the backup was taken
   // (a different extension would also leave the team's logo_ext pointing at a deleted file).
-  function writeImages(data: BackupData, addedTeams: ReadonlySet<string>): { logos: number; skins: number } {
+  function writeImages(data: BackupData, addedTeams: ReadonlySet<string>, replaceDesign: boolean): { logos: number; skins: number; layout: number } {
     let logosWritten = 0;
     let skinsWritten = 0;
 
@@ -291,13 +321,28 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     });
 
     Object.entries(data.skins).forEach(([slot, image]) => {
-      if (!isSkinSlot(slot) || findImage(SKIN_DIR, SKIN_SLOTS[slot])) return;
+      if (!isSkinSlot(slot)) return;
+      if (replaceDesign) removeSkinFiles(slot);
+      else if (findImage(SKIN_DIR, SKIN_SLOTS[slot])) return;
       const target = assertInsideMediaDir(skinFilePath(slot, image.ext));
       fs.writeFileSync(target, Buffer.from(image.bytes, 'base64'));
       skinsWritten += 1;
     });
 
-    return { logos: logosWritten, skins: skinsWritten };
+    // Layout pictures only when going back: a merge leaves today's design alone.
+    let layoutWritten = 0;
+    if (replaceDesign) {
+      fs.mkdirSync(LAYOUT_IMAGE_DIR, { recursive: true });
+      Object.entries(data.layoutImages || {}).forEach(([name, image]) => {
+        if (!isLayoutImageName(name)) return;
+        IMAGE_EXTS.forEach((ext) => { try { fs.unlinkSync(path.join(LAYOUT_IMAGE_DIR, `${name}.${ext}`)); } catch { /* none */ } });
+        const target = assertInsideMediaDir(path.join(LAYOUT_IMAGE_DIR, `${name}.${image.ext}`));
+        fs.writeFileSync(target, Buffer.from(image.bytes, 'base64'));
+        layoutWritten += 1;
+      });
+    }
+
+    return { logos: logosWritten, skins: skinsWritten, layout: layoutWritten };
   }
 
   // กฎเดียวกับภาพพื้นหลัง: เขียนเฉพาะธีมที่เครื่องนี้ไม่มี id นั้น ไม่ทับธีมที่ผู้ใช้ sync ไว้หลังวันสำรอง
@@ -325,14 +370,14 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
   }
 
   const store: BackupStore = {
-    exportAll(appVersion) {
+    exportAll(appVersion, design = null) {
       return {
         format: BACKUP_FORMAT,
         version: BACKUP_VERSION,
         kind: 'full',
         app: appVersion,
         exportedAt: new Date().toISOString(),
-        data: collect()
+        data: collect(design)
       };
     },
 
@@ -352,13 +397,13 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
     //
     // ภาพเขียนหลังฐานผ่านแล้ว ไฟล์ภาพย้อนกลับไม่ได้เหมือนแถวในฐาน
     // เขียนทีหลังจึงแปลว่าถ้าฐานพัง จะยังไม่มีไฟล์ไหนถูกแตะเลย
-    restore(file) {
+    restore(file, options = {}) {
       const data = file.data;
       const report: RestoreReport = {
         teamsAdded: 0, teamsSkipped: 0,
         tournamentsAdded: 0, tournamentsSkipped: 0,
         matchesAdded: 0, gamesAdded: 0,
-        logosWritten: 0, skinsWritten: 0, fontsWritten: 0, draftThemesWritten: 0
+        logosWritten: 0, skinsWritten: 0, fontsWritten: 0, draftThemesWritten: 0, layoutImagesWritten: 0
       };
       const addedTeams = new Set<string>();
 
@@ -442,9 +487,10 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         throw error;
       }
 
-      const written = writeImages(data, addedTeams);
+      const written = writeImages(data, addedTeams, options.replaceDesign === true);
       report.logosWritten = written.logos;
       report.skinsWritten = written.skins;
+      report.layoutImagesWritten = written.layout;
       report.fontsWritten = writeFonts(data);
       report.draftThemesWritten = writeDraftThemes(data);
       return report;

@@ -15,7 +15,10 @@ import { readBackup, summarise, MAX_FILE_BYTES } from '../domain/backup';
 import { getStores } from '../store/index';
 import { requireControl } from './auth';
 import { notifyData } from '../services/sync';
-import { backupDir, listBackups, restoreBackup } from '../services/auto-backup';
+import { backupDir, listBackups, restoreBackup, restoreFailure } from '../services/auto-backup';
+import { acceptDatabaseAsItIs, listRestorePoints } from '../services/data-safety';
+import { getState } from '../store/live-state';
+import { designOf } from '../domain/settings';
 
 export function backupRoutes(): Router {
   const router = express.Router();
@@ -26,7 +29,7 @@ export function backupRoutes(): Router {
   const bigJson = express.json({ limit: MAX_FILE_BYTES });
 
   router.get('/api/backup', requireControl, (_req, res) => {
-    const file = getStores().backup.exportAll(APP_VERSION);
+    const file = getStores().backup.exportAll(APP_VERSION, designOf(getState()));
     const stamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="rov-overlay-backup-${stamp}.json"`);
@@ -69,6 +72,18 @@ export function backupRoutes(): Router {
     res.json({ ok: true, report: result.report });
   });
 
+  // Every point "go back to this point" can return to, newest first: the automatic backups and
+  // the raw database copies (services/data-safety.ts). Going back itself is done by the desktop
+  // app, which restarts this server with ROV_RESTORE_POINT=<id>: an open database can't be swapped.
+  router.get('/api/backup/points', requireControl, (_req, res) => {
+    res.json({ points: listRestorePoints() });
+  });
+
+  // "Keep as it is" after the start check said the data shrank (all teams deleted on purpose).
+  router.post('/api/backup/accept-shrink', requireControl, (_req, res) => {
+    res.json({ ok: true, db: acceptDatabaseAsItIs() });
+  });
+
   router.post('/api/backup/restore', requireControl, bigJson, (req, res) => {
     // Always a merge: adds what is missing, never deletes or overwrites what is here.
     // A "mode" in the body is ignored (older pages still send mode: 'merge').
@@ -83,7 +98,7 @@ export function backupRoutes(): Router {
     try {
       report = getStores().backup.restore(result.file);
     } catch (error) {
-      res.status(500).json({ error: `Restore failed: ${(error as Error).message}` });
+      res.status(500).json({ error: restoreFailure(error) });
       return;
     }
 

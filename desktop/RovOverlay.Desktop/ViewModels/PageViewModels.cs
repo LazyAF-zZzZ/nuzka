@@ -110,13 +110,18 @@ public sealed class SettingsViewModel : ObservableObject
         RefreshLog();
     }
 
-    // ---- Automatic backups (backend/server/services/auto-backup.ts) ------------
+    // ---- Backup timeline (B1: backend/server/services/data-safety.ts) -----------
+    //
+    // Every point Nuzka can go back to, newest first: automatic backups and raw copies of the
+    // database file. One button, Go back, in every mode, so anyone can undo a disaster; an
+    // automatic backup also offers Add missing, the merge that never deletes anything.
 
+    private const int Shown = 8;
     private readonly Debouncer _backupsLater = new(70_000);
     private string _backupFolder = "";
     private int _moreBackups;
 
-    public ObservableCollection<AutoBackupRow> AutoBackups { get; } = new();
+    public ObservableCollection<RestorePointRow> AutoBackups { get; } = new();
     public ICommand RefreshAutoBackupsCommand { get; }
     public ICommand OpenBackupFolderCommand { get; }
     public bool HasAutoBackups => AutoBackups.Count > 0;
@@ -127,30 +132,35 @@ public sealed class SettingsViewModel : ObservableObject
         try { await LoadAutoBackupsAsync(); } catch { /* the server may still be starting; the next change retries */ }
     }
 
-    // The newest five are listed; the rest are in the folder.
     private async Task LoadAutoBackupsAsync()
     {
         if (_services.Api is null) return;
-        var list = await _services.Api.GetAsync<AutoBackupList>("/api/backup/auto");
-        _backupFolder = list.Folder ?? "";
+        var folder = await _services.Api.GetAsync<AutoBackupList>("/api/backup/auto");
+        var points = (await _services.Api.GetAsync<RestorePointList>("/api/backup/points")).Points;
+        _backupFolder = folder.Folder ?? "";
         AutoBackups.Clear();
-        foreach (var b in list.Backups.Take(5)) AutoBackups.Add(new AutoBackupRow(b, RestoreAutoBackupAsync));
-        _moreBackups = Math.Max(0, list.Backups.Count - 5);
+        foreach (var p in points.Take(Shown)) AutoBackups.Add(new RestorePointRow(p, GoBackAsync, AddMissingAsync));
+        _moreBackups = Math.Max(0, points.Count - Shown);
         OnPropertyChanged(nameof(HasAutoBackups));
         OnPropertyChanged(nameof(MoreBackupsText));
         CommandManager.InvalidateRequerySuggested();
     }
 
-    private async Task RestoreAutoBackupAsync(AutoBackup backup)
+    private async Task GoBackAsync(RestorePoint point)
+    {
+        if (await DataSafety.GoBackAsync(_services, point)) await SafeLoadAutoBackupsAsync();
+    }
+
+    private async Task AddMissingAsync(RestorePoint point)
     {
         string[] body =
         [
-            Loc.F("AutoBackup.RestoreBody", AutoBackupRow.When(backup.At), backup.Teams, backup.Tournaments),
+            Loc.F("AutoBackup.RestoreBody", DataSafety.When(point.At), point.Teams ?? 0, point.Tournaments ?? 0),
             Loc.T("Backup.MergeRule"),
             Loc.T("AutoBackup.Undo")
         ];
         if (!Dialogs.Confirm(Loc.T("AutoBackup.RestoreTitle"), body, Loc.T("Backup.Restore"))) return;
-        var reply = await _services.Api.PostAsync<RestoreReply>($"/api/backup/auto/{Uri.EscapeDataString(backup.Name)}/restore", null);
+        var reply = await _services.Api.PostAsync<RestoreReply>($"/api/backup/auto/{Uri.EscapeDataString(point.Id)}/restore", null);
         Toasts.Info(Loc.F("Backup.Restored", reply.Report.TeamsAdded, reply.Report.TournamentsAdded));
         await LoadAutoBackupsAsync();
     }
@@ -254,21 +264,21 @@ public sealed class SettingsViewModel : ObservableObject
     }
 }
 
-// One automatic backup in the Settings list: when, what it holds, and a Restore button.
-public sealed class AutoBackupRow
+// One restore point in the Settings timeline: "Today 14:30 · 32 teams · 1 tournament", what kind
+// of copy it is, Go back, and for an automatic backup Add missing.
+public sealed class RestorePointRow
 {
-    public AutoBackupRow(AutoBackup backup, Func<AutoBackup, Task> restore)
+    public RestorePointRow(RestorePoint point, Func<RestorePoint, Task> goBack, Func<RestorePoint, Task> addMissing)
     {
-        Backup = backup;
-        RestoreCommand = new AsyncRelayCommand(() => restore(backup));
+        Point = point;
+        GoBackCommand = new AsyncRelayCommand(() => goBack(point));
+        AddMissingCommand = new AsyncRelayCommand(() => addMissing(point));
     }
 
-    public AutoBackup Backup { get; }
-    public ICommand RestoreCommand { get; }
-    public string WhenText => When(Backup.At);
-    public string ContentsText => Loc.F("AutoBackup.Contents", Backup.Teams, Backup.Tournaments, Backup.Matches, Backup.Drafts);
-
-    // Local time, in the app's language: "28 Sept 2026, 19:15" or "28 ก.ย. 2569 19:15".
-    public static string When(long at) =>
-        DateTimeOffset.FromUnixTimeMilliseconds(at).ToLocalTime().ToString("d MMM yyyy  HH:mm", Loc.Instance.Culture);
+    public RestorePoint Point { get; }
+    public ICommand GoBackCommand { get; }
+    public ICommand AddMissingCommand { get; }
+    public bool CanAddMissing => Point.Kind == "backup";
+    public string Text => DataSafety.Describe(Point);
+    public string KindText => Loc.T(Point.Kind == "copy" ? $"Point.Copy.{Point.Reason}" : "Point.Backup");
 }

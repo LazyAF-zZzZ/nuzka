@@ -18,7 +18,7 @@ export function deepClone<T>(value: T): T {
 export function loadJson(
   filePath: string,
   fallback: unknown,
-  options: { quiet?: boolean } = {}
+  options: { quiet?: boolean; keepBad?: boolean } = {}
 ): unknown {
   let text: string;
   try {
@@ -41,6 +41,10 @@ export function loadJson(
     // จึงต้องดังเสมอ แม้จะสั่ง quiet มา เพราะ quiet แปลว่า "ไม่มีไฟล์ก็ไม่เป็นไร"
     // ไม่ได้แปลว่า "ไฟล์พังก็ไม่ต้องบอก"
     console.warn(`${filePath} is not valid JSON and was ignored: ${(error as Error).message}`);
+    // keepBad: the next save writes defaults over it, so keep what was there as <file>.bad (B1).
+    if (options.keepBad) {
+      try { fs.copyFileSync(filePath, `${filePath}.bad`); } catch { /* the warning above still says it */ }
+    }
     return deepClone(fallback);
   }
 }

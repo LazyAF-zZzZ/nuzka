@@ -21,7 +21,8 @@ interface UndoEntry {
 }
 
 // ไฟล์ยังไม่มีตอนเปิดแอพครั้งแรกเป็นเรื่องปกติ ไม่ต้องเตือน
-let gameState: GameState = sanitizeState(loadJson(STATE_PATH, defaultState, { quiet: true }));
+// keepBad: a state.json that does not parse is kept as state.json.bad before defaults replace it
+let gameState: GameState = sanitizeState(loadJson(STATE_PATH, defaultState, { quiet: true, keepBad: true }));
 
 let io: Server | null = null;
 let saveTimer: NodeJS.Timeout | null = null;

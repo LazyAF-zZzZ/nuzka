@@ -83,7 +83,7 @@
                         <Button Content="{svc:T Backup.RestoreButton}" Command="{Binding RestoreCommand}" Margin="8,0,0,0"/>
                     </StackPanel>
 
-                    <!-- Automatic backups: the newest five, each with Restore -->
+                    <!-- Backup timeline (B1): the newest points, each with Go back; automatic backups also Add missing -->
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,14,0,12"/>
                     <DockPanel Margin="0,0,0,6">
                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;"
@@ -98,12 +98,14 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Margin="0,0,0,6">
-                                    <Button DockPanel.Dock="Right" Content="{svc:T Backup.Restore}" Command="{Binding RestoreCommand}"
-                                            MinWidth="84" Margin="10,0,0,0"/>
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding WhenText}" Width="190" VerticalAlignment="Center"
-                                               FontFamily="{StaticResource MonoFont}" FontSize="12"/>
-                                    <TextBlock Text="{Binding ContentsText}" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"
-                                               TextTrimming="CharacterEllipsis"/>
+                                    <Button DockPanel.Dock="Right" Content="{svc:T GoBack.Button}" Command="{Binding GoBackCommand}"
+                                            MinWidth="84" Margin="8,0,0,0"/>
+                                    <Button DockPanel.Dock="Right" Content="{svc:T AutoBackup.AddMissing}" Command="{Binding AddMissingCommand}"
+                                            MinWidth="84" Margin="10,0,0,0"
+                                            Visibility="{Binding CanAddMissing, Converter={StaticResource BoolToVis}}"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" VerticalAlignment="Center"
+                                               Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="10,0,0,0"/>
+                                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

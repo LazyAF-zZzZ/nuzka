@@ -189,6 +189,7 @@ public sealed class UpdateService : ObservableObject, IDisposable
         try
         {
             _applying.WaitExitThenApplyUpdates(_ready.TargetFullRelease, silent: true, restart: true);
+            IsApplying = true;
             Application.Current?.Shutdown();
         }
         catch (Exception e)
@@ -196,6 +197,9 @@ public sealed class UpdateService : ObservableObject, IDisposable
             Toast(e.Message, true);
         }
     }
+
+    // Set once "Update now" hands over to Velopack; App.OnExit then gives the backend longer to stop.
+    public bool IsApplying { get; private set; }
 
     // Toasts are an ObservableCollection the window binds to, and these calls arrive on
     // whatever thread the download finished on.

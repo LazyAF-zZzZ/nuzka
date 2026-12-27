@@ -8,6 +8,7 @@
 
 import express, { Router } from 'express';
 import { APP_VERSION, DATA_DIR, USER_MEDIA_DIR } from '../config';
+import { dbHealth, goBackOutcome } from '../services/data-safety';
 
 export const APP_ID = 'rov-overlay-v3';
 
@@ -20,7 +21,13 @@ export function appInfoRoutes(): Router {
       version: APP_VERSION,
       dataDir: DATA_DIR,
       mediaDir: USER_MEDIA_DIR,
-      pid: process.pid
+      pid: process.pid,
+      // The start check (B1): none | ok | corrupt | migrationFailed | tooNew | shrunk. The desktop
+      // app offers to go back to a restore point for anything but none and ok.
+      db: dbHealth().status,
+      dbMessage: dbHealth().message,
+      // The go-back this start ran, if the desktop app asked for one.
+      restore: goBackOutcome()
     });
   });
 

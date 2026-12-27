@@ -8,11 +8,11 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-27: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **540 tests, all passing, nothing skipped** (2026-12-26). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **553 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
@@ -398,6 +398,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D1 | **Data safety**: start copies, copy before migrations, newer database refused, start check, Go back, design in backups, timeline ("Data safety" at the end) | **done 2026-12-27, UNRELEASED**, version not bumped. 13 tests in `tests/data-safety.test.ts`; the start question and Go back from the window are **not yet clicked through by the user** |
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
@@ -545,7 +546,7 @@ docs/v2/            v2's plan, guide and notes, for reference
   the main file had not been written since 07:31 and the data lived only in the WAL. No backup
   creates a database that does not exist yet. API: `GET /api/backup/auto` (list, no
   fingerprints), `POST /api/backup/auto/:name/restore` (name must match the pattern; merge only,
-  never deletes). Settings lists the newest five with Restore, and Open backups folder. Tests:
+  never deletes). Settings lists the newest five with Restore, and Open backups folder (since 2026-12-27 a timeline with Go back; see "Data safety" at the end). Tests:
   `tests/auto-backup.test.ts` (10). Checked end to end on a throwaway server: seeded 32 teams, a
   backup appeared a minute later with the WAL at 0 bytes, everything was deleted, no empty backup
   followed, and Restore brought back 32 teams, the tournament and 112 matches.
@@ -1131,6 +1132,13 @@ dropped: **the user chose keys only, no accounts and no server.**
   `supporter: true/false` reaches the overlays over the existing socket.
 - **Watermark** lives in `public/js/overlay-size.js`, which every overlay already loads, so
   all ten get it from one place; a page may move it with a data attribute. Looks can only
+- **`closeDatabase()` leaves `getStores()` holding statements bound to the closed handle** (2026-12-27). Anything
+  that closes and reopens the database (going back at start, tests) must call `closeStores()` in `store/index.ts`.
+  Making `getStores()` rebuild itself on a new handle looked tidier and broke `socket-guard.test.ts`, which uses
+  exactly that stale handle to make a command fail.
+- **Closing the last connection to a WAL database checkpoints it and deletes the `-wal`** (2026-12-27). A test of the
+  2026-09-28 case (rows only in the WAL) must copy `tournament.db` and its `-wal` while the connection is still open,
+  as a killed process leaves them; copying after `close()` finds the rows already in the main file.
   be confirmed by the user in OBS.
 - **Settings** gets a Supporter section: key box, "Supporter: <name> until <date>",
   remove, and a button to the maker's page. A reminder 7 days before expiry; after expiry
@@ -1988,3 +1996,63 @@ local build. The user installed this Setup from Explorer and checked it ("good t
 Notice `sounds-folder-3-4-1` (`minVersion` 3.4.1, `maxVersion` 3.99.99, expires 2027-06-30) pushed in `eb022b0`; the step-1 warning keeps its
 `maxVersion` 3.4.0, so 3.4.1 no longer shows it. `nuzka-3` branch cut from `main` at `eb022b0` (local only, not pushed).
 **Not done:** a sound surviving the *next* update (checkable only at the release after 3.4.1).
+
+### Data safety (2026-12-27, UNRELEASED, version not bumped)
+
+Written so a loss like 2026-09-28 (§8 "Automatic backups") always ends restorable. Backend in
+`server/services/data-safety.ts` and `server/store/db-copies.ts`; desktop in `Services/DataSafety.cs`.
+
+- **Raw copies of the database file** in `<data>/backups/db/`: `start-<UTC>.db` at every start **before anything opens
+  it**, with `start-<UTC>.db-wal` when the WAL is not empty (the newest 5 kept); `migrate-<from>-<to>-<UTC>.db` by
+  `VACUUM INTO` inside `openDatabase` just before migrations run (newest 5); `before-restore-<UTC>.db` = today's files
+  moved aside by Go back, never pruned. Each may have a `<name>.json` with its team, tournament and match counts.
+  (A JSON backup can't cover either moment: it needs an open, migrated database.)
+- **A database with a higher `user_version` than this build knows is refused**: read before any PRAGMA that writes,
+  so the file stays byte-identical; `getDatabase()` throws `DatabaseTooNewError`. A failed open (too new, a failed
+  migration, a corrupt file) is remembered until `closeDatabase()`, so requests don't retry it and take a migrate
+  copy each time.
+- **Start check, eager, only when the file exists**, before the server listens (`start()` in `server/index.ts`):
+  open, `PRAGMA quick_check`, then compare teams and tournaments with the newest automatic backup's counts
+  (32 to 0 = `shrunk`; quick_check passes on a stale main file). `/api/app-info` gains `db` (`none | ok | corrupt |
+  migrationFailed | tooNew | shrunk`), `dbMessage` and `restore` (the go-back this start ran). "Keep as it is" on a
+  shrunk database posts `/api/backup/accept-shrink`, remembered against the newest backup's name so the next real
+  loss still warns.
+- **Go back to this point.** `GET /api/backup/points` lists automatic backups (`kind: backup`) and raw copies
+  (`kind: copy`) newest first. The desktop app stops the backend (15 s to save), starts it again with
+  `ROV_RESTORE_POINT=<id>` for that one start (`BackendHost.RestartAsync`), and the backend, before opening anything,
+  moves today's `tournament.db` and `-wal` aside as a before-restore copy (the `-shm` is deleted: it is rebuilt from
+  the WAL), then puts a raw copy in place, or for a JSON backup fills a fresh database from it. If filling fails,
+  today's files are put back. Not possible when the window only attached to a server (`--port`, `npm run dev`):
+  it says so.
+- **Merge restore errors in words.** A bracket drawn again after the backup clashes on `idx_matches_pos`;
+  `restoreBackup` and `/api/backup/restore` now return "Nothing was added: a bracket in this backup was drawn again
+  here since…" (409 for automatic backups) instead of a bare 500. The merge itself is unchanged (adds only).
+- **Backups carry the overlay design.** `data.state` = `designOf(getState())` (`DESIGN_KEYS` in `domain/settings.ts`:
+  theme, skin, layout, overlay size, fonts, draft tag and effects, textures, broadcast, team-list settings; never the
+  live match, hotkeys, sound levels or tool switches) and `data.layoutImages` (`<scene>-image-<n>` pictures the layout
+  uses, up to 8 MB raw, the rest counted in `layoutImagesLeftOut`). No `BACKUP_VERSION` bump: both optional. Going back
+  to a JSON backup applies the design through `sanitizeState` and replaces backgrounds and layout pictures; a merge
+  restore still leaves today's design alone. A setup with no teams and no tournaments still gets no backups at all, so
+  its design isn't backed up either.
+- **`state.json.bad`:** a `state.json` that doesn't parse is copied there before defaults replace it
+  (`loadJson(..., { keepBad: true })`, used only by live-state).
+- **Settings → Automatic backups is a timeline**: the newest 8 points, "Today 14:30 · 32 teams · 1 tournaments", what
+  kind of point it is, **Go back** on each and **Add missing** (the merge) on automatic backups. There is one Settings
+  screen, so it shows for everyone.
+- **At start**, if the check says anything but `none`/`ok`, the app asks "Go back to Today 14:30 · 32 teams?" with
+  the newest point that has data (only JSON backups for `migrationFailed` and `tooNew`: a raw copy meets the same
+  schema again). Not asked in `--snapshot` runs.
+- **Applying an update**: `UpdateService.IsApplying`; `App.OnExit` then gives the backend 20 s instead of 3 s to stop.
+  The backup before an update is the new version's start copy.
+- Tests: `tests/data-safety.test.ts` (13): `state.json.bad`; no database creates nothing; start copies and pruning; a
+  migration's copy holds the old data at the old version; a failed migration is reported, not retried, and a backup
+  brings the data back; a newer database refused and unchanged; a corrupt file and an earlier start copy; the
+  2026-09-28 stale-WAL case (32 teams back from the start copy); accept-shrink; a regenerated bracket (clear merge
+  error, nothing changed, Go back restores the old bracket); a backup restores a layout, its picture and the theme;
+  the two API routes; bad ids change nothing. 553 tests in all.
+- Checked on a throwaway backend (3918, temp folders): a backend killed with its rows in the WAL, a start copy with
+  the WAL at the next start, and a start with `ROV_RESTORE_POINT` putting it back (`restore.ok`, today's files in
+  `before-restore-*`). The Settings timeline rendered with `--snapshot --port 3918` in both languages.
+- **Not verified:** the start question and Go back from the window (a `--port` window can't restart a backend, and
+  the real app must not be started from the Claude desktop app): the user clicks through them on an installed beta.
+  The 20 s update wait against Velopack's own wait for the process is untested.

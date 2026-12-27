@@ -33,6 +33,11 @@ public sealed class BackendHost : IDisposable
     private readonly Queue<string> _log = new();
     private Process? _process;
     private bool _disposed;
+    private string? _restorePoint;
+
+    // How long the server gets to save and close its database before it is killed. Longer while
+    // an update is being applied (App.OnExit): a shutdown backup with fonts can take more than 3 s.
+    public TimeSpan ShutdownWait { get; set; } = TimeSpan.FromSeconds(3);
 
     // attachOnly: connect to a backend already running on the port, never start one. For
     // tests (--port): a test must never end up starting a backend on the operator's real
@@ -112,6 +117,9 @@ public sealed class BackendHost : IDisposable
         start.Environment["ROV_USER_MEDIA_DIR"] = AppSettings.MediaDir;
         start.Environment["ROV_USER_SOUND_DIR"] = AppSettings.SoundDir;
         start.Environment["ROV_EXIT_WITH_PARENT"] = "1";
+        // Once only: a later restart of the same backend must not go back again.
+        if (_restorePoint is not null) start.Environment["ROV_RESTORE_POINT"] = _restorePoint;
+        _restorePoint = null;
 
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, e) => { if (e.Data is not null) Append(e.Data); };
@@ -146,6 +154,41 @@ public sealed class BackendHost : IDisposable
         }
 
         throw new BackendException(Loc.T("Error.Timeout"));
+    }
+
+    // "Go back to this point": the server can't swap a database it has open, so it is stopped
+    // (it saves and checkpoints first), and started again with ROV_RESTORE_POINT. The server moves
+    // today's files aside, never deleting them, and puts the copy in place before it opens anything.
+    public async Task RestartAsync(string restorePoint, CancellationToken ct = default)
+    {
+        if (Attached || AttachOnly) throw new BackendException(Loc.T("GoBack.Attached"));
+        var old = _process;
+        // Forgotten first, so its exit is not reported as a crash.
+        _process = null;
+        Info = null;
+        if (old is not null) await Task.Run(() => StopProcess(old, TimeSpan.FromSeconds(15)), ct);
+        _restorePoint = restorePoint;
+        await StartAsync(ct);
+    }
+
+    // Ask first: the server flushes the last state change and closes the database. Kill only
+    // if it does not go within the wait.
+    private static void StopProcess(Process process, TimeSpan wait)
+    {
+        try
+        {
+            if (process.HasExited) return;
+            process.StandardInput.Close();
+            if (!process.WaitForExit(wait))
+            {
+                process.Kill(entireProcessTree: true);
+                process.WaitForExit(2000);
+            }
+        }
+        catch
+        {
+            // Already gone. The job object is the backstop either way.
+        }
     }
 
     private void OnProcessExited(Process process)
@@ -248,24 +291,7 @@ public sealed class BackendHost : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        try
-        {
-            if (_process is { HasExited: false })
-            {
-                // Ask first: the server flushes the last state change and closes the
-                // database. Kill only if it does not go within a few seconds.
-                _process.StandardInput.Close();
-                if (!_process.WaitForExit(3000))
-                {
-                    _process.Kill(entireProcessTree: true);
-                    _process.WaitForExit(2000);
-                }
-            }
-        }
-        catch
-        {
-            // Already gone. The job object is the backstop either way.
-        }
+        if (_process is not null) StopProcess(_process, ShutdownWait);
         _job.Dispose();
     }
 }
