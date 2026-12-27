@@ -210,4 +210,42 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- An on/off switch (Live's "What viewers see", P5): a CheckBox, so screen readers say "checked"; the label is its
+         content and the words carry the state, the coral track only repeats it. -->
+    <Style x:Key="ShellSwitch" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontBody}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <DockPanel Background="Transparent" MinHeight="34">
+                        <Grid DockPanel.Dock="Right" Width="44" Height="24" VerticalAlignment="Center">
+                            <Border x:Name="Ring" Style="{StaticResource FocusRing}" CornerRadius="14"><Border Style="{StaticResource FocusGap}" CornerRadius="13"/></Border>
+                            <Border x:Name="Track" CornerRadius="12" Background="{StaticResource Surface3Brush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"/>
+                            <Ellipse x:Name="Knob" Width="18" Height="18" Fill="{StaticResource Muted2Brush}" HorizontalAlignment="Left" Margin="3,0"/>
+                        </Grid>
+                        <ContentPresenter VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="{StaticResource OnAccentBrush}"/>
+                            <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

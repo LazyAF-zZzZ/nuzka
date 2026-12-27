@@ -8,7 +8,7 @@ namespace RovOverlay.Desktop.Views.Controls;
 // Keyboard rules, kept the same as v2's hero box so the operator's habits still work:
 //   type          filter the list
 //   Down / Up     move through it
-//   Enter         take the highlighted hero (or whatever resolves from the text)
+//   Enter         take the highlighted hero (or whatever resolves from the text); again: Confirm it
 //   Esc           close the list, then put the committed hero back
 //   leaving       commit what is in the box
 public partial class HeroPickerView : UserControl
@@ -68,7 +68,8 @@ public partial class HeroPickerView : UserControl
                 e.Handled = true;
                 break;
             case Key.Enter:
-                _slot.ChooseHighlighted();
+                // First Enter puts the hero in (quietly, waiting); Enter again on the same hero confirms it (P5).
+                if (!_slot.ConfirmOnEnter()) _slot.ChooseHighlighted();
                 e.Handled = true;
                 break;
             case Key.Escape:

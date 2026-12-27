@@ -18,7 +18,11 @@ public sealed class AppServices : IAsyncDisposable
         Backend = port is int p ? new BackendHost(p, attachOnly: true) : new BackendHost(settings.Port);
         Updates = new UpdateService(settings);
         Notices = new NoticeService(settings);
+        // A --port test copy never connects to OBS by itself: that would be the operator's real OBS.
+        Obs = new ObsService(this, autoConnect: port is null);
     }
+
+    public ObsService Obs { get; }
 
     public AppSettings Settings { get; }
     public BackendHost Backend { get; }
@@ -107,6 +111,7 @@ public sealed class AppServices : IAsyncDisposable
         // is still working out whether it can run at all.
         Updates.Start();
         Notices.Start();
+        _ = Obs.StartAsync();
     }
 
     public GlobalHotkeyHost? Hotkeys { get; private set; }

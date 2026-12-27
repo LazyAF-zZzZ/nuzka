@@ -35,6 +35,13 @@ public sealed class SoundViewModel : ObservableObject, IClosablePage
         OpenFolderCommand = new RelayCommand(() => { if (_info?.Dir is { Length: > 0 } dir) Browser.OpenFolder(dir); });
         CopyLinkCommand = new RelayCommand(() => Clip.Copy(SoundLink, Loc.T("Sound.Copied")));
         Graphics = ["overlay", "overlay-1440"];
+        FixInObsCommand = new AsyncRelayCommand(FixInObsAsync);
+        UnmuteCommand = new AsyncRelayCommand(() => services.Obs.RunAsync(async obs =>
+        {
+            await ObsActions.UnmuteSoundAsync(obs, services.Backend.BaseUri.Port, "/" + _graphic);
+            return true;
+        }));
+        services.Obs.Changed += OnObsChanged;
         services.SoundsChanged += OnSoundsChanged;
         services.SoundStatusChanged += OnStatus;
         services.StateUpdated += OnState;
@@ -53,6 +60,32 @@ public sealed class SoundViewModel : ObservableObject, IClosablePage
     public ICommand ReloadCommand { get; }
     public ICommand OpenFolderCommand { get; }
     public ICommand CopyLinkCommand { get; }
+    public ICommand FixInObsCommand { get; }
+    public ICommand UnmuteCommand { get; }
+
+    // ---- OBS (P5) -------------------------------------------------------------------------------------------------
+
+    public bool ObsConnected => _services.Obs.IsConnected;
+    public bool ObsMuted => _services.Obs.IsConnected && _services.Obs.SoundMuted == true;
+
+    // Ticks "Control audio via OBS", unticks "Shutdown source when not visible" and puts ?sfx=1 on the graphic, on every
+    // OBS source showing the sound graphic (one keeps the sound), then says whether it is in the screen on air.
+    private async Task FixInObsAsync()
+    {
+        var port = _services.Backend.BaseUri.Port;
+        var fix = await _services.Obs.RunAsync(obs => ObsActions.FixSoundAsync(obs, port, "/" + _graphic, SoundLink, _services.Url("/" + _graphic)));
+        if (fix is null) return;
+        if (fix.Fixed.Count == 0) Toasts.Error(Loc.T("Sound.FixNone"));
+        else if (fix.InProgramScene) Toasts.Info(Loc.F("Sound.Fixed", fix.Fixed[0]));
+        else Toasts.Error(Loc.F("Sound.FixedNotOnAir", fix.Fixed[0]));
+        await CheckAsync();
+    }
+
+    private void OnObsChanged()
+    {
+        OnPropertyChanged(nameof(ObsConnected));
+        OnPropertyChanged(nameof(ObsMuted));
+    }
 
     // ---- which graphic --------------------------------------------------------------------------------------------
 
@@ -246,6 +279,7 @@ public sealed class SoundViewModel : ObservableObject, IClosablePage
     public void OnClosed()
     {
         _services.SoundsChanged -= OnSoundsChanged;
+        _services.Obs.Changed -= OnObsChanged;
         _services.SoundStatusChanged -= OnStatus;
         _services.StateUpdated -= OnState;
         _services.ConnectionChanged -= OnConnection;

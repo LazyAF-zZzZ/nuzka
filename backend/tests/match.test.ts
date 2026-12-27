@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { defaultState, sanitizeState, isHeroTaken, dropDuplicateHeroes } from '../server/domain/match';
+import { defaultState, sanitizeState, isHeroTaken, dropDuplicateHeroes, swapPicks } from '../server/domain/match';
 import { carryOverSettings, CARRIED_OVER_KEYS, sanitizeSfx, SFX_DEFAULTS } from '../server/domain/settings';
 import { heroesData } from '../server/domain/heroes';
 
@@ -165,4 +165,25 @@ test('anything other than true is not pending', () => {
 test('a fresh state starts with nothing pending on either side', () => {
   assert.deepStrictEqual(defaultState.teamBlue.picksPending, [false, false, false, false, false]);
   assert.deepStrictEqual(defaultState.teamRed.picksPending, [false, false, false, false, false]);
+});
+
+// Tap-to-swap on the Control panel moves two picks between rows. A pick still waiting for Confirm must stay waiting
+// (its sound has not played yet) and a confirmed one must stay confirmed, whichever row it lands on.
+test('swapping picks carries each pick its own confirmed state', () => {
+  const state = sanitizeState(structuredClone(defaultState));
+  const blue = state.teamBlue;
+  blue.picks[0] = HERO_A;
+  blue.picksPending[0] = true;
+  blue.picks[1] = HERO_B;
+  blue.picksPending[1] = false;
+  swapPicks(blue, 0, 1);
+  assert.deepStrictEqual(blue.picks.slice(0, 2), [HERO_B, HERO_A]);
+  assert.deepStrictEqual(blue.picksPending.slice(0, 2), [false, true]);
+
+  // An empty slot works too: the waiting pick moves into it and the old row is left empty and not waiting.
+  swapPicks(blue, 1, 4);
+  assert.strictEqual(blue.picks[1], null);
+  assert.strictEqual(blue.picksPending[1], false);
+  assert.strictEqual(blue.picks[4], HERO_A);
+  assert.strictEqual(blue.picksPending[4], true);
 });

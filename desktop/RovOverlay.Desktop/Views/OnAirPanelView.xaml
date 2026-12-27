@@ -13,8 +13,20 @@
                         Command="{Binding Shell.ToggleOnAirCommand}" ToolTip="{svc:T OnAir.Fold}" AutomationProperties.Name="{svc:T OnAir.Fold}"
                         Visibility="{Binding Shell.IsOnLive, Converter={StaticResource BoolToVis}}"/>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="8" Height="8" Fill="{StaticResource MutedBrush}" Margin="0,0,6,0"/>
-                    <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding ObsStatusText}"/>
+                    <Ellipse Width="8" Height="8" Margin="0,0,6,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsObsConnected}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource OkBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding ObsStatusText}" MaxWidth="220" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding ObsStatusText}"/>
                 </StackPanel>
                 <TextBlock Style="{StaticResource ShellHeading}" Text="{svc:T OnAir.Title}" VerticalAlignment="Center"/>
             </DockPanel>

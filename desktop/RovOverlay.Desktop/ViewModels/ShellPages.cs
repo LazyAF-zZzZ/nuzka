@@ -73,6 +73,11 @@ public sealed class OnAirPanelViewModel : ObservableObject
         };
         services.StateUpdated += ReadShortcuts;
         services.SoundStatusChanged += _ => OnPropertyChanged(nameof(ObsStatusText));
+        services.Obs.Changed += () =>
+        {
+            OnPropertyChanged(nameof(ObsStatusText));
+            OnPropertyChanged(nameof(IsObsConnected));
+        };
         UiMode.Changed += () =>
         {
             Rebuild();
@@ -91,7 +96,11 @@ public sealed class OnAirPanelViewModel : ObservableObject
 
     // From the draft graphics' own reports (S1): only a graphic OBS is showing counts. Until one has reported, it says
     // "Not checked" rather than guess: a green "connected" here would be a lie the operator relies on mid-event.
-    public string ObsStatusText => _services.SoundStatus switch
+    // With obs-websocket connected (P5) it leads with that; the sound part still comes from the pages' own reports.
+    public string ObsStatusText => _services.Obs.IsConnected ? Loc.T("OnAir.ObsConnected") + " · " + SoundText : SoundText;
+    public bool IsObsConnected => _services.Obs.IsConnected;
+
+    private string SoundText => _services.SoundStatus switch
     {
         { State: "on", ObsPages: [var page, ..] } => Loc.F("OnAir.SoundOn", Loc.T("Sound.Graphic." + page.TrimStart('/'))),
         { State: "double" } => Loc.T("OnAir.SoundDouble"),

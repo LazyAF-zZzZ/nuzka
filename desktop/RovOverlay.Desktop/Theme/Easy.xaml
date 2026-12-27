@@ -35,6 +35,9 @@
 
     <!-- Spacing (scale 2, 4, 6, 8, 10, 12, 16, 18, 20, 24, 28, 32) -->
     <Thickness x:Key="PagePadding">32,28</Thickness>
+    <!-- Live (P5): the On air | Control panel tabs sit above the page, so the page below them has no top padding of its own -->
+    <Thickness x:Key="LiveTabsMargin">32,24,32,0</Thickness>
+    <Thickness x:Key="BelowTabsPadding">32,18,32,28</Thickness>
     <sys:Double x:Key="BlockGap">18</sys:Double>
     <Thickness x:Key="GapTop">0,18,0,0</Thickness>
     <Thickness x:Key="GapTopSmall">0,10,0,0</Thickness>
