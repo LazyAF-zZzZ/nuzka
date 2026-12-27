@@ -68,6 +68,7 @@ public sealed class ObsSourceRow : ObservableObject
             .ToList();
 
     public string Name { get; }
+    public string Route => _route;
     public string Url => _services.Url(OverlayUrls.WithSound(_route, _soundGraphic));
 
     // Sound is opt-in per URL: only the source carrying ?sfx=1 plays, or the 1080p and the 1440p overlay would echo

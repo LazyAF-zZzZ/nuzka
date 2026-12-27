@@ -202,8 +202,18 @@ public sealed class ShellViewModel : ObservableObject
             OnPropertyChanged(nameof(ShowOnAirStrip));
         }
     }
-    public bool ShowOnAirPanel => !IsOnLive || IsOnAirOpen;
-    public bool ShowOnAirStrip => IsOnLive && !IsOnAirOpen;
+    // Live's On air tab has its own right panel, "What viewers see" (P5), so neither the panel nor the strip shows there.
+    public bool IsLiveOnAir => CurrentPage is ControlViewModel { IsOnAirTab: true };
+    public bool ShowOnAirPanel => !IsLiveOnAir && (!IsOnLive || IsOnAirOpen);
+    public bool ShowOnAirStrip => !IsLiveOnAir && IsOnLive && !IsOnAirOpen;
+
+    internal void OnLiveTabChanged()
+    {
+        _isOnAirOpen = false;
+        OnPropertyChanged(nameof(IsOnAirOpen));
+        OnPropertyChanged(nameof(ShowOnAirPanel));
+        OnPropertyChanged(nameof(ShowOnAirStrip));
+    }
     public IReadOnlyList<ObsSourceRow> ObsSources { get; }
     public ObservableCollection<Toast> ToastItems => Toasts.Items;
 
@@ -444,6 +454,12 @@ public sealed class ShellViewModel : ObservableObject
 
     private void OpenFromArgument(string? target)
     {
+        // --open control: Live's Control panel tab (P5), for snapshots
+        if (target == "control")
+        {
+            if (CurrentPage is ControlViewModel live) live.Tab = "control";
+            return;
+        }
         // --open sound: the Sound screen (S1), for snapshots
         if (target == "sound")
         {

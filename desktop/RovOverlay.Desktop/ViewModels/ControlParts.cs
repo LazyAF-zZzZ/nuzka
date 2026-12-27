@@ -66,6 +66,7 @@ public sealed class HeroSlot : ObservableObject
             if (!Set(ref _hero, value)) return;
             OnPropertyChanged(nameof(IconUrl));
             OnPropertyChanged(nameof(HasHero));
+            OnPropertyChanged(nameof(ChipText));
         }
     }
 
@@ -79,12 +80,38 @@ public sealed class HeroSlot : ObservableObject
     private bool _isPending;
     private ICommand? _confirm;
 
-    public bool IsPending { get => _isPending; private set => Set(ref _isPending, value); }
+    public bool IsPending
+    {
+        get => _isPending;
+        private set { if (Set(ref _isPending, value)) OnPropertyChanged(nameof(ChipText)); }
+    }
+
+    // Enter in the hero box a second time, once the chosen hero is in and waiting: lock it in (Confirm).
+    public bool ConfirmOnEnter()
+    {
+        if (IsOpen || !IsPending || Hero is null || !string.Equals(Text.Trim(), Hero, StringComparison.OrdinalIgnoreCase)) return false;
+        _owner.ConfirmPick(this);
+        return true;
+    }
 
     public ICommand ConfirmCommand => _confirm ??= new RelayCommand(() => _owner.ConfirmPick(this));
 
     // The slot the draft is waiting on right now.
-    public bool IsActive { get => _isActive; set => Set(ref _isActive, value); }
+    public bool IsActive
+    {
+        get => _isActive;
+        set { if (Set(ref _isActive, value)) OnPropertyChanged(nameof(ChipText)); }
+    }
+
+    // Easy's tap-to-swap: this pick was tapped first and waits for the second tap (P5).
+    private bool _isArmed;
+    public bool IsArmed { get => _isArmed; set => Set(ref _isArmed, value); }
+
+    // What Easy's hero chip says: the hero, "Picking…" while the draft waits on it, else "Not yet". A pick waiting for
+    // Confirm says so in words as well as with its outline (never colour alone).
+    public string ChipText => Hero is { } hero
+        ? (IsPending ? Loc.F("Live.NotConfirmed", hero) : hero)
+        : Loc.T(IsActive ? "Live.Picking" : "Live.NotYet");
 
     public bool IsOpen { get => _isOpen; set => Set(ref _isOpen, value); }
 
@@ -98,9 +125,13 @@ public sealed class HeroSlot : ObservableObject
     // pending มีความหมายเฉพาะกับพิค แบนไม่มีขั้นยืนยัน จึงปล่อยค่าเริ่มต้นไว้
     public void Apply(string? hero, bool editing, bool pending = false)
     {
+        // A focused box still showing the old hero has not been typed in, so it follows the server too. Otherwise a pick
+        // that arrives while the cursor waits in the empty box (Easy's one hero box always has it) stays invisible there,
+        // and leaving the box (a click on Confirm) committed the empty text and cleared the pick (found in P5).
+        var untouched = Text == (_hero ?? "");
         Hero = hero;
         IsPending = pending;
-        if (!editing) Text = hero ?? "";
+        if (!editing || untouched) Text = hero ?? "";
     }
 
     public void OpenSuggestions()
@@ -208,6 +239,7 @@ public sealed class PlayerSlot : ObservableObject
         set
         {
             if (!Set(ref _name, value ?? "")) return;
+            OnPropertyChanged(nameof(DisplayName));
             _save.Run(() => _side.Owner.Emit("updatePlayerName", new { team = _side.Key, index = Index, name = Name }));
             _side.FlashSaved();
         }
@@ -219,6 +251,7 @@ public sealed class PlayerSlot : ObservableObject
         set
         {
             if (!Set(ref _position, value ?? "")) return;
+            OnPropertyChanged(nameof(PositionLabel));
             _side.Owner.Emit("updatePlayerPosition", new { team = _side.Key, index = Index, position = Position });
         }
     }
@@ -234,17 +267,23 @@ public sealed class PlayerSlot : ObservableObject
 
     public string SwapLabel => Loc.T(IsSwapping ? "Control.Cancel" : "Control.Swap");
 
+    // The lane in words, for Easy's player rows (empty when none is set).
+    public string PositionLabel => Positions.FirstOrDefault(p => p.Value == _position && p.Value.Length > 0) is { } lane ? Loc.T(lane.LabelKey) : "";
+    public string DisplayName => _name.Length > 0 ? _name : Placeholder;
+
     public void Apply(string name, string position, bool editingName, bool editingPosition)
     {
         if (!editingName && name != _name)
         {
             _name = name;
             OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(DisplayName));
         }
         if (!editingPosition && position != _position)
         {
             _position = position;
             OnPropertyChanged(nameof(Position));
+            OnPropertyChanged(nameof(PositionLabel));
         }
     }
 
@@ -258,6 +297,8 @@ public sealed class PlayerSlot : ObservableObject
     {
         OnPropertyChanged(nameof(Placeholder));
         OnPropertyChanged(nameof(SwapLabel));
+        OnPropertyChanged(nameof(PositionLabel));
+        OnPropertyChanged(nameof(DisplayName));
     }
 }
 
@@ -357,7 +398,16 @@ public sealed class SideViewModel : ObservableObject
         }
     }
 
-    public string? LogoUrl { get => _logoUrl; private set => Set(ref _logoUrl, value); }
+    public string? LogoUrl
+    {
+        get => _logoUrl;
+        private set { if (Set(ref _logoUrl, value)) OnPropertyChanged(nameof(HasLogo)); }
+    }
+
+    // The badge on Live's cards when there is no logo: the tag, else the first letters of the name.
+    public string Initials => Tag.Trim() is { Length: > 0 } tag ? tag
+        : string.Concat(ControlViewModel.SideName(this).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    public bool HasLogo => LogoUrl is not null;
 
     // The registry picker: choosing a team fills this side with its name, logo and roster.
     public TeamChoice? LoadTeam
@@ -469,6 +519,8 @@ public sealed class SideViewModel : ObservableObject
             ? Owner.Services.Url($"/images/team-logos/{side.LogoSource ?? (IsBlue ? "blue-team" : "red-team")}.{side.LogoExt}?v={side.LogoVersion}")
             : null;
 
+        OnPropertyChanged(nameof(Initials));
+
         for (var i = 0; i < Players.Count; i++)
             Players[i].Apply(side.Players.ElementAtOrDefault(i) ?? "", side.Positions.ElementAtOrDefault(i) ?? "",
                 isEditing(Players[i]), isEditing(Players[i]));
@@ -493,9 +545,21 @@ public sealed class SideViewModel : ObservableObject
         _swapFrom = null;
         from.IsSwapping = false;
         if (ReferenceEquals(from, slot)) return;
+        SwapPlayers(from, slot);
+    }
 
-        (from.Name, slot.Name) = (slot.Name, from.Name);
-        Toasts.Info(Loc.F("Control.PlayerSwapped", from.Number, slot.Number));
+    // Names swap; lanes stay with the row.
+    public void SwapPlayers(PlayerSlot from, PlayerSlot to)
+    {
+        (from.Name, to.Name) = (to.Name, from.Name);
+        Toasts.Info(Loc.F("Control.PlayerSwapped", from.Number, to.Number));
+    }
+
+    // The server swaps the picks with their confirmed state (domain/match.ts swapPicks); an empty slot works too.
+    public void SwapPicks(HeroSlot from, HeroSlot to)
+    {
+        Owner.Emit("swapPicks", new { team = Key, index1 = from.Index, index2 = to.Index });
+        Toasts.Info(Loc.F("Control.PickSwapped", from.Index + 1, to.Index + 1));
     }
 
     private HeroSlot? _pickSwapFrom;
@@ -513,9 +577,7 @@ public sealed class SideViewModel : ObservableObject
         _pickSwapFrom = null;
         OnPropertyChanged(nameof(PickSwapFromIndex));
         if (ReferenceEquals(from, slot)) return;
-
-        Owner.Emit("swapPicks", new { team = Key, index1 = from.Index, index2 = slot.Index });
-        Toasts.Info(Loc.F("Control.PickSwapped", from.Index + 1, slot.Index + 1));
+        SwapPicks(from, slot);
     }
 
     public int PickSwapFromIndex => _pickSwapFrom?.Index ?? -1;

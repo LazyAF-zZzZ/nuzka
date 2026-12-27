@@ -116,6 +116,20 @@ Check(OverlayUrls.Editor("http://x/overlay?sfx=1", "th", "easy") == "http://x/ov
 Check(OverlayUrls.Editor("http://x/overlay-vs", "en", "pro") == "http://x/overlay-vs?edit=1&lang=en&mode=pro", "editor url, no query");
 Check(!OverlayUrls.Editor("http://x/overlay?sfx=1&a=1", "en", "pro").Contains("sfx"), "the editor never carries sfx");
 
+// --- OBS (P5): obs-websocket 5 against a fake OBS on a throwaway port, never the operator's real OBS -----------------
+// The protocol's example password, salt and challenge ("Creating an authentication string"); the answer was worked out
+// separately (Python hashlib) from the documented steps, since the docs give no computed answer for them.
+Check(ObsClient.AuthAnswer("supersecretpassword", "lM1GncleQOaCu9lT1yeUZhFYnqhsLLP1G5lAGo3ixaI=", "+IxH4CnCiqpX1rM9scsNynZzbOe4KhDeYcTNS3PDaeY=")
+      == "1Ct943GAT+6YQUUX47Ia/ncufilbe6+oD6lY+5kaCu4=", "obs: auth answer matches the protocol's example");
+Check(ObsActions.MovePort("http://localhost:3000/overlay?sfx=1", 3000, 3100) == "http://localhost:3100/overlay?sfx=1", "obs: port 3000 moved");
+Check(ObsActions.MovePort("http://127.0.0.1:3000/overlay-vs", 3000, 3100) == "http://127.0.0.1:3100/overlay-vs", "obs: 127.0.0.1 too");
+Check(ObsActions.MovePort("http://example.com:3000/overlay", 3000, 3100) is null, "obs: another computer's page is left alone");
+Check(ObsActions.MovePort("http://localhost:3100/overlay", 3000, 3100) is null, "obs: already on the new port");
+Check(ObsActions.Route("http://localhost:3100/overlay-scene?scene=brb&sfx=1&v=3", 3100) == "/overlay-scene?scene=brb", "obs: route drops sfx and v");
+Check(ObsActions.Route("http://localhost:3100/overlay/?sfx=1", 3100) == "/overlay", "obs: route, trailing slash");
+Check(ObsActions.Route("http://localhost:3000/overlay", 3100) is null, "obs: route, other port");
+await ObsChecks.RunAsync(Check);
+
 
 Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;

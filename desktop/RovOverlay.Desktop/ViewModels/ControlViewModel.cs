@@ -12,7 +12,7 @@ namespace RovOverlay.Desktop.ViewModels;
 // Everything here is a thin layer over the socket commands v2's control.js sent, so the
 // overlays, the draft engine and the recorded drafts behave exactly as before. The
 // server owns the state; this screen sends commands and redraws from "stateUpdate".
-public sealed class ControlViewModel : ObservableObject
+public sealed partial class ControlViewModel : ObservableObject
 {
     private static readonly string[] SfxKeys = ["pick", "ban", "timer"];
 
@@ -76,6 +76,7 @@ public sealed class ControlViewModel : ObservableObject
         services.HotkeyFired += OnHotkeyFired;
         Loc.Instance.Changed += OnLanguageChanged;
 
+        InitLive();
         _ = LoadAsync();
         if (services.LastState is not null) OnState(services.LastState);
     }
@@ -569,6 +570,8 @@ public sealed class ControlViewModel : ObservableObject
                  })
             OnPropertyChanged(name);
 
+        ApplyLive(state);
+
         // When the draft moves on, put the cursor in the slot it is waiting for.
         if (state.DraftPhaseIndex != _lastFocusedPhase)
         {
@@ -662,6 +665,7 @@ public sealed class ControlViewModel : ObservableObject
         Red.RefreshText();
         foreach (var row in SfxRows) row.RefreshText();
         if (_state is not null) BuildHints(_state);
+        RefreshLiveText();
         foreach (var name in new[]
                  {
                      nameof(PhaseLabel), nameof(PhaseIndexText), nameof(StatusText), nameof(RoundNote),

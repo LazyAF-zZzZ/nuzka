@@ -306,6 +306,13 @@ export function sanitizeTeam(team: unknown, fallback: TeamState): TeamState {
 // A hero can only appear once in a draft. Once banned or picked by either
 // team it is gone, so the same name must never occupy two slots.
 // slotOwner is the one slot allowed to already hold it - the slot being edited.
+// Swap two picks of one side. Each pick keeps its own "not confirmed yet" mark, so moving a waiting pick to another
+// row never plays its sound early, and moving a locked one never asks for Confirm again.
+export function swapPicks(team: TeamState, a: number, b: number): void {
+  [team.picks[a], team.picks[b]] = [team.picks[b] ?? null, team.picks[a] ?? null];
+  [team.picksPending[a], team.picksPending[b]] = [team.picksPending[b] === true, team.picksPending[a] === true];
+}
+
 export function isHeroTaken(
   state: GameState,
   hero: string | null,

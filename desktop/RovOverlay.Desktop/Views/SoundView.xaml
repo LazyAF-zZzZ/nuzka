@@ -55,6 +55,16 @@
                 </StackPanel>
             </DockPanel>
 
+            <!-- OBS is muting it (P5): the page can't see OBS's mixer, so this comes from obs-websocket (GetInputMute) -->
+            <Border Margin="{DynamicResource GapTop}" CornerRadius="{DynamicResource CardRadius}" Padding="{DynamicResource CardPadding}"
+                    Background="{StaticResource WarningSoftBrush}" Visibility="{Binding ObsMuted, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ShellButton}" Content="{svc:T Sound.Unmute}" Command="{Binding UnmuteCommand}" VerticalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource ShellText}" Text="{svc:T Sound.ObsMuted}" Foreground="{StaticResource WarningSoftTextBrush}"
+                               TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
             <!-- The verdict, from the OBS page's own report: green when working, amber otherwise (never colour alone: the text says it) -->
             <Border Margin="{DynamicResource GapTop}" CornerRadius="{DynamicResource CardRadius}" Padding="{DynamicResource CardPadding}">
                 <Border.Style>
@@ -263,6 +273,14 @@
                         </CheckBox>
                         <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.Monitor}"
                                    TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}"/>
+
+                        <!-- P5: with OBS connected Nuzka sets the first two ticks and checks the third; without, it says how -->
+                        <Button Style="{StaticResource ShellPrimaryButton}" Content="{svc:T Sound.FixInObs}" ToolTip="{svc:T Sound.FixInObsTip}"
+                                Command="{Binding FixInObsCommand}" HorizontalAlignment="Left" Margin="{DynamicResource GapTopSmall}"
+                                Visibility="{Binding ObsConnected, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Sound.FixNeedsObs}"
+                                   TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}"
+                                   Visibility="{Binding ObsConnected, Converter={StaticResource BoolToVisInv}}"/>
 
                         <!-- Pro: the sound check, per slot, as the OBS page decoded it -->
                         <StackPanel Margin="{DynamicResource GapTopSmall}" Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">

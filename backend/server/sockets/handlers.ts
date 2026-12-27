@@ -18,7 +18,7 @@ import {
   sanitizeTimer,
   parseTimeToSeconds
 } from '../domain/draft';
-import { isTeamKey, isHeroTaken } from '../domain/match';
+import { isTeamKey, isHeroTaken, swapPicks } from '../domain/match';
 import { sanitizePosition } from '../domain/position';
 import {
   THEME_DEFAULTS,
@@ -583,8 +583,7 @@ export function registerHandlers(socket: Socket): void {
   controlEvent(socket, 'swapPicks', ({ team, index1, index2 }) => {
     if (!isTeamKey(team) || !isPickIndex(index1) || !isPickIndex(index2)) return;
     pushUndo();
-    const picks = getState()[team].picks;
-    [picks[index1], picks[index2]] = [picks[index2]!, picks[index1]!];
+    swapPicks(getState()[team], index1, index2);
     emitState();
   });
 

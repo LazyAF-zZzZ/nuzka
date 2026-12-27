@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D11 | **Live screen and OBS**: Live's two tabs (On air with "What viewers see", Control panel with the Easy panel: hero chips, one hero box, Confirm hero, Move and tap-to-swap); obs-websocket connect with a DPAPI-stored password, Add all to OBS, replace port-3000 sources, Fix in OBS for me, OBS is muting it, scene switch at countdown 0, copy-the-links fallback ("Live screen and OBS" at the end) | **built 2026-12-28, UNRELEASED**. 1 new test in `tests/match.test.ts` (607 in all); OBS checks in `RovOverlay.Desktop.Checks` against a fake obs-websocket server; one Bo3 played through the real window on a throwaway backend. **Not yet connected to a real OBS** |
 | D10 | **Sound setup**: the Sound screen (three slots, each Nuzka sound / my file / off; drop or choose a file; which graphic carries `?sfx=1`; OBS checklist; the verdict from the page), replaced files playing without an OBS refresh, the draft graphics reporting from inside OBS, the On air sound line, the Home ring's last step ("Sound setup" at the end) | **built 2026-12-28, UNRELEASED**. 12 tests in `tests/sound-setup.test.ts` (602 in all), 5 checks in `RovOverlay.Desktop.Checks` (sound address); on a throwaway backend a file dropped in a slot played in an open overlay page with no refresh, and the double-sound warning was raised only by active OBS pages; snapshots in both languages and modes. **Not yet heard in real OBS, not yet installed over an older beta** |
 | D9 | **Easy overlay editor**: `&mode=easy` opens one panel (looks, text, colour with its reach, team-logo colours, drop a picture, S/M/L/XL, Show), click selects and never drags, Undo for style and pictures, Start over from a copy taken when the editor opened ("Easy overlay editor" at the end) | **built 2026-12-28, UNRELEASED**. 4 tests in `tests/design-snapshot.test.ts`; driven in a browser on all 14 graphics against a throwaway backend, screenshots in both languages. **Not yet used inside the app's window, nor by a tester** |
 | D8 | **Overlay studio**: every graphic as a picture, the editor inside the app (WebView2), looks (5 built in; saved looks are the draft theme library), Pro table with addresses ("Overlay studio" at the end) | **built 2026-12-27, UNRELEASED**. 6 tests in `tests/looks.test.ts`, 8 checks in `RovOverlay.Desktop.Checks` (editor address); snapshots in both languages and modes. **Not yet checked in an installed build or in OBS** |
@@ -2612,8 +2613,71 @@ hand (the code path is the same upload as Choose file).
 portraits). No CC0/CC-BY set and no licence file for now.
 
 **Open:**
-- The checklist has no pictures yet, and its ticks are not saved; with obs-websocket (P5) the app sets and checks them.
+- The checklist has no pictures yet, and its ticks are not saved; with OBS connected, "Fix in OBS for me" sets the same settings (P5).
 - Only the two draft graphics report; other graphics in OBS do not count for the Home ring.
-- "OBS is muting it" needs obs-websocket (P5).
 - The Help guide text still describes the sounds folder and `?sfx=1` by hand (guide text is P6).
 - The graphic is called "Overlay 1080p" / "Overlay 1440p" as in the OBS list; the rename to "Draft 1080p" is not done.
+
+## Live screen and OBS (2026-12-28)
+
+Live is now two tabs: **On air** (what is live, the score, the draft clock, break screens, the OBS card, and on the right
+"What viewers see") and **Control panel** (the draft). Pro keeps its old control panel on the second tab; Easy gets a new
+one. The app can drive OBS itself through obs-websocket (built into OBS 28+), and everything still works by copying links
+when OBS is not connected. Built on branch `p5-live-obs`.
+
+**Backend**
+- `swapPicks(team, a, b)` in `domain/match.ts` swaps two picks together with their `picksPending` flags. The `swapPicks`
+  socket handler used to swap the heroes only, so a confirmed hero moved onto a pending slot lost its lock (and the other
+  way round). Test in `tests/match.test.ts`.
+
+**Desktop**
+- `Views/ControlView.xaml` holds the tabs; `Views/LiveOnAirView.xaml`, `Views/EasyControlView.xaml`,
+  `Views/LivePreviewView.xaml` (WebView2 of the draft graphic without `?sfx=1`, zoomed to fit), `ViewModels/LiveViewModel.cs`
+  (a partial of `ControlViewModel`), `Services/Loc.Live.cs`. `--open control` opens the Control panel tab.
+- Easy Control panel: per player a chip with the hero ("· Not confirmed" while pending, "Picking…" on the active slot),
+  one hero box in the middle for the active slot, **Confirm hero** while it is pending. Enter in the hero box puts the
+  highlighted hero in, a second Enter confirms it (Pro's hero boxes too). Tap a chip, then another chip on the same side,
+  to swap picks; Move does the same for players; a hint bar says what is armed and has Cancel. "Start the match again"
+  is the existing reset. The shell's On air panel is hidden on the On air tab (the tab shows the same things), so the
+  tab has its own Put on air beside the next match.
+- `HeroSlot.Apply` now replaces the box's text when a pick arrives while the box is focused but untouched. Before, a pick
+  that arrived while the operator's focus sat in an empty hero box was wiped when focus left the box (Confirm hero
+  cleared the pick).
+- `Services/ObsClient.cs` (no WPF, linked into the checks): obs-websocket v5 client (Hello/Identify with the
+  SHA-256 challenge, requests, events) and `ObsActions`: Add all (creates a "Nuzka" scene, one browser source per graphic
+  named "Nuzka · …", only the draft graphic visible, existing sources updated rather than duplicated), the port-3000
+  sources (Nuzka 3) moved to this app's port, Fix in OBS (exactly one source keeps `?sfx=1` with "Control audio via OBS"
+  on and "Shutdown source when not visible" off; the others lose `?sfx=1`), muted check and Unmute, scene list/switch,
+  show/hide a source in the program scene.
+- `Services/ObsService.cs`: the app's connection. Host/port in settings; the password stored with DPAPI (CurrentUser,
+  `ObsPasswordProtected`), never in plain text. Connects by itself at start when it was connected last time, and retries
+  every 5 s after OBS closes. **`--port` runs never connect by themselves.** At countdown 0 it switches to the scene
+  chosen on the On air tab (only if connected, not already there, and the countdown was seen running).
+- On air tab: break screens and viewer switches (scoreboard, name bar, VS, standings, result) show/hide the source in
+  OBS's program scene; without OBS they are disabled with a line saying to do it in OBS by hand. Pro also gets OBS scene
+  buttons. The Sound screen shows "Fix in OBS for me" when connected and "OBS is muting it" with Unmute.
+  The On air panel's dot turns green and says "OBS connected".
+
+**Shared files changed (watch for merge conflicts):** `backend/server/domain/match.ts`, `server/sockets/handlers.ts`,
+`tests/match.test.ts`; desktop `ControlView.xaml`, `ControlViewModel.cs`, `ControlParts.cs`, `HeroPickerView.xaml.cs`,
+`ShellViewModel.cs`, `ShellPages.cs`, `PageViewModels.cs`, `SoundViewModel.cs`, `SoundView.xaml`, `OnAirPanelView.xaml`,
+`AppServices.cs`, `AppSettings.cs`, `Loc.cs`, `Theme/Shell.xaml` (`ShellSwitch`), `Theme/Easy.xaml` and `Theme/Pro.xaml`
+(`LiveTabsMargin`, `BelowTabsPadding`), `RovOverlay.Desktop.Checks/Program.cs` and its csproj.
+
+**Checked:** 607 backend tests, 606 pass (the failure is the worktree-only `import-v2` folder-name test);
+`npm run typecheck:web` clean; `dotnet build` 0 warnings; `RovOverlay.Desktop.Checks` passes, including a fake
+obs-websocket server (`FakeObs.cs`): wrong or missing password, nothing listening, Add all twice (no duplicates),
+port-3000 replace, Fix in OBS, mute/unmute, scene switch, show source, a refused request. On a throwaway backend (port
+3920) one Bo3 was played through the real window: picks pending then confirmed with Confirm hero, a tap-swap that kept
+each hero's lock, Move armed and cancelled, +1 Won three times to 2–1, the series-over card, and the next match put on
+air from the On air tab after a restart.
+
+**Not verified (only the user can):** connecting to a real OBS; Add all creating the scene and sources; replacing real
+port-3000 sources; Fix in OBS and Unmute on a real source; the scene cut at countdown 0; the live preview (snapshots
+cannot draw WebView2); the look of both tabs in Easy/Pro and English/Thai on a real screen.
+
+**Open:**
+- The series-over card exists only in the window that finished the game; after a restart the next match is put on air
+  from "Coming up" instead.
+- The live preview is a WebView2, which always draws on top of WPF: a toast over it is hidden behind it.
+- The name bar switch is OBS-only (the name bar has no on/off of its own in the state).

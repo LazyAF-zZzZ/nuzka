@@ -62,6 +62,16 @@ public sealed class AppSettings
     // à¸«à¸™à¹‰à¸²à¸—à¸µà¹ˆà¹€à¸¥à¸·à¸­à¸à¹„à¸§à¹‰à¸¥à¹ˆà¸²à¸ªà¸¸à¸”à¸šà¸™à¸ˆà¸­ Design à¸„à¸™à¸„à¸¸à¸¡à¸‡à¸²à¸™à¸ªà¹ˆà¸§à¸™à¹ƒà¸«à¸à¹ˆà¹à¸•à¹ˆà¸‡à¸à¸£à¸²à¸Ÿà¸´à¸à¹€à¸”à¸´à¸¡à¸‹à¹‰à¸³à¹†
     // à¹€à¸›à¸´à¸”à¹à¸­à¸žà¸¡à¸²à¹à¸¥à¹‰à¸§à¸­à¸¢à¸¹à¹ˆà¸—à¸µà¹ˆà¸«à¸™à¹‰à¸²à¹€à¸”à¸´à¸¡à¸ˆà¸¶à¸‡à¸•à¸£à¸‡à¸à¸±à¸šà¸—à¸µà¹ˆà¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¡à¸²à¸à¸à¸§à¹ˆà¸²à¹€à¸£à¸´à¹ˆà¸¡à¸—à¸µà¹ˆ "à¸—à¸¸à¸à¸«à¸™à¹‰à¸²" à¸—à¸¸à¸à¸„à¸£à¸±à¹‰à¸‡
 
+    // OBS (obs-websocket, P5). The password is never stored as text: ObsPasswordProtected is DPAPI-encrypted for this
+    // Windows user (ObsService.Protect), so a copied settings.json does not carry it to another PC or account.
+    public string ObsHost { get; set; } = "127.0.0.1";
+    public int ObsPort { get; set; } = 4455;
+    public string? ObsPasswordProtected { get; set; }
+    // Set after the first connection that worked, so the app connects by itself at the next start.
+    public bool ObsAutoConnect { get; set; }
+    // The OBS screen to cut to when the Starting soon countdown reaches 0 (null: don't switch).
+    public string? ObsCountdownScene { get; set; }
+
     public Dictionary<string, bool> Folds { get; set; } = new();
 
     public bool IsOpen(string key, bool fallback) => Folds.TryGetValue(key, out var open) ? open : fallback;
