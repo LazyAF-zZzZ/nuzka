@@ -21,6 +21,9 @@ import type { BackupImage, BackupFont } from './backup';
 import { readImage, MAX_FONT_BYTES_IN_FILE } from './backup';
 import { SKIN_MAX_BYTES } from './media';
 import { sanitizeText } from '../lib/sanitize';
+import type { Broadcast } from './broadcast';
+import type { LookPart } from './look';
+import { sanitizeLookPart, lookOf } from './look';
 import type { FontExt } from './font-files';
 import { FONT_MAX_BYTES, fontExtOf, importedIdOf, isFontId } from './font-files';
 
@@ -60,6 +63,9 @@ export interface DraftThemeFile {
   // image parts of layout.draft (2026-12-07), by part key; older files have none
   layoutImages: Record<string, BackupImage>;
   fontFiles: BackupFont[];
+  // Nuzka 4: the rest of the look (every shared colour, each page's own colours, the background). Optional and
+  // ignored by older Nuzka, so the version stays 1; null on a file made before looks (domain/look.ts).
+  look: LookPart | null;
 }
 
 export interface ThemeFont { id: string; name: string; thai: boolean | null; ext: FontExt; body: Buffer }
@@ -165,7 +171,8 @@ export function readDraftTheme(raw: unknown): ReadTheme {
     draftFx: sanitizeDraftFx(source.draftFx),
     images,
     layoutImages,
-    fontFiles: fontFiles.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: '' }))
+    fontFiles: fontFiles.map((f) => ({ id: f.id, name: f.name, thai: f.thai, bytes: '' })),
+    look: sanitizeLookPart(source.look)
   };
   return { file, fonts: fontFiles };
 }
@@ -178,7 +185,7 @@ export function storable(file: DraftThemeFile, fonts: ThemeFont[]): DraftThemeFi
 
 export function buildDraftTheme(
   state: { theme: Theme; fonts: Fonts; layout: Record<string, SceneLayout>; skin: { enabled: boolean; showPanels: boolean };
-    textures: Partial<Record<string, TextureSettings>>; draftShowTag: boolean; draftFx: DraftFx },
+    textures: Partial<Record<string, TextureSettings>>; draftShowTag: boolean; draftFx: DraftFx; broadcast: Broadcast },
   images: Partial<Record<ThemeImageSlot, BackupImage>>,
   layoutImages: Record<string, BackupImage>,
   fontFiles: BackupFont[],
@@ -201,6 +208,7 @@ export function buildDraftTheme(
     draftFx: state.draftFx,
     images,
     layoutImages,
-    fontFiles
+    fontFiles,
+    look: lookOf(state)
   };
 }

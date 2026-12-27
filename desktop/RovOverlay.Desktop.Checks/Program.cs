@@ -101,6 +101,17 @@ finally
     try { Directory.Delete(dir, recursive: true); } catch { /* temp folder */ }
 }
 
+// --- Overlay studio (P3): an embedded view never loads a sound page ---------------------
+Check(OverlayUrls.WithoutSound("http://x/overlay?sfx=1") == "http://x/overlay", "sfx alone");
+Check(OverlayUrls.WithoutSound("http://x/overlay-scene?scene=brb&sfx=1") == "http://x/overlay-scene?scene=brb", "sfx last");
+Check(OverlayUrls.WithoutSound("http://x/o?sfx=1&scene=a&SFX=true#top") == "http://x/o?scene=a#top", "every sfx, any case, hash kept");
+Check(OverlayUrls.WithoutSound("http://x/overlay-team-card?side=red") == "http://x/overlay-team-card?side=red", "no sfx: unchanged");
+Check(OverlayUrls.WithoutSound("http://x/result?sfxx=1") == "http://x/result?sfxx=1", "only the sfx key itself");
+Check(OverlayUrls.Editor("http://x/overlay?sfx=1", "th", "easy") == "http://x/overlay?edit=1&lang=th&mode=easy", "editor url");
+Check(OverlayUrls.Editor("http://x/overlay-vs", "en", "pro") == "http://x/overlay-vs?edit=1&lang=en&mode=pro", "editor url, no query");
+Check(!OverlayUrls.Editor("http://x/overlay?sfx=1&a=1", "en", "pro").Contains("sfx"), "the editor never carries sfx");
+
+
 Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;
 

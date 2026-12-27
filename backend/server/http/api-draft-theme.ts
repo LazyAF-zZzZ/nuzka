@@ -25,6 +25,7 @@ import { sanitizeText } from '../lib/sanitize';
 import { findFont, restoreFont, FONT_DIR } from '../store/font-files';
 import { listThemes, readStoredTheme, writeStoredTheme, deleteStoredTheme, isThemeId } from '../store/draft-themes';
 import { takeBackup } from '../services/auto-backup';
+import { BUILT_IN_LOOKS, findBuiltInLook, applyLookPart, showsLook, swatchesOf, lookOf } from '../domain/look';
 import { notifyData } from '../services/sync';
 import { markLookPicked } from '../store/setup';
 
@@ -102,6 +103,8 @@ function applyTheme(file: DraftThemeFile, fonts: ThemeFont[]): { images: number;
   });
 
   state.theme = { ...state.theme, ...file.theme };
+  // a look (Nuzka 4) also carries every shared colour and each page's own; an older theme file has none
+  if (file.look) applyLookPart(state, file.look);
   if (Object.keys(file.fonts).length) state.fonts.pages.draft = { ...file.fonts };
   else delete state.fonts.pages.draft;
   if (Object.keys(file.layout).length) state.layout.draft = file.layout;
@@ -185,6 +188,30 @@ export function draftThemeRoutes(): Router {
     const read = readDraftTheme(id === 'builtin' ? { format: THEME_FORMAT, version: 1 } : readStoredTheme(id));
     if (read.error !== undefined) { res.status(404).json(NOT_FOUND); return; }
     res.json({ ok: true, ...applyTheme(read.file, read.fonts) });
+  });
+
+  // ---- Looks (Nuzka 4, the Overlay screen): the built-in looks plus the library, and which one is on screen ----
+  // A saved look is a library theme; current is '' when the graphics show colours no look has (changed by hand).
+  router.get('/api/looks', requireControl, (_req, res) => {
+    const state = getState();
+    const saved = listThemes();
+    const builtIn = BUILT_IN_LOOKS.map((l) => ({ id: l.id, name: l.name, swatches: swatchesOf(l.look) }));
+    const current = BUILT_IN_LOOKS.find((l) => showsLook(state, l.look))?.id
+      ?? saved.find((t) => t.look && showsLook(state, t.look))?.id ?? '';
+    res.json({ builtIn, saved: saved.map(({ look: _look, ...entry }) => entry), current, swatches: swatchesOf(lookOf(state)) });
+  });
+
+  // A built-in look: colours only, the draft bar's layout and pictures stay. Colours changed by hand (no look
+  // matches them) are backed up first, so trying the built-in looks can't lose them; browsing looks doesn't.
+  router.post('/api/looks/:id/apply', requireControl, (req, res) => {
+    const look = findBuiltInLook(String(req.params.id));
+    if (!look) { res.status(404).json(NOT_FOUND); return; }
+    const state = getState();
+    const known = BUILT_IN_LOOKS.some((l) => showsLook(state, l.look)) || listThemes().some((t) => t.look && showsLook(state, t.look));
+    if (!known) takeBackup('before-restore');
+    applyLookPart(state, look.look);
+    emitState();
+    res.json({ ok: true });
   });
 
   router.get('/api/draft-themes/:id/file', requireControl, (req, res) => {

@@ -12,6 +12,7 @@
   <ItemGroup>
     <Compile Include="..\RovOverlay.Desktop\Services\Versions.cs" Link="Versions.cs" />
     <Compile Include="..\RovOverlay.Desktop\Services\DiagnosticsText.cs" Link="DiagnosticsText.cs" />
+    <Compile Include="..\RovOverlay.Desktop\Services\OverlayUrls.cs" Link="OverlayUrls.cs" />
   </ItemGroup>
 
 </Project>

@@ -84,7 +84,7 @@ public sealed class ShellViewModel : ObservableObject
             new NavItem(this, "Home", "IconHome", () => new HomeDashboardViewModel(services, this)),
             new NavItem(this, "Event", "IconEvent", () => new HomeViewModel(services, this)),
             new NavItem(this, "Teams", "IconTeams", () => new TeamsViewModel(services, this)),
-            new NavItem(this, "Overlay", "IconOverlay", () => new OverlayViewModel(this)),
+            new NavItem(this, "Overlay", "IconOverlay", () => new OverlayViewModel(services, this)),
             new NavItem(this, "Live", "IconLive", () => new ControlViewModel(services, this)),
             new NavItem(this, "Stats", "IconStats", () => new AnalyticsViewModel(services))
         ];
@@ -190,7 +190,8 @@ public sealed class ShellViewModel : ObservableObject
     // Live hosts the Control Panel, which needs the width: the On air panel folds to a strip there and opens on a
     // click (docs/PLAN.md §3). Every other screen shows it whole.
     private bool _isOnAirOpen;
-    public bool IsOnLive => CurrentPage is ControlViewModel;
+    // The editor inside the app (P3) folds it the same way, so the picture gets the room.
+    public bool IsOnLive => CurrentPage is ControlViewModel or OverlayEditorViewModel;
     public bool IsOnAirOpen
     {
         get => _isOnAirOpen;

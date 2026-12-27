@@ -9,10 +9,13 @@ import path from 'path';
 import crypto from 'crypto';
 import { DATA_DIR } from '../config';
 import type { DraftThemeFile } from '../domain/draft-theme';
+import type { LookPart } from '../domain/look';
+import { sanitizeLookPart, swatchesOf } from '../domain/look';
 
 export const THEME_DIR = path.join(DATA_DIR, 'draft-themes');
 
-export interface ThemeEntry { id: string; name: string; savedAt: string }
+// look: the file's look block (null on a theme saved before looks); swatches: what its look button shows
+export interface ThemeEntry { id: string; name: string; savedAt: string; look?: LookPart | null; swatches?: string[] }
 
 export function isThemeId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f0-9]{12}$/.test(value);
@@ -31,8 +34,13 @@ export function listThemes(): ThemeEntry[] {
     const id = name.replace(/\.json$/, '');
     if (!isThemeId(id) || name !== `${id}.json`) return;
     try {
-      const raw = JSON.parse(fs.readFileSync(fileOf(id), 'utf8')) as { name?: unknown; savedAt?: unknown };
-      out.push({ id, name: typeof raw.name === 'string' ? raw.name : '', savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : '' });
+      const raw = JSON.parse(fs.readFileSync(fileOf(id), 'utf8')) as { name?: unknown; savedAt?: unknown; look?: unknown; theme?: unknown };
+      const look = sanitizeLookPart(raw.look);
+      out.push({
+        id, name: typeof raw.name === 'string' ? raw.name : '', savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : '',
+        // a theme from before looks still shows its draft bar's two sides
+        look, swatches: swatchesOf(look || sanitizeLookPart({ theme: raw.theme }))
+      });
     } catch { /* ไฟล์เสีย ไม่แสดง ดีกว่าทำให้ทั้งรายการพัง */ }
   });
   return out.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
