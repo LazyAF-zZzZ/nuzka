@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using RovOverlay.Desktop.Core;
 using RovOverlay.Desktop.Models;
 using RovOverlay.Desktop.Services;
@@ -16,17 +17,19 @@ public sealed class NavItem : ObservableObject
     private object? _page;
     private bool _isSelected;
 
-    public NavItem(ShellViewModel shell, string key, string glyph, Func<object> create)
+    public NavItem(ShellViewModel shell, string key, string iconKey, Func<object> create)
     {
         _shell = shell;
         _create = create;
         Key = key;
-        Glyph = glyph;
+        IconKey = iconKey;
         Loc.Instance.Changed += () => OnPropertyChanged(nameof(Title));
     }
 
     public string Key { get; }
-    public string Glyph { get; }
+    public string IconKey { get; }
+    // A line icon from Theme/Shell.xaml.
+    public Geometry? Icon => Application.Current?.TryFindResource(IconKey) as Geometry;
     public string Title => Loc.T("Nav." + Key);
 
     // Pages are created once and kept, so switching back is instant and keeps what the
@@ -73,19 +76,33 @@ public sealed class ShellViewModel : ObservableObject
         _services = services;
         _startPage = startPage ?? "Home";
 
+        // The rail follows the work: set up an event, add teams, style the graphics, go live, read the stats
+        // (docs/PLAN.md §3). The 3.x screens are hosted as they are: the tournament list is Event, the Control
+        // Panel is Live, Analytics is Stats, the Guide is Help, and Hotkeys is a tab of Settings.
         NavItems =
         [
-            new NavItem(this, "Home", "\uE80F", () => new HomeViewModel(services, this)),
-            new NavItem(this, "Control", "\uE7FC", () => new ControlViewModel(services, this)),
-            new NavItem(this, "Teams", "\uE716", () => new TeamsViewModel(services, this)),
-            new NavItem(this, "Analytics", "\uE9D2", () => new AnalyticsViewModel(services)),
-            new NavItem(this, "Hotkeys", "\uE765", () => new HotkeysViewModel(services)),
-            new NavItem(this, "Guide", "\uE897", () => new GuideViewModel(services))
+            new NavItem(this, "Home", "IconHome", () => new HomeDashboardViewModel(services, this)),
+            new NavItem(this, "Event", "IconEvent", () => new HomeViewModel(services, this)),
+            new NavItem(this, "Teams", "IconTeams", () => new TeamsViewModel(services, this)),
+            new NavItem(this, "Overlay", "IconOverlay", () => new OverlayViewModel(this)),
+            new NavItem(this, "Live", "IconLive", () => new ControlViewModel(services, this)),
+            new NavItem(this, "Stats", "IconStats", () => new AnalyticsViewModel(services))
         ];
         // Support sits just above Settings, apart from the working screens (docs/PLAN.md \u00A710).
-        SupportItem = new NavItem(this, "Support", "\uEB51", () => new SupportViewModel(services));
-        SettingsItem = new NavItem(this, "Settings", "\uE713", () => new SettingsViewModel(services, this));
+        BottomItems =
+        [
+            new NavItem(this, "Help", "IconHelp", () => new GuideViewModel(services)),
+            new NavItem(this, "Support", "IconSupport", () => new SupportViewModel(services)),
+            new NavItem(this, "Settings", "IconSettings", () => new SettingsHostViewModel(services, this))
+        ];
         ObsSources = ObsSourceRow.Create(services);
+        OnAirPanel = new OnAirPanelViewModel(services, this);
+        ToggleOnAirCommand = new RelayCommand(() => IsOnAirOpen = !IsOnAirOpen);
+        UiMode.Changed += () =>
+        {
+            OnPropertyChanged(nameof(IsPro));
+            OnPropertyChanged(nameof(IsEasy));
+        };
 
         RetryCommand = new AsyncRelayCommand(StartAsync);
         ToggleLanguageCommand = new RelayCommand(() => Loc.Instance.Language = Loc.Instance.Language == "th" ? "en" : "th");
@@ -144,8 +161,48 @@ public sealed class ShellViewModel : ObservableObject
     }
 
     public IReadOnlyList<NavItem> NavItems { get; }
-    public NavItem SupportItem { get; }
-    public NavItem SettingsItem { get; }
+    public IReadOnlyList<NavItem> BottomItems { get; }
+    public OnAirPanelViewModel OnAirPanel { get; }
+    public ICommand ToggleOnAirCommand { get; }
+
+    // The one app-wide Easy/Pro setting (the switch at the foot of the rail, and Settings). Saved as the operator's
+    // choice; --mode on the command line only sets it for that run.
+    public bool IsPro
+    {
+        get => UiMode.IsPro;
+        set => SetMode(value ? UiMode.Pro : UiMode.Easy);
+    }
+
+    public bool IsEasy
+    {
+        get => !UiMode.IsPro;
+        set => SetMode(value ? UiMode.Easy : UiMode.Pro);
+    }
+
+    public void SetMode(string mode)
+    {
+        if (UiMode.Normalise(mode) == UiMode.Current) return;
+        UiMode.Apply(mode);
+        _services.Settings.Mode = UiMode.Current;
+        _services.Settings.Save();
+    }
+
+    // Live hosts the Control Panel, which needs the width: the On air panel folds to a strip there and opens on a
+    // click (docs/PLAN.md §3). Every other screen shows it whole.
+    private bool _isOnAirOpen;
+    public bool IsOnLive => CurrentPage is ControlViewModel;
+    public bool IsOnAirOpen
+    {
+        get => _isOnAirOpen;
+        set
+        {
+            if (!Set(ref _isOnAirOpen, value)) return;
+            OnPropertyChanged(nameof(ShowOnAirPanel));
+            OnPropertyChanged(nameof(ShowOnAirStrip));
+        }
+    }
+    public bool ShowOnAirPanel => !IsOnLive || IsOnAirOpen;
+    public bool ShowOnAirStrip => IsOnLive && !IsOnAirOpen;
     public IReadOnlyList<ObsSourceRow> ObsSources { get; }
     public ObservableCollection<Toast> ToastItems => Toasts.Items;
 
@@ -257,7 +314,15 @@ public sealed class ShellViewModel : ObservableObject
     public object? CurrentPage
     {
         get => _currentPage;
-        private set => Set(ref _currentPage, value);
+        private set
+        {
+            if (!Set(ref _currentPage, value)) return;
+            _isOnAirOpen = false;
+            OnPropertyChanged(nameof(IsOnAirOpen));
+            OnPropertyChanged(nameof(IsOnLive));
+            OnPropertyChanged(nameof(ShowOnAirPanel));
+            OnPropertyChanged(nameof(ShowOnAirStrip));
+        }
     }
 
     public bool IsStarting
@@ -395,8 +460,23 @@ public sealed class ShellViewModel : ObservableObject
 
     public void NavigateTo(string key)
     {
-        var item = AllItems().FirstOrDefault(i => i.Key.Equals(key, StringComparison.OrdinalIgnoreCase)) ?? NavItems[0];
-        item.IsSelected = true;
+        // The 3.x names still work (--page, and the screens that send the operator on), so nothing that used
+        // to open a screen lands on Home by mistake.
+        var target = key.ToLowerInvariant() switch
+        {
+            "control" => "Live",
+            "analytics" => "Stats",
+            "guide" => "Help",
+            "hotkeys" => "Settings",
+            "design" => "Overlay",
+            "tournaments" => "Event",
+            _ => key
+        };
+        var item = AllItems().FirstOrDefault(i => i.Key.Equals(target, StringComparison.OrdinalIgnoreCase)) ?? NavItems[0];
+        if (item.IsSelected) Navigate(item);
+        else item.IsSelected = true;
+        if (key.Equals("hotkeys", StringComparison.OrdinalIgnoreCase) && item.Page is SettingsHostViewModel settings)
+            settings.Tab = "hotkeys";
     }
 
     internal void Navigate(NavItem target)
@@ -409,7 +489,7 @@ public sealed class ShellViewModel : ObservableObject
         CurrentPage = target.Page;
     }
 
-    private IEnumerable<NavItem> AllItems() => NavItems.Append(SupportItem).Append(SettingsItem);
+    private IEnumerable<NavItem> AllItems() => NavItems.Concat(BottomItems);
 
     private void ApplyState(JsonNode state)
     {

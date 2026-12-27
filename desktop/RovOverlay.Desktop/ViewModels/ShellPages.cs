@@ -1,0 +1,414 @@
+using System.Collections.ObjectModel;
+using System.Text.Json.Nodes;
+using System.Windows.Input;
+using System.Windows.Media;
+using RovOverlay.Desktop.Core;
+using RovOverlay.Desktop.Models;
+using RovOverlay.Desktop.Services;
+
+namespace RovOverlay.Desktop.ViewModels;
+
+// The parts of the Nuzka 4 shell that are new rather than re-hosted: the On air panel, the Home tiles, the Overlay
+// page and Settings with its Hotkeys tab (docs/PLAN.md §3).
+
+// One match in the On air panel: up next, or further down the queue.
+public sealed class UpNextRow
+{
+    public UpNextRow(ReadyMatchInfo info, int place, Func<UpNextRow, Task> play)
+    {
+        Id = info.MatchId;
+        BlueName = info.BlueName;
+        RedName = info.RedName;
+        BlueTag = Tag(info.BlueName);
+        RedTag = Tag(info.RedName);
+        Where = $"{info.TournamentName} · {info.MatchLabel}";
+        MatchLabel = info.MatchLabel;
+        Place = place;
+        PutOnAirCommand = new AsyncRelayCommand(() => play(this));
+    }
+
+    public string Id { get; }
+    public string BlueName { get; }
+    public string RedName { get; }
+    public string BlueTag { get; }
+    public string RedTag { get; }
+    public string Where { get; }
+    public string MatchLabel { get; }
+    public int Place { get; }
+    public string Teams => $"{BlueName}  vs  {RedName}";
+    public ICommand PutOnAirCommand { get; }
+
+    // The badge letters when the panel has no logo to show: "Night Owls" → "NO", "Tigers" → "TI".
+    public static string Tag(string name)
+    {
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var tag = words.Length >= 2 ? $"{words[0][0]}{words[1][0]}" : name.Trim().Length >= 2 ? name.Trim()[..2] : name.Trim();
+        return tag.ToUpperInvariant();
+    }
+}
+
+public sealed record KeyHint(string Label, string Keys);
+
+public sealed class OnAirPanelViewModel : ObservableObject
+{
+    private readonly AppServices _services;
+    private readonly ShellViewModel _shell;
+    private List<ReadyMatchInfo> _ready = new();
+    private LiveInfo? _live;
+    private UpNextRow? _upNext;
+    private bool _loaded;
+    private string _lastBackup = "—";
+
+    public OnAirPanelViewModel(AppServices services, ShellViewModel shell)
+    {
+        _services = services;
+        _shell = shell;
+        services.DataChanged += change =>
+        {
+            if (change.Topic is "live" or "matches" or "tournaments" or "roster" or "teams") _ = LoadAsync();
+        };
+        services.ConnectionChanged += connected =>
+        {
+            if (connected) _ = LoadAsync();
+        };
+        services.StateUpdated += ReadShortcuts;
+        UiMode.Changed += () =>
+        {
+            Rebuild();
+            OnPropertyChanged(nameof(ShowShortcuts));
+        };
+        Loc.Instance.Changed += () =>
+        {
+            OnPropertyChanged(nameof(ObsStatusText));
+            OnPropertyChanged(nameof(UpNextLabel));
+            OnPropertyChanged(nameof(ServerLine));
+            if (_lastState is { } state) ReadShortcuts(state);
+        };
+    }
+
+    public ShellViewModel Shell => _shell;
+
+    // Until Nuzka can see OBS (obs-websocket, or the graphics reporting from inside OBS), it says so rather than
+    // guess: a green "connected" here would be a lie the operator relies on mid-event.
+    public string ObsStatusText => Loc.T("OnAir.ObsNotChecked");
+
+    public UpNextRow? UpNext { get => _upNext; private set => Set(ref _upNext, value); }
+    public ObservableCollection<UpNextRow> ComingUp { get; } = new();
+    public ObservableCollection<KeyHint> Shortcuts { get; } = new();
+
+    public bool HasUpNext => UpNext is not null;
+    public bool NothingUpNext => _loaded && UpNext is null;
+    public bool HasComingUp => ComingUp.Count > 0;
+    public bool ShowShortcuts => UiMode.IsPro && Shortcuts.Count > 0;
+    public bool IsMatchLive => _live?.MatchId is not null && _live.Winner is null;
+
+    public string UpNextLabel => UpNext is null ? "" : Loc.F("OnAir.UpNext", UpNext.MatchLabel);
+
+    public string ServerLine => Loc.F("OnAir.Server", _services.Backend.BaseUri.Port, _lastBackup);
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _live = (await _services.Api.GetAsync<LiveResponse>("/api/live-match")).Live;
+            _ready = (await _services.Api.GetAsync<ReadyMatchesReply>("/api/ready-matches")).Matches ?? new();
+            var backups = (await _services.Api.GetAsync<AutoBackupList>("/api/backup/auto")).Backups;
+            _lastBackup = backups.Count > 0
+                ? DateTimeOffset.FromUnixTimeMilliseconds(backups.Max(b => b.At)).ToLocalTime().ToString("HH:mm", Loc.Instance.Culture)
+                : "—";
+        }
+        catch
+        {
+            // Keep what is shown: the connection light already says when the server cannot be reached.
+        }
+        _loaded = true;
+        Rebuild();
+    }
+
+    // Easy shows the next three, Pro the next five (docs/PLAN.md §3).
+    private void Rebuild()
+    {
+        // The match on air already is not "up next".
+        var queue = _ready.Where(m => m.MatchId != _live?.MatchId).ToList();
+        UpNext = queue.Count > 0 ? new UpNextRow(queue[0], 1, PutOnAirAsync) : null;
+        ComingUp.Clear();
+        foreach (var (match, i) in queue.Skip(1).Take(UiMode.IsPro ? 5 : 3).Select((m, i) => (m, i)))
+            ComingUp.Add(new UpNextRow(match, i + 2, PutOnAirAsync));
+        OnPropertyChanged(nameof(HasUpNext));
+        OnPropertyChanged(nameof(NothingUpNext));
+        OnPropertyChanged(nameof(HasComingUp));
+        OnPropertyChanged(nameof(IsMatchLive));
+        OnPropertyChanged(nameof(UpNextLabel));
+        OnPropertyChanged(nameof(ServerLine));
+    }
+
+    // Viewers see this at once, so it asks first while another match is still on air (docs/PLAN.md §3).
+    private async Task PutOnAirAsync(UpNextRow row)
+    {
+        if (IsMatchLive && !Dialogs.Confirm(Loc.T("OnAir.ReplaceTitle"),
+                [Loc.F("OnAir.ReplaceBody", _live?.MatchLabel ?? "", row.Teams)], Loc.T("OnAir.PutOnAir")))
+            return;
+        try
+        {
+            var reply = await _services.Api.PostAsync<GoLiveReply>($"/api/matches/{Uri.EscapeDataString(row.Id)}/live", null);
+            Toasts.Info(Loc.F("Bracket.OnAir", reply.Live.GameNo ?? 1));
+            _shell.NavigateTo("Live");
+        }
+        catch (Exception error)
+        {
+            Toasts.Error(error.Message);
+        }
+    }
+
+    private JsonNode? _lastState;
+
+    // Pro's shortcut box: four of the system-wide hotkeys, as the operator set them.
+    private void ReadShortcuts(JsonNode state)
+    {
+        _lastState = state;
+        var bindings = state["globalHotkeys"]?["bindings"];
+        (string Action, string Label)[] shown =
+        [
+            ("bluePlus", "Hotkeys.BluePlus"), ("redPlus", "Hotkeys.RedPlus"),
+            ("nextPhase", "Hotkeys.NextPhase"), ("toggleBanner", "Hotkeys.ToggleBanner")
+        ];
+        var hints = shown
+            .Select(s => (s.Label, Binding: HotkeyBinding.From(bindings?[s.Action])))
+            .Where(h => h.Binding is not null)
+            .Select(h => new KeyHint(Loc.T(h.Label), h.Binding!.Label()))
+            .ToList();
+        if (hints.SequenceEqual(Shortcuts)) return;
+        Shortcuts.Clear();
+        foreach (var hint in hints) Shortcuts.Add(hint);
+        OnPropertyChanged(nameof(ShowShortcuts));
+    }
+}
+
+// Home: the event now playing, the setup ring, the graphics, the teams, the last result and the side stats, as tiles.
+// Everything shown here is read from the server; nothing is worked out that the server does not already know,
+// beyond counting what it returns.
+public sealed class HomeDashboardViewModel : ObservableObject
+{
+    private static readonly Brush[] People =
+    [
+        (Brush)System.Windows.Application.Current.FindResource("ChartGreenBrush"),
+        (Brush)System.Windows.Application.Current.FindResource("ChartMustardBrush"),
+        (Brush)System.Windows.Application.Current.FindResource("ChartCoralBrush"),
+        (Brush)System.Windows.Application.Current.FindResource("ChartNavyBrush")
+    ];
+
+    private readonly AppServices _services;
+    private readonly ShellViewModel _shell;
+    private Tournament? _event;
+    private int _played;
+    private int _total;
+    private int _teamCount;
+    private int _playerCount;
+    private string? _lastResult;
+    private string? _lastResultMeta;
+    private int _games;
+    private int _mostGames;
+    private bool _loaded;
+    private string _searchText = "";
+
+    public HomeDashboardViewModel(AppServices services, ShellViewModel shell)
+    {
+        _services = services;
+        _shell = shell;
+        NewEventCommand = new RelayCommand(() => OpenEvent(create: true));
+        SearchCommand = new RelayCommand(() => OpenEvent(create: false));
+        OpenEventCommand = new RelayCommand(() =>
+        {
+            if (_event is not null) shell.Open(new TournamentViewModel(services, shell, _event.Id));
+            else OpenEvent(create: false);
+        });
+        OpenBracketCommand = new RelayCommand(() =>
+        {
+            if (_event is not null) shell.Open(new BracketViewModel(services, shell, _event.Id));
+        });
+        OpenTeamsCommand = new RelayCommand(() => shell.NavigateTo("Teams"));
+        OpenOverlayCommand = new RelayCommand(() => shell.NavigateTo("Overlay"));
+        OpenStatsCommand = new RelayCommand(() => shell.NavigateTo("Stats"));
+
+        services.DataChanged += change =>
+        {
+            if (change.Topic is "tournaments" or "roster" or "teams" or "matches" or "games" or "live") _ = LoadAsync();
+        };
+        services.ConnectionChanged += connected =>
+        {
+            if (connected) _ = LoadAsync();
+        };
+        Loc.Instance.Changed += NotifyAll;
+        _ = LoadAsync();
+    }
+
+    public ICommand NewEventCommand { get; }
+    public ICommand SearchCommand { get; }
+    public ICommand OpenEventCommand { get; }
+    public ICommand OpenBracketCommand { get; }
+    public ICommand OpenTeamsCommand { get; }
+    public ICommand OpenOverlayCommand { get; }
+    public ICommand OpenStatsCommand { get; }
+
+    public string SearchText { get => _searchText; set => Set(ref _searchText, value); }
+
+    // ---- the event now playing ----
+    public bool HasEvent => _event is not null;
+    public bool NoEvent => _loaded && _event is null;
+    public string EventName => _event?.Name ?? "";
+    public string EventMeta => _event is null ? "" : Loc.F("HomeN.EventMeta", _event.TeamCount, _event.BestOf, Loc.T("Format." + _event.Format));
+    public string PlayedText => Loc.F("Tour.Played", _played, _total);
+    public double PlayedShare => _total == 0 ? 0 : (double)_played / _total;
+    public string PlayedPercent => $"{Math.Round(PlayedShare * 100)}%";
+    public string PlayedFraction => $"{_played} / {_total}";
+
+    // ---- teams ----
+    public string TeamCountText => _teamCount.ToString();
+    public string TeamsMeta => Loc.F("HomeN.TeamsMeta", _teamCount, _playerCount);
+    public string TeamsFigure => $"{_teamCount} · {_playerCount}";
+    public IReadOnlyList<Brush> PeopleIcons => Enumerable.Range(0, Math.Min(_teamCount, 8)).Select(i => People[i % People.Length]).ToList();
+
+    // ---- graphics ----
+    public string GraphicsMeta => Loc.F("HomeN.GraphicsMeta", _shell.ObsSources.Count);
+
+    // ---- last result and games ----
+    // No blue-vs-red figure: a game's winner is stored by team, and the side swap is only on screen.
+    public bool HasResult => _lastResult is not null;
+    public string LastResult => _lastResult ?? Loc.T("HomeN.NoResult");
+    public string LastResultMeta => _lastResultMeta ?? "";
+    public bool HasGames => _games > 0;
+    public double GamesShare => _mostGames == 0 ? 0 : (double)_games / _mostGames;
+    public string GamesText => HasGames ? Loc.F("HomeN.GamesText", _games) : Loc.T("HomeN.NoGames");
+    public string GamesLegend => Loc.F("HomeN.GamesLegend", _games, _mostGames);
+    public string GamesFigure => _games.ToString();
+
+    // Pro's results table: the event's finished series, newest first.
+    public ObservableCollection<ResultRow> Results { get; } = new();
+    public bool HasResults => Results.Count > 0;
+
+    private void OpenEvent(bool create)
+    {
+        _shell.NavigateTo("Event");
+        if (_shell.CurrentPage is not HomeViewModel events) return;
+        if (create) events.IsCreating = true;
+        else events.SearchText = SearchText.Trim();
+    }
+
+    private async Task LoadAsync()
+    {
+        // Built apart and swapped in at the end: two loads can overlap and must not both fill the table.
+        List<ResultRow>? rows = null;
+        try
+        {
+            var tournaments = (await _services.Api.GetAsync<TournamentList>("/api/tournaments")).Tournaments ?? new();
+            var live = (await _services.Api.GetAsync<LiveResponse>("/api/live-match")).Live;
+            // The event on air, else the newest one still running, else the newest of all.
+            _event = tournaments.FirstOrDefault(t => t.Id == live?.TournamentId)
+                     ?? tournaments.Where(t => t.Status == "active").MaxBy(t => t.UpdatedAt)
+                     ?? tournaments.MaxBy(t => t.UpdatedAt);
+
+            var teams = (await _services.Api.GetAsync<TeamList>("/api/teams")).Teams ?? new();
+            _teamCount = teams.Count;
+            _playerCount = teams.Sum(t => t.Players?.Count(p => !string.IsNullOrWhiteSpace(p.Name)) ?? 0);
+
+            _played = _total = _games = _mostGames = 0;
+            _lastResult = _lastResultMeta = null;
+            rows = new List<ResultRow>();
+            if (_event is not null)
+            {
+                var id = Uri.EscapeDataString(_event.Id);
+                var matches = (await _services.Api.GetAsync<BracketMatchList>($"/api/tournaments/{id}/matches")).Matches ?? new();
+                _total = matches.Count(m => !m.IsBye);
+                _played = matches.Count(m => !m.IsBye && m.Status == "complete");
+
+                var real = matches.Where(m => !m.IsBye).ToList();
+                _games = real.Sum(m => m.ScoreA + m.ScoreB);
+                _mostGames = real.Sum(m => m.BestOf);
+
+                // Finished series, the latest played first (store/standings.ts results()).
+                var results = (await _services.Api.GetAsync<TournamentResults>($"/api/tournaments/{id}/results")).Series ?? new();
+                rows.AddRange(results.Take(8).Select(ResultRow.From));
+                if (rows.Count > 0)
+                {
+                    _lastResult = rows[0].Line;
+                    _lastResultMeta = rows[0].Round;
+                }
+            }
+        }
+        catch
+        {
+            // Keep what is shown; the connection light already says when the server is away.
+        }
+        _loaded = true;
+        if (rows is not null)
+        {
+            Results.Clear();
+            foreach (var row in rows) Results.Add(row);
+        }
+        NotifyAll();
+    }
+
+    private void NotifyAll()
+    {
+        foreach (var name in new[]
+                 {
+                     nameof(HasEvent), nameof(NoEvent), nameof(EventName), nameof(EventMeta), nameof(PlayedText),
+                     nameof(PlayedShare), nameof(PlayedPercent), nameof(PlayedFraction), nameof(TeamsFigure), nameof(TeamCountText), nameof(TeamsMeta), nameof(PeopleIcons),
+                     nameof(GraphicsMeta), nameof(HasResult), nameof(LastResult), nameof(LastResultMeta), nameof(HasGames),
+                     nameof(GamesShare), nameof(GamesText), nameof(GamesLegend), nameof(GamesFigure),
+                     nameof(HasResults)
+                 })
+            OnPropertyChanged(name);
+    }
+}
+
+// One finished series for Home: "Night Owls 2 – 0 Comets".
+public sealed record ResultRow(string First, string Second, int FirstWins, int SecondWins, string Round)
+{
+    public string Score => $"{FirstWins} – {SecondWins}";
+    public string Line => $"{First}  {Score}  {Second}";
+
+    public static ResultRow From(FinishedSeries s)
+    {
+        var where = s.Bracket.Length == 1 ? Loc.F("HomeN.Group", s.Bracket.ToUpperInvariant()) : Loc.T("HomeN.Knockout");
+        return new ResultRow(s.TeamA, s.TeamB, s.ScoreA, s.ScoreB, Loc.F("HomeN.Round", where, s.Round));
+    }
+}
+
+public sealed record FinishedSeries(string MatchId, string Bracket, int Round, string TeamA, string TeamB, int ScoreA, int ScoreB);
+public sealed record TournamentResults(List<FinishedSeries>? Series);
+
+// Overlay (P1): every graphic for OBS with its address, Copy, Open and Edit; the same list the title bar's OBS button
+// shows. Edit is the way into the overlay editor until the editor moves inside the app.
+public sealed class OverlayViewModel
+{
+    public OverlayViewModel(ShellViewModel shell) => Shell = shell;
+    public ShellViewModel Shell { get; }
+    public IReadOnlyList<ObsSourceRow> Sources => Shell.ObsSources;
+}
+
+// Settings with Hotkeys as a tab of it (Hotkeys left the rail in Nuzka 4).
+public sealed class SettingsHostViewModel : ObservableObject
+{
+    private string _tab = "general";
+
+    public SettingsHostViewModel(AppServices services, ShellViewModel shell)
+    {
+        General = new SettingsViewModel(services, shell);
+        Hotkeys = new HotkeysViewModel(services);
+    }
+
+    public SettingsViewModel General { get; }
+    public HotkeysViewModel Hotkeys { get; }
+
+    public string Tab
+    {
+        get => _tab;
+        set
+        {
+            if (Set(ref _tab, value)) OnPropertyChanged(nameof(Current));
+        }
+    }
+
+    public object Current => Tab == "hotkeys" ? Hotkeys : General;
+}

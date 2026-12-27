@@ -210,6 +210,16 @@ export function tournamentRoutes(): Router {
     });
   });
 
+  // ซีรีส์ที่จบแล้ว ล่าสุดก่อน สำหรับหน้า Home ของแอป อ่านอย่างเดียวเหมือนตารางคะแนน
+  router.get('/api/tournaments/:id/results', (req, res) => {
+    const { tournaments, standings } = getStores();
+    if (!tournaments.get(req.params.id)) {
+      res.status(404).json({ error: 'Tournament not found' });
+      return;
+    }
+    res.json(standings.results(req.params.id));
+  });
+
   // เลื่อนทีมหัวกลุ่มขึ้นไปเล่นรอบน็อกเอาต์ ในทัวร์นาเมนต์เดิม
   //
   // ไม่แตะรอบแบ่งกลุ่มเลย ผลรอบแบ่งกลุ่มคือที่มาของทีมที่กำลังจะถูกวาง

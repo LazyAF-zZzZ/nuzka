@@ -12,7 +12,7 @@
                        Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"/>
         </Border>
         <TextBlock Text="{Binding Title, ElementName=Root}" Margin="0,16,0,0" HorizontalAlignment="Center" TextAlignment="Center"
-                   TextWrapping="Wrap" FontSize="{StaticResource FontHeading}" FontWeight="SemiBold"
+                   TextWrapping="Wrap" FontSize="{StaticResource FontLegacyHeading}" FontWeight="SemiBold"
                    Foreground="{StaticResource TextBrush}"/>
         <TextBlock Text="{Binding Hint, ElementName=Root}" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
                    TextWrapping="Wrap" Foreground="{StaticResource Muted2Brush}">

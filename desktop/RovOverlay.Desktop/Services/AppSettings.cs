@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace RovOverlay.Desktop.Services;
 
@@ -27,8 +28,15 @@ public sealed class AppSettings
     // The Nuzka 3 import was offered once on the first run (yes or no), so it is not asked again.
     public bool Nuzka3ImportOffered { get; set; }
 
-    // Moved in from Nuzka 3: the Easy/Pro question (P1) starts on Pro for such an operator.
+    // Moved in from Nuzka 3: the Easy/Pro mode starts on Pro for such an operator (EffectiveMode).
     public bool ImportedFromNuzka3 { get; set; }
+
+    // "easy" or "pro", once the operator has chosen; null until then.
+    public string? Mode { get; set; }
+
+    // Easy for a new operator; Pro for one who moved in from Nuzka 3 and already knows the dense screens.
+    [JsonIgnore]
+    public string EffectiveMode => Mode ?? (ImportedFromNuzka3 ? UiMode.Pro : UiMode.Easy);
 
     // Messages from the maker the operator has already read, so they stay gone.
     public List<string> DismissedNotices { get; set; } = new();

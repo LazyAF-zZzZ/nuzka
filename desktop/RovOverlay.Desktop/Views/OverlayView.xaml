@@ -1,0 +1,22 @@
+<UserControl x:Class="RovOverlay.Desktop.Views.OverlayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
+    <!-- Overlay: every graphic for OBS, with Edit, Copy and Open (the title bar's OBS list as a screen). -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="{DynamicResource PagePadding}">
+            <TextBlock Style="{StaticResource ShellTitle}" Text="{svc:T Nav.Overlay}"/>
+            <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T OverlayN.Hint}"
+                       TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}" MaxWidth="760" HorizontalAlignment="Left"/>
+            <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}">
+                <StackPanel>
+                    <ItemsControl ItemsSource="{Binding Sources}" ItemTemplate="{StaticResource ObsSourceRowTemplate}" Focusable="False"/>
+                    <TextBlock Text="{svc:T Obs.SfxHint}" TextWrapping="Wrap" FontSize="11.5" LineHeight="18" Margin="0,12,0,0"
+                               Foreground="{StaticResource Muted2Brush}"/>
+                    <TextBlock Text="{svc:T Obs.CacheHint}" TextWrapping="Wrap" FontSize="11.5" LineHeight="18" Margin="0,6,0,0"
+                               Foreground="{StaticResource Muted2Brush}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

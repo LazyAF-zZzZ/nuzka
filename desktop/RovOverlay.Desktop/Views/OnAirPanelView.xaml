@@ -1,0 +1,145 @@
+<UserControl x:Class="RovOverlay.Desktop.Views.OnAirPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
+    <!-- The On air panel (docs/PLAN.md §3): OBS status, the match up next with Put on air, what comes after it;
+         Pro adds the hotkeys and the server line. DataContext is an OnAirPanelViewModel. -->
+    <Border Width="{DynamicResource OnAirWidth}" Background="{StaticResource Surface0Brush}"
+            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0">
+        <DockPanel Margin="{DynamicResource OnAirPadding}">
+            <!-- Title and OBS status -->
+            <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE76C;" Margin="8,0,0,0"
+                        Command="{Binding Shell.ToggleOnAirCommand}" ToolTip="{svc:T OnAir.Fold}" AutomationProperties.Name="{svc:T OnAir.Fold}"
+                        Visibility="{Binding Shell.IsOnLive, Converter={StaticResource BoolToVis}}"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="{StaticResource MutedBrush}" Margin="0,0,6,0"/>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding ObsStatusText}"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource ShellHeading}" Text="{svc:T OnAir.Title}" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Pro: where the server is and when the data was last backed up -->
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource ShellCaption}" Text="{Binding ServerLine}" Margin="{DynamicResource GapTop}"
+                       Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}"/>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <!-- On air now -->
+                    <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                            Visibility="{Binding Shell.BannerOnAir, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <Border Style="{StaticResource ShellChip}" Background="{StaticResource AccentSoftBrush}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource AccentSoftTextBrush}"
+                                               FontWeight="Medium" Text="{svc:T OnAir.OnAirNow}"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Margin="{DynamicResource GapTopSmall}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource ShellSubheading}" Text="{Binding Shell.BlueName}"/>
+                                <TextBlock Grid.Column="1" Style="{StaticResource ShellCardHeading}" Margin="10,0">
+                                    <Run Text="{Binding Shell.BlueScore, Mode=OneWay}"/><Run Text=" – "/><Run Text="{Binding Shell.RedScore, Mode=OneWay}"/>
+                                </TextBlock>
+                                <TextBlock Grid.Column="2" Style="{StaticResource ShellSubheading}" Text="{Binding Shell.RedName}" TextAlignment="Right"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Up next -->
+                    <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                            Visibility="{Binding HasUpNext, Converter={StaticResource BoolToVis}}">
+                        <StackPanel DataContext="{Binding UpNext}">
+                            <TextBlock Style="{StaticResource ShellCaption}"
+                                       Text="{Binding DataContext.UpNextLabel, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Grid Margin="{DynamicResource GapTop}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel HorizontalAlignment="Left">
+                                    <Border Width="{DynamicResource BadgeSize}" Height="{DynamicResource BadgeSize}" CornerRadius="{DynamicResource BadgeRadius}"
+                                            Background="{StaticResource BlueSoftBrush}" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding BlueTag}" FontFamily="{StaticResource HeadingFont}" FontWeight="Bold"
+                                                   FontSize="{DynamicResource BadgeFont}" Foreground="{StaticResource BlueSoftTextBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource ShellText}" Text="{Binding BlueName}" Margin="0,6,0,0" MaxWidth="110"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="VS" FontFamily="{StaticResource HeadingFont}" FontWeight="Bold"
+                                           FontSize="{DynamicResource FontHeading}" Foreground="{StaticResource MutedBrush}"
+                                           VerticalAlignment="Center" Margin="8,0,8,18"/>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                    <Border Width="{DynamicResource BadgeSize}" Height="{DynamicResource BadgeSize}" CornerRadius="{DynamicResource BadgeRadius}"
+                                            Background="{StaticResource RedSoftBrush}" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding RedTag}" FontFamily="{StaticResource HeadingFont}" FontWeight="Bold"
+                                                   FontSize="{DynamicResource BadgeFont}" Foreground="{StaticResource RedSoftTextBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource ShellText}" Text="{Binding RedName}" Margin="0,6,0,0" MaxWidth="110"
+                                               TextAlignment="Right" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Style="{StaticResource ShellOutlineButton}" Height="{DynamicResource ButtonHeightMain}" Margin="{DynamicResource GapTop}"
+                                    Content="{svc:T OnAir.PutOnAir}" Command="{Binding PutOnAirCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Nothing waiting -->
+                    <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                            Visibility="{Binding NothingUpNext, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" TextWrapping="Wrap"
+                                   TextTrimming="None" Text="{svc:T OnAir.Nothing}"/>
+                    </Border>
+
+                    <!-- Coming up (Easy: three, Pro: five) -->
+                    <StackPanel Visibility="{Binding HasComingUp, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T OnAir.ComingUp}" Margin="{DynamicResource GapTop}"/>
+                        <ItemsControl ItemsSource="{Binding ComingUp}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="{DynamicResource RowPadding}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellCaption}" Text="{Binding MatchLabel}"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock Style="{StaticResource ShellText}" Text="{Binding Teams}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Pro: the hotkeys an operator reaches for most -->
+                    <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                            Visibility="{Binding ShowShortcuts, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T OnAir.Shortcuts}" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding Shortcuts}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <Border DockPanel.Dock="Right" Background="{StaticResource Surface3Brush}" BorderBrush="{StaticResource BorderBrush}"
+                                                    BorderThickness="1" CornerRadius="5" Padding="6,2">
+                                                <TextBlock Text="{Binding Keys}" FontFamily="{StaticResource HeadingFont}" FontWeight="Medium"
+                                                           FontSize="11" Foreground="{StaticResource Muted2Brush}"/>
+                                            </Border>
+                                            <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}"
+                                                       Text="{Binding Label}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

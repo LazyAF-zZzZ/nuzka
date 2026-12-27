@@ -8,12 +8,12 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-27: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-27: Nuzka 4's new shell: an icon rail (Home, Event, Teams, Overlay, Live, Stats; Help, Support, Settings), an On air panel, a Home of tiles, an app-wide Easy/Pro mode, the coral theme with contrast fixes, Oxanium and Kanit embedded, Hotkeys moved into Settings, UNRELEASED (see "Nuzka 4 shell" at the end). Before that the same day: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
-| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **563 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
-| Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, sidebar, OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
+| Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **564 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
+| Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, icon rail and On air panel (Nuzka 4), OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
 | Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
 | Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
 | Updates / notifications | **Built** (§5). Velopack 1.2.0 against GitHub Releases, applied when the app closes and never on its own; a notice feed with a bell in the title bar. |
@@ -213,8 +213,12 @@ Settled with the user on 2026-09-11. Do not re-litigate.
 - **The overlays stay HTML/CSS/JS**, served to OBS as browser sources, unchanged from v2.
 - **The operator UI is native C#** (WPF). The user picked native over a React shell
   inside Electron.
-- **The look is a pro broadcast tool**: dense, dark, lots on screen, like OBS, vMix or
-  Discord. The v2 colour rules carry over (gold = happening now, blue/red = game sides).
+- **The look: warm charcoal with a coral accent, Easy by default and Pro for operators**
+  (changed for Nuzka 4, 2026-12-27; it replaces "dense, like OBS"). Easy is roomy enough for
+  a first-time or young user: big tiles, big text, one picture per tile. Pro is the compact
+  layout for people running a whole event. One app-wide switch, at the foot of the rail and
+  in Settings. Colour rules: **coral = happening now** (it replaces gold), blue/red = game
+  sides, green only on the connection light and in charts.
 - **Same functionality as v2, better UI.** Nothing is dropped; every v2 page either
   gets a native screen or stays reachable as its HTML page until it does.
 - **Future: real-time patches and notifications to users** (§5). Built in later
@@ -276,8 +280,9 @@ addresses; the import lists them with Copy buttons.
   `AsyncRelayCommand` (no double-fire; failures become an error toast). Kept dependency
   free so the project builds offline from the .NET SDK alone.
 - **Adding a native screen:** a view model in `ViewModels/`, a `UserControl` in
-  `Views/`, one `DataTemplate` line in `App.xaml`, then swap the `Legacy(...)` entry in
-  `ShellViewModel` for the new view model.
+  `Views/`, one `DataTemplate` line in `App.xaml`, then a `NavItem` in `ShellViewModel`
+  (`NavItems` for the rail's top group, `BottomItems` for Help, Support, Settings) with an
+  icon geometry from `Theme/Shell.xaml`.
 - **Page view models are created once and kept** (`NavItem.Page`), so switching screens
   keeps unsaved input.
 - **Live data:** `AppServices` raises `StateUpdated` (the overlay state),
@@ -287,20 +292,36 @@ addresses; the import lists them with Copy buttons.
 - **Text:** `Services/Loc.cs`. XAML `{svc:T Key}`, code `Loc.T` / `Loc.F`. Thai is the
   default. Reuse v2's Thai wording (`backend/public/js/lib/i18n.js`) when the same text
   existed there.
-- **Theme:** `Theme/Theme.xaml` is the only place colours are defined. Green appears
-  only on the connection light.
+- **Theme:** `Theme/Theme.xaml` is the only place colours are defined (coral `AccentBrush`;
+  the old `Gold*` keys are aliases of it so the re-hosted screens follow). Green appears
+  only on the connection light and in charts (`Chart*Brush`).
+- **Easy and Pro:** `Theme/Easy.xaml` and `Theme/Pro.xaml` hold the same keys (sizes, type
+  scale, radii, rail and panel widths); `Services/UiMode.Apply` swaps one for the other.
+  New-shell XAML reads them with `DynamicResource`, never `StaticResource`, or the switch
+  will not reach it. Old screens are not converted yet: they look the same in both modes.
+  The mode is `AppSettings.Mode`; unset, it is Pro for people who brought their events
+  from Nuzka 3 and Easy for everyone else.
+- **Fonts:** Oxanium (headings, figures) and Kanit (body, Thai) are embedded as resources
+  (`Fonts/`, both SIL OFL 1.1, licence files shipped beside the exe). `HeadingFont` and
+  `BodyFont` in `Theme.xaml`.
 - **Motion is short, and there is very little of it.** Hover fades in over 90ms and out
   over 140ms; a screen fades up over 140ms as it arrives; a toast slides in from the edge
-  it lives on; dialogs fade and scale from 0.97. That is the whole budget. This is a panel
+  it lives on; dialogs fade and scale from 0.97. Nuzka 4 adds hover lifts and fades on
+  the Overlay studio cards and the setup checklist. That is the whole budget. This is a panel
   someone stares at for an entire event, and anything that moves while they are reading it
   is a defect. The single repeating animation is the draft clock pulsing under ten
   seconds, and that one exists to be caught by peripheral vision rather than to look nice.
   Animate `Opacity` or a transform, never the shared brushes: they are frozen resources
   and animating them throws.
-- **Icons:** Segoe Fluent Icons (Windows 11) with Segoe MDL2 Assets as fallback. Write
-  glyphs as `\uE80F` in C# and `&#xE80F;` in XAML, never as raw characters (§9).
-- **Checking a screen without a person:** `RovOverlayTool.exe --page Home --lang en
-  --snapshot out.png` renders the window to a PNG and exits. The snapshot run uses its
+- **Icons:** the rail and new shell use line-icon geometries in `Theme/Shell.xaml`
+  (24-unit grid, drawn with `IconPath`). Old screens keep Segoe Fluent Icons with Segoe
+  MDL2 Assets as fallback: write glyphs as `\uE80F` in C# and `&#xE80F;` in XAML, never
+  as raw characters (§9).
+- **Checking a screen without a person:** `Nuzka4.exe --port 3918 --page Home --lang en
+  --mode easy --snapshot out.png` renders the window to a PNG and exits, against a
+  throwaway backend only (CLAUDE.md). `--mode easy|pro` picks the mode for that run
+  without saving it; `--page` takes the rail names (Home, Event, Teams, Overlay, Live,
+  Stats, Help, Support, Settings) and the old ones (Control, Analytics, Guide, Hotkeys). The snapshot run uses its
   own single-instance name, so it works beside an open app.
 
 ## 4. Screen migration
@@ -317,7 +338,7 @@ addresses; the import lists them with Copy buttons.
 | `/analytics` | **Native** (presence/pick/ban/win/ban-priority table, tournament and team scope, hero search, the draft in progress shown apart) | done (M4) |
 | `/tournament/:id/drafts` | **Native** (every recorded draft as portraits, team and hero filters) | done (M4) |
 | `/design` | **Native** (theme colours and sizes, six background-image slots with upload/clear and previews, the two skin switches) | done (M5) |
-| `/hotkeys` | **Native**, including system-wide hotkeys through Win32 `RegisterHotKey` | done (M5) |
+| `/hotkeys` | **Native**, including system-wide hotkeys through Win32 `RegisterHotKey`; a tab of Settings since the Nuzka 4 shell | done (M5) |
 | `/guide` | **Native**, rendered from `backend/docs/USER_GUIDE.md` in the app language, with a search box | done (M5) |
 | OBS URL list | **Native** (title bar) | done (M1) |
 | Settings | **Native** | done (M1) |
@@ -376,8 +397,9 @@ desktop/
     Services/       BackendHost, ApiClient, SocketIoClient, AppServices, Loc, Toasts, settings
     Models/         API reply records
     ViewModels/     Shell, Home, pages
-    Views/          MainWindow, HomeView, SettingsView, LegacyPageView
-    Theme/Theme.xaml
+    Views/          MainWindow, HomeDashboardView, OnAirPanelView, OverlayView, SettingsHostView, old screens
+    Theme/          Theme.xaml (colours, shared styles), Shell.xaml (new-shell styles, icons), Easy.xaml / Pro.xaml
+    Fonts/          Oxanium and Kanit (OFL), with their licence files
 docs/PLAN.md        this file
 docs/v2/            v2's plan, guide and notes, for reference
 ```
@@ -398,12 +420,19 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D4 | **Nuzka 4 shell**: icon rail, On air panel, Home tiles, Easy/Pro, coral theme and contrast fixes, Oxanium and Kanit, Hotkeys in Settings, `--mode` ("Nuzka 4 shell" at the end) | **built 2026-12-27, UNRELEASED**. 1 test (`/api/tournaments/:id/results`); snapshots in both languages and both modes; **the look is not yet judged by the user** |
 | D3 | **Release pipeline and update QoL**: `scripts/release.ps1` for both apps, `engines` 22.13, no update question on air, What's new, full-SemVer notices with `channel` ("Release pipeline and update QoL" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/release.test.ts`, `RovOverlay.Desktop.Checks` (SemVer, 3.x parser); dry runs for both apps. **Not run for real**: no release repo yet, `nuzka-3` not pushed |
 | D2 | **Nuzka 4 as its own app**: own pack id, exe, data folder, port 3100, backend id, mutexes, icon, channels and release repo; Bring my events from Nuzka 3 with undo ("Nuzka 4: its own app, and the Nuzka 3 import" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/nuzka3-import.test.ts`; a local 4.0.0-beta.1 Setup built, **not yet installed by the user**; the release repo is **not created** (waits for the user) |
 | D1 | **Data safety**: start copies, copy before migrations, newer database refused, start check, Go back, design in backups, timeline ("Data safety" at the end) | **done 2026-12-27, UNRELEASED**, version not bumped. 13 tests in `tests/data-safety.test.ts`; the start question and Go back from the window are **not yet clicked through by the user** |
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
+
+- **Nuzka 4 shell, still to do** (2026-12-27): the setup ring on Home is drawn but empty (the steps come next);
+  OBS status reads "Not checked" until obs-websocket is built; old screens use the new colours but not the Easy/Pro
+  sizes; "ask Easy or Pro" after bringing events from Nuzka 3 is not built (those users simply start in Pro); keyboard
+  Up/Down on the rail and the real window were not clicked through; Pro's swap-sides button on the On air panel is not
+  there yet. "Overlay 1080p" keeps its name until the guide and the web list change with it.
 
 - **Nuzka 4's release repo does not exist yet** (2026-12-27). `UpdateService.RepoUrl` names `LazyAF-zZzZ/nuzka4`
   (proposed, not confirmed by the user). Creating it, uploading a beta and the update checks in both apps wait for
@@ -937,6 +966,11 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
 `rov_overlay_v3` (tests in import-v2 rely on that basename).
 
 ## 9. Traps already paid for
+
+- **`games.winner` is the team's side in the frozen copy, not the colour on screen** (2026-12-27). With "swap sides
+  each game" on, team A plays red in game 2, but its win is still stored as `blue` (the swap is display-only, §0
+  3.0.11). So a "blue side wins N%" figure cannot be read from the database; Home shows games played instead.
+  Name a series by its teams (`/api/tournaments/:id/results`), never by colour.
 
 - **`live-state` reads `state.json` when it is first required, long before `start()`** (2026-12-27). Swapping
   `state.json` underneath it at start (the Nuzka 3 import, its undo) changes nothing in memory, and the next save
@@ -2190,3 +2224,38 @@ in a real window (they need an installed copy updating to a newer one); `pack.ps
 `releases-4/` still holds the unpublished local 4.0.0-beta.1: move it aside before the first real release, or upload
 it with `-UploadOnly`. A Nuzka 3 worktree starts with an empty `releases/`: copy this checkout's `releases/` into it
 for a delta, or the first 3.x release from it is a full download.
+
+### Nuzka 4 shell (2026-12-27, UNRELEASED)
+
+The new frame around the existing screens. Old screens are re-hosted as they are; Live is today's Control
+page, unchanged, so "Confirm hero before pick" and every Control shortcut behave exactly as before.
+
+**Rail.** Home, Event, Teams, Overlay, Live, Stats, then Help, Support, Settings at the foot, with the Easy/Pro
+switch under them. Event is the old tournament list, Overlay lists every OBS graphic with Copy, Open and Edit
+(the same list as the title bar's OBS button), Stats is the old analytics, Help the guide. Hotkeys left the rail:
+Settings has General and Hotkeys tabs. `NavigateTo` still accepts the old names (control, analytics, guide,
+hotkeys, design, tournaments) and maps them to the new places.
+
+**On air panel** (right side; folds to a strip on Live, where the Control page needs the width): what is on air now,
+the next ready match with Put on air (asks first while a series is still being played), the matches coming up
+(3 in Easy, 5 in Pro), and in Pro the main hotkeys and the server port and last backup. OBS status says "Not
+checked" until obs-websocket is built.
+
+**Home** reads the event on air, else the newest active one, else the newest: games played as a donut and bar,
+the setup ring (four steps, empty for now), the overlay graphics, teams and players, the last finished series and
+games played against the most the event can have. Pro shows the same as four figures, a results table and the
+graphics. Finished series come from the new `GET /api/tournaments/:id/results` (latest played first, no draft
+needed; `store/standings.ts`), tested in `tests/finish-game.test.ts`.
+
+**Theme.** Warm charcoal surfaces, coral accent (`#FF6B57`, dark text on it), blue `#4F8DF5` and red `#E5486B`
+sides; inputs and checkboxes get a stronger border, focus is a 2 px ring with a gap, disabled is 40% opacity, and
+the danger button is a solid fill with white text, all for contrast. Shared button corners vary through
+`Core/Ui.CornerRadius`. Charts draw with `Core/RingChart` (donut, segmented ring, half gauge).
+
+**Checked:** 564 backend tests; `dotnet build` clean (0 warnings); snapshots of Home in English and Thai, Easy and
+Pro, plus Live, Settings → Hotkeys, Overlay, Support, Teams, Stats and Help, all against a throwaway backend on
+port 3918.
+
+**Not verified:** the look (the user's call); the real window, so the rail's keyboard order, Enter in Home's search
+and the mode switch while a screen is open were not clicked through; the Kanit Light weight is what WPF picked from
+the embedded files, not checked against the design.

@@ -27,6 +27,17 @@
                 </StackPanel>
             </Border>
 
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.UiMode}" Margin="0,24,0,8"/>
+            <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left" AutomationProperties.Name="{svc:T Mode.Name}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="uimode" Content="{svc:T Mode.Easy}"
+                                 IsChecked="{Binding Shell.IsEasy, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="uimode" Content="{svc:T Mode.Pro}"
+                                 IsChecked="{Binding Shell.IsPro, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Settings.UiModeHint}" FontSize="11.5" Margin="0,6,0,0"/>
+
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Supporter.Section}" Margin="0,24,0,8"/>
             <Border Style="{StaticResource Card}" Padding="16,12">
                 <StackPanel>

@@ -59,6 +59,9 @@ public partial class App : Application
             settings.Save();
         };
 
+        // Easy or Pro before the window exists, so it opens in the right sizes. --mode is for this run only.
+        UiMode.Apply(args.Mode ?? settings.EffectiveMode);
+
         _services = new AppServices(settings, args.Port);
         var shell = new ShellViewModel(_services, args.Page) { OpenOnStart = args.Open, ThenOnStart = args.Then };
         var window = new MainWindow { DataContext = shell };
@@ -178,11 +181,14 @@ public partial class App : Application
 }
 
 // Command-line switches, all optional:
-//   --page <Home|Control|Teams|...|Settings>   open on that screen
+//   --page <Home|Event|Teams|Overlay|Live|Stats|Help|Support|Settings>
+//                                              open on that screen (the 3.x names Control, Analytics,
+//                                              Guide and Hotkeys still work)
 //   --open <tournament:ID|team:ID>             then open that tournament or team on top
 //   --then <bracket|drafts|stats>              and open that page of the tournament above it,
 //                                              or a team's Statistics tab (stats)
 //   --lang <th|en>                             language for this run only (not saved)
+//   --mode <easy|pro>                          Easy or Pro for this run only (not saved)
 //   --snapshot <file.png>                      render the window to a PNG and exit
 //   --snapshot-delay <ms>                      wait before the snapshot (default 2500)
 //   --size <width>x<height>                    open at this size, to fit a whole screen in one snapshot
@@ -191,7 +197,7 @@ public partial class App : Application
 //                                              one, and the port is not saved
 // The snapshot switches exist so a screen can be checked without a person at the
 // keyboard; the operator never needs them.
-internal sealed record StartupArgs(string? Page, string? Open, string? Then, string? Language, string? SnapshotPath, int SnapshotDelayMs, System.Windows.Size? Size, int? Port = null)
+internal sealed record StartupArgs(string? Page, string? Open, string? Then, string? Language, string? SnapshotPath, int SnapshotDelayMs, System.Windows.Size? Size, int? Port = null, string? Mode = null)
 {
     public static StartupArgs Parse(string[] args)
     {
@@ -211,6 +217,7 @@ internal sealed record StartupArgs(string? Page, string? Open, string? Then, str
         }
 
         int? port = int.TryParse(Value("--port"), out var p) && p is > 1023 and < 65536 ? p : null;
-        return new StartupArgs(Value("--page"), Value("--open"), Value("--then"), language, Value("--snapshot"), delay, size, port);
+        var mode = Value("--mode") is "easy" or "pro" ? Value("--mode") : null;
+        return new StartupArgs(Value("--page"), Value("--open"), Value("--then"), language, Value("--snapshot"), delay, size, port, mode);
     }
 }

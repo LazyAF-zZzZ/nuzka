@@ -4,11 +4,15 @@
              xmlns:core="clr-namespace:RovOverlay.Desktop.Core"
              xmlns:vm="clr-namespace:RovOverlay.Desktop.ViewModels"
              xmlns:v="clr-namespace:RovOverlay.Desktop.Views"
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services"
              ShutdownMode="OnMainWindowClose">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme/Theme.xaml"/>
+                <ResourceDictionary Source="Theme/Shell.xaml"/>
+                <!-- Swapped for Theme/Pro.xaml by Services/UiMode.cs -->
+                <ResourceDictionary Source="Theme/Easy.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <core:BoolToVisibilityConverter x:Key="BoolToVis"/>
@@ -19,7 +23,49 @@
             <core:UrlToImageConverter x:Key="UrlToImage"/>
             <core:FoldGlyphConverter x:Key="FoldGlyph"/>
 
+            <!-- One graphic for OBS: name, size, address, Copy, Open and Edit. Shown in the title bar's OBS list and on
+                 the Overlay screen. -->
+            <DataTemplate x:Key="ObsSourceRowTemplate">
+                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="250"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource GhostButton}" Padding="7,0" Height="20" Margin="7,0,0,0"
+                                        FontSize="10.5" VerticalAlignment="Center"
+                                        Content="{svc:T Obs.Edit}" ToolTip="{svc:T Obs.EditTip}"
+                                        Command="{Binding EditCommand}"/>
+                                <!-- Which sources actually carry the draft sounds -->
+                                <Border CornerRadius="8" Padding="6,0,6,1" Margin="7,0,0,0" VerticalAlignment="Center"
+                                        Background="{StaticResource GoldSoftBrush}"
+                                        Visibility="{Binding HasSfx, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{svc:T Obs.Sfx}" FontSize="9.5" FontWeight="Bold"
+                                               Foreground="{StaticResource GoldBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding SizeText}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                        </StackPanel>
+                        <TextBox Grid.Column="1" Text="{Binding Url, Mode=OneWay}" IsReadOnly="True" Margin="8,0"
+                                 FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal">
+                            <Button Style="{StaticResource IconButton}" Content="&#xE8C8;"
+                                    Command="{Binding CopyCommand}" ToolTip="{svc:T Common.Copy}"/>
+                            <Button Style="{StaticResource IconButton}" Content="&#xE8A7;"
+                                    Command="{Binding OpenCommand}" ToolTip="{svc:T Common.OpenBrowser}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
             <!-- Page view model to view. Adding a native screen = a view model, a view, a line here. -->
+            <DataTemplate DataType="{x:Type vm:HomeDashboardViewModel}"><v:HomeDashboardView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OverlayViewModel}"><v:OverlayView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsHostViewModel}"><v:SettingsHostView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:TournamentViewModel}"><v:TournamentView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:TeamsViewModel}"><v:TeamsView/></DataTemplate>

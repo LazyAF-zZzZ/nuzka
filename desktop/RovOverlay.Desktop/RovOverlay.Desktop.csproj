@@ -23,4 +23,12 @@
     <PackageReference Include="Velopack" Version="1.2.0" />
   </ItemGroup>
 
+  <!-- Nuzka 4's own type (Kanit for all text and Thai, Oxanium for Latin headings and numbers), both SIL OFL 1.1.
+       The fonts are compiled into the exe; the licences ship beside it, as the OFL asks. -->
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+    <Content Include="Fonts\*-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="..\..\docs\brand\nuzka-icon-small.png" Link="Assets\nuzka-icon.png" />
+  </ItemGroup>
+
 </Project>

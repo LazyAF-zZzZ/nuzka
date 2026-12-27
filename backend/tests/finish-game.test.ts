@@ -204,3 +204,29 @@ test('the tournament on air comes first among ready matches, and the limit canno
   const capped = live.readyMatches({ preferTournamentId: onAir.id, limit: 6 });
   assert.strictEqual(capped.filter((m) => m.tournamentId === onAir.id).length, 2, 'both of its semifinals make the cut');
 });
+
+// หน้า Home ของแอปอ่านผลจากตรงนี้ เกมที่ยังไม่มีดราฟต์ก็ต้องนับ ไม่อย่างนั้นงานที่กรอกแต่ผลจะว่างเปล่า
+test('results list finished series, even with no picks, the latest played first', () => {
+  const { tournament, first, second } = setup(3);
+  live.goLive(first.id);
+  must(live.finishGame('blue').result);
+  must(live.finishGame('red').result);   // เกมที่ 2 สลับฝั่ง ทีม A ชนะจากฝั่งแดง
+
+  let out = getStores().standings.results(tournament.id);
+  assert.strictEqual(out.series.length, 1, 'only the finished series, no byes or pending games');
+  const row = must(out.series[0]);
+  assert.strictEqual(row.matchId, first.id);
+  assert.deepStrictEqual([row.scoreA, row.scoreB], [2, 0]);
+  const { teams } = getStores();
+  assert.deepStrictEqual(
+    [row.teamA, row.teamB],
+    [must(teams.get(must(first.teamAId))).name, must(teams.get(must(first.teamBId))).name],
+    'names come from the team registry'
+  );
+
+  live.goLive(second.id);
+  must(live.finishGame('blue').result);
+  must(live.finishGame('red').result);
+  out = getStores().standings.results(tournament.id);
+  assert.deepStrictEqual(out.series.map((s) => s.matchId), [second.id, first.id], 'the series just finished comes first');
+});

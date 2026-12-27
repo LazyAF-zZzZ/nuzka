@@ -85,6 +85,7 @@ public sealed class SettingsViewModel : ObservableObject
     public SettingsViewModel(AppServices services, ShellViewModel shell)
     {
         _services = services;
+        Shell = shell;
         Supporter = new SupporterPanel(services);
         OpenSupportCommand = new RelayCommand(() => shell.NavigateTo("Support"));
         RefreshAutoBackupsCommand = new AsyncRelayCommand(LoadAutoBackupsAsync);
@@ -112,6 +113,9 @@ public sealed class SettingsViewModel : ObservableObject
         };
         RefreshLog();
     }
+
+    // The app-wide Easy/Pro setting lives on the shell; Settings shows the same switch as the rail.
+    public ShellViewModel Shell { get; }
 
     public ICommand ImportNuzka3Command { get; }
     public ICommand ImportNuzka3FolderCommand { get; }

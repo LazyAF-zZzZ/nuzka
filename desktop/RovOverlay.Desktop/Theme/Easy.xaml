@@ -1,0 +1,75 @@
+<!-- The Easy and Pro size tokens (docs/PLAN.md §3). Easy.xaml and Pro.xaml hold exactly the same keys;
+     Services/UiMode.cs swaps them. Read every key with DynamicResource, never as a literal. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="ModeName">easy</sys:String>
+
+    <!-- Rail: icon rail at the left -->
+    <sys:Double x:Key="RailWidth">92</sys:Double>
+    <Thickness x:Key="RailPadding">10,18</Thickness>
+    <sys:Double x:Key="RailIconSize">24</sys:Double>
+    <sys:Double x:Key="RailLabelSize">13</sys:Double>
+    <CornerRadius x:Key="RailItemRadius">14</CornerRadius>
+    <Thickness x:Key="RailItemPadding">9</Thickness>
+    <Thickness x:Key="RailItemGap">0,0,0,4</Thickness>
+    <sys:Double x:Key="RailLogoSize">44</sys:Double>
+    <sys:Int32 x:Key="ModeSwitchColumns">2</sys:Int32>
+    <sys:Double x:Key="ModeSwitchHeight">34</sys:Double>
+
+    <!-- On air panel at the right (folds to a strip of StripWidth on Live) -->
+    <sys:Double x:Key="OnAirWidth">340</sys:Double>
+    <Thickness x:Key="OnAirPadding">24,28</Thickness>
+    <sys:Double x:Key="StripWidth">64</sys:Double>
+
+    <!-- Type -->
+    <sys:Double x:Key="FontTitle">34</sys:Double>
+    <sys:Double x:Key="FontHeading">20</sys:Double>
+    <sys:Double x:Key="FontCardHeading">18</sys:Double>
+    <sys:Double x:Key="FontSubheading">17</sys:Double>
+    <sys:Double x:Key="FontBody">15</sys:Double>
+    <sys:Double x:Key="FontLabel">13</sys:Double>
+    <sys:Double x:Key="FontCaption">12</sys:Double>
+    <sys:Double x:Key="FontFigure">34</sys:Double>
+    <sys:Double x:Key="FontDonut">23</sys:Double>
+
+    <!-- Spacing (scale 2, 4, 6, 8, 10, 12, 16, 18, 20, 24, 28, 32) -->
+    <Thickness x:Key="PagePadding">32,28</Thickness>
+    <sys:Double x:Key="BlockGap">18</sys:Double>
+    <Thickness x:Key="GapTop">0,18,0,0</Thickness>
+    <Thickness x:Key="GapTopSmall">0,10,0,0</Thickness>
+    <Thickness x:Key="TileGutter">0,0,18,18</Thickness>
+    <Thickness x:Key="RowPadding">0,10</Thickness>
+
+    <!-- Cards and tiles -->
+    <CornerRadius x:Key="CardRadius">20</CornerRadius>
+    <Thickness x:Key="CardPadding">20,18</Thickness>
+    <CornerRadius x:Key="TileRadius">14</CornerRadius>
+
+    <!-- Buttons, chips, fields -->
+    <sys:Double x:Key="ButtonHeightMain">52</sys:Double>
+    <sys:Double x:Key="ButtonHeight">46</sys:Double>
+    <sys:Double x:Key="ButtonHeightSmall">38</sys:Double>
+    <CornerRadius x:Key="ButtonRadius">14</CornerRadius>
+    <CornerRadius x:Key="ButtonRadiusSmall">10</CornerRadius>
+    <Thickness x:Key="ButtonPadding">20,0</Thickness>
+    <CornerRadius x:Key="ChipRadius">10</CornerRadius>
+    <Thickness x:Key="ChipPadding">10,3</Thickness>
+    <sys:Double x:Key="FieldHeight">48</sys:Double>
+    <CornerRadius x:Key="FieldRadius">14</CornerRadius>
+
+    <!-- Team badge and charts -->
+    <sys:Double x:Key="BadgeSize">60</sys:Double>
+    <CornerRadius x:Key="BadgeRadius">16</CornerRadius>
+    <sys:Double x:Key="BadgeFont">20</sys:Double>
+    <sys:Double x:Key="DonutSize">104</sys:Double>
+    <sys:Double x:Key="RingSize">132</sys:Double>
+    <sys:Double x:Key="RingThickness">14</sys:Double>
+    <GridLength x:Key="BlockGapLength">18</GridLength>
+    <sys:Double x:Key="DonutThickness">10</sys:Double>
+    <Thickness x:Key="DonutInset">14</Thickness>
+    <sys:Double x:Key="GaugeWidth">170</sys:Double>
+    <sys:Double x:Key="GaugeThickness">22</sys:Double>
+    <sys:Double x:Key="GaugeHeight">85</sys:Double>
+    <sys:Double x:Key="PersonSize">14</sys:Double>
+</ResourceDictionary>
