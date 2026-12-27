@@ -25,7 +25,8 @@ public partial class App : Application
         // One operator app per machine: two would fight over the same backend and port.
         // Snapshot runs (a development aid, see StartupArgs) use their own name so they
         // can run beside an open app.
-        _singleInstance = new Mutex(true, args.SnapshotPath is null ? "Nuzka4.Desktop" : "Nuzka4.Snapshot", out var first);
+        // One per test port, so snapshot runs against different throwaway backends don't block each other.
+        _singleInstance = new Mutex(true, args.SnapshotPath is null ? "Nuzka4.Desktop" : $"Nuzka4.Snapshot.{args.Port}", out var first);
         if (!first)
         {
             MessageBox.Show(Loc.T("App.AlreadyOpen"), "Nuzka 4", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -63,6 +64,7 @@ public partial class App : Application
         UiMode.Apply(args.Mode ?? settings.EffectiveMode);
 
         _services = new AppServices(settings, args.Port);
+        if (args.Port is { } testPort) OverlayWeb.UserDataFolder = Path.Combine(Path.GetTempPath(), $"Nuzka4-WebView2-{testPort}");
         var shell = new ShellViewModel(_services, args.Page) { OpenOnStart = args.Open, ThenOnStart = args.Then };
         var window = new MainWindow { DataContext = shell };
         if (args.Size is { } size)

@@ -44,6 +44,8 @@ public sealed partial class Loc : INotifyPropertyChanged
         foreach (var (key, text) in Nuzka4Th) Th[key] = text;
         foreach (var (key, text) in ShellEn) En[key] = text;
         foreach (var (key, text) in ShellTh) Th[key] = text;
+        foreach (var (key, text) in StudioEn) En[key] = text;
+        foreach (var (key, text) in StudioTh) Th[key] = text;
     }
 
     private string _language = "th";

@@ -378,15 +378,6 @@ public sealed record ResultRow(string First, string Second, int FirstWins, int S
 public sealed record FinishedSeries(string MatchId, string Bracket, int Round, string TeamA, string TeamB, int ScoreA, int ScoreB);
 public sealed record TournamentResults(List<FinishedSeries>? Series);
 
-// Overlay (P1): every graphic for OBS with its address, Copy, Open and Edit; the same list the title bar's OBS button
-// shows. Edit is the way into the overlay editor until the editor moves inside the app.
-public sealed class OverlayViewModel
-{
-    public OverlayViewModel(ShellViewModel shell) => Shell = shell;
-    public ShellViewModel Shell { get; }
-    public IReadOnlyList<ObsSourceRow> Sources => Shell.ObsSources;
-}
-
 // Settings with Hotkeys as a tab of it (Hotkeys left the rail in Nuzka 4).
 public sealed class SettingsHostViewModel : ObservableObject
 {

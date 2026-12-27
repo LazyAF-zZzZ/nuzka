@@ -65,6 +65,7 @@
             <!-- Page view model to view. Adding a native screen = a view model, a view, a line here. -->
             <DataTemplate DataType="{x:Type vm:HomeDashboardViewModel}"><v:HomeDashboardView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:OverlayViewModel}"><v:OverlayView/></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OverlayEditorViewModel}"><v:OverlayEditorView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:SettingsHostViewModel}"><v:SettingsHostView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView/></DataTemplate>
             <DataTemplate DataType="{x:Type vm:TournamentViewModel}"><v:TournamentView/></DataTemplate>

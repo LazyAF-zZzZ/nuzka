@@ -1,22 +1,196 @@
 <UserControl x:Class="RovOverlay.Desktop.Views.OverlayView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
-    <!-- Overlay: every graphic for OBS, with Edit, Copy and Open (the title bar's OBS list as a screen). -->
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services"
+             xmlns:core="clr-namespace:RovOverlay.Desktop.Core"
+             Loaded="OnLoaded" Unloaded="OnUnloaded">
+    <!-- Overlay (P3, the Overlay studio): pick a look for every graphic, then click a graphic to edit it inside the app.
+         Easy: look buttons and a 3-column grid of pictures. Pro: the same looks plus Export, and the graphics as a table
+         with their OBS addresses. Same data in both; every size from the Easy/Pro tokens. -->
+    <UserControl.Resources>
+        <!-- A look button: its three colours and its name; the one on screen has the coral edge. -->
+        <Style x:Key="LookButton" TargetType="Button" BasedOn="{StaticResource ShellButton}">
+            <Setter Property="Background" Value="{StaticResource Surface1Brush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="Padding" Value="12,0,16,0"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="LookTemplate">
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource LookButton}" Command="{Binding ApplyCommand}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel Orientation="Horizontal">
+                        <ItemsControl ItemsSource="{Binding Swatches}" Focusable="False" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="9" Height="{DynamicResource FontCardHeading}" CornerRadius="3" Margin="0,0,3,0"
+                                            Background="{Binding}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource ShellText}" FontWeight="SemiBold" Text="{Binding Name}" Margin="6,0,0,0"
+                                   VerticalAlignment="Center" MaxWidth="220"/>
+                    </StackPanel>
+                </Button>
+                <!-- Pro: a saved look can be deleted (it asks first). Built-in looks can't. -->
+                <Button Style="{StaticResource IconButton}" Content="&#xE711;" Margin="-8,0,10,10" VerticalAlignment="Center"
+                        Command="{Binding DeleteCommand}" ToolTip="{svc:T Looks.Delete}" AutomationProperties.Name="{svc:T Looks.Delete}"
+                        Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A graphic's card (Easy): picture, name, size; the whole card opens the editor. Hover lifts it 2 px. -->
+        <Style x:Key="GraphicCardButton" TargetType="Button" BasedOn="{StaticResource ShellButton}">
+            <Setter Property="Height" Value="NaN"/>
+            <Setter Property="Background" Value="{StaticResource Surface1Brush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="Padding" Value="{DynamicResource CardPadding}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="core:Ui.CornerRadius" Value="{DynamicResource CardRadius}"/>
+            <Setter Property="RenderTransform"><Setter.Value><TranslateTransform/></Setter.Value></Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="RenderTransform"><Setter.Value><TranslateTransform Y="-2"/></Setter.Value></Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- The picture, or while it is being taken, the graphic's name on the empty frame. 16:9 always. -->
+        <DataTemplate x:Key="PictureTemplate">
+            <Border Background="{StaticResource Surface2Brush}" CornerRadius="{DynamicResource TileRadius}" ClipToBounds="True">
+                <Grid>
+                    <Image Source="{Binding Picture}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Studio.Taking}" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" Visibility="{Binding HasPicture, Converter={StaticResource BoolToVisInv}}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="{DynamicResource PagePadding}">
-            <TextBlock Style="{StaticResource ShellTitle}" Text="{svc:T Nav.Overlay}"/>
-            <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T OverlayN.Hint}"
-                       TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}" MaxWidth="760" HorizontalAlignment="Left"/>
-            <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}">
-                <StackPanel>
-                    <ItemsControl ItemsSource="{Binding Sources}" ItemTemplate="{StaticResource ObsSourceRowTemplate}" Focusable="False"/>
-                    <TextBlock Text="{svc:T Obs.SfxHint}" TextWrapping="Wrap" FontSize="11.5" LineHeight="18" Margin="0,12,0,0"
-                               Foreground="{StaticResource Muted2Brush}"/>
-                    <TextBlock Text="{svc:T Obs.CacheHint}" TextWrapping="Wrap" FontSize="11.5" LineHeight="18" Margin="0,6,0,0"
-                               Foreground="{StaticResource Muted2Brush}"/>
+            <!-- Title and what to do; Save and Import on the right -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Looks.Save}" Command="{Binding SaveLookCommand}"
+                            ToolTip="{svc:T Looks.SaveTip}" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Looks.Import}" Command="{Binding ImportLookCommand}"
+                            ToolTip="{svc:T Looks.ImportTip}"/>
+                    <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Looks.Export}" Command="{Binding ExportLookCommand}"
+                            ToolTip="{svc:T Looks.ExportTip}" Margin="10,0,0,0"
+                            Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}"/>
                 </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource ShellTitle}" Text="{svc:T Nav.Overlay}"/>
+                    <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Studio.Hint}"
+                               TextWrapping="Wrap" TextTrimming="None" Margin="{DynamicResource GapTopSmall}" MaxWidth="640" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Looks: built-in first, then the saved ones (the theme library) -->
+            <ItemsControl ItemsSource="{Binding Looks}" ItemTemplate="{StaticResource LookTemplate}" Focusable="False"
+                          Margin="{DynamicResource GapTop}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Looks.Hint}" TextWrapping="Wrap" TextTrimming="None"/>
+
+            <!-- Easy: every graphic as a card, three to a row -->
+            <ItemsControl ItemsSource="{Binding Graphics}" Focusable="False" Margin="{DynamicResource GapTop}"
+                          Visibility="{Binding Shell.IsEasy, Converter={StaticResource BoolToVis}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource GraphicCardButton}" Margin="{DynamicResource TileGutter}" Command="{Binding EditCommand}"
+                                ToolTip="{svc:T Studio.EditTip}" AutomationProperties.Name="{Binding Row.Name}">
+                            <StackPanel>
+                                <!-- 16:9 whatever the card's width -->
+                                <Viewbox Stretch="Uniform">
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PictureTemplate}" Width="320" Height="180"/>
+                                </Viewbox>
+                                <DockPanel Margin="{DynamicResource GapTopSmall}">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource ShellChip}"
+                                            Visibility="{Binding HasSizeChip, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource Muted2Brush}" Text="{Binding SizeChip}"/>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource ShellCardHeading}" Text="{Binding Row.Name}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Pro: a table, with the OBS address, Copy, Open and Edit -->
+            <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTop}"
+                    Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding Graphics}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource BorderSoftBrush}" BorderThickness="0,0,0,1" Padding="{DynamicResource RowPadding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="104"/>
+                                        <ColumnDefinition Width="200"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="70"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PictureTemplate}" Width="96" Height="54"
+                                                      HorizontalAlignment="Left"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ShellText}" FontWeight="Medium" Text="{Binding Row.Name}"/>
+                                        <!-- Which sources carry the draft sounds -->
+                                        <Border Style="{StaticResource ShellChip}" Margin="8,0,0,0" Background="{StaticResource AccentSoftBrush}"
+                                                Visibility="{Binding Row.HasSfx, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Style="{StaticResource ShellCaption}" Foreground="{StaticResource AccentSoftTextBrush}" Text="{svc:T Obs.Sfx}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBox Grid.Column="2" Text="{Binding Row.Url, Mode=OneWay}" IsReadOnly="True" Margin="0,0,10,0" VerticalAlignment="Center" Focusable="False"
+                                             FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontLabel}"
+                                             AutomationProperties.Name="{svc:T Studio.Address}"/>
+                                    <TextBlock Grid.Column="3" Style="{StaticResource ShellCaption}" Text="{Binding SizeChip}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Studio.CopyAddress}" Command="{Binding Row.CopyCommand}"
+                                                Margin="0,0,6,0"/>
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE8A7;" Command="{Binding Row.OpenCommand}"
+                                                ToolTip="{svc:T Common.OpenBrowser}" AutomationProperties.Name="{svc:T Common.OpenBrowser}" Margin="0,0,6,0"/>
+                                        <Button Style="{StaticResource ShellGhostButton}" Content="{svc:T Obs.Edit}" Command="{Binding EditCommand}"
+                                                ToolTip="{svc:T Studio.EditTip}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </Border>
+
+            <!-- How the pictures are made, and the OBS notes the old list carried -->
+            <DockPanel Margin="{DynamicResource GapTopSmall}">
+                <Button DockPanel.Dock="Right" Style="{StaticResource ShellLinkButton}" Content="{svc:T Studio.Refresh}"
+                        Command="{Binding RefreshPicturesCommand}" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Studio.Updating}"
+                               Visibility="{Binding IsCapturing, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Obs.SfxHint}" TextWrapping="Wrap" TextTrimming="None"
+                               Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Obs.CacheHint}" TextWrapping="Wrap" TextTrimming="None" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

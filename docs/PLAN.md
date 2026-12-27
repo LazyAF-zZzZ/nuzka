@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| P3 | **Overlay studio**: every graphic as a picture, the editor inside the app (WebView2), looks (5 built in; saved looks are the draft theme library), Pro table with addresses ("Overlay studio" at the end) | **built 2026-12-27, UNRELEASED**. 6 tests in `tests/looks.test.ts`, 8 checks in `RovOverlay.Desktop.Checks` (editor address); snapshots in both languages and modes. **Not yet checked in an installed build or in OBS** |
 | D4 | **Nuzka 4 shell**: icon rail, On air panel, Home tiles, Easy/Pro, coral theme and contrast fixes, Oxanium and Kanit, Hotkeys in Settings, `--mode` ("Nuzka 4 shell" at the end) | **built 2026-12-27, UNRELEASED**. 1 test (`/api/tournaments/:id/results`); snapshots in both languages and both modes; **the look is not yet judged by the user** |
 | D3 | **Release pipeline and update QoL**: `scripts/release.ps1` for both apps, `engines` 22.13, no update question on air, What's new, full-SemVer notices with `channel` ("Release pipeline and update QoL" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/release.test.ts`, `RovOverlay.Desktop.Checks` (SemVer, 3.x parser); dry runs for both apps. **Not run for real**: no release repo yet, `nuzka-3` not pushed |
 | D2 | **Nuzka 4 as its own app**: own pack id, exe, data folder, port 3100, backend id, mutexes, icon, channels and release repo; Bring my events from Nuzka 3 with undo ("Nuzka 4: its own app, and the Nuzka 3 import" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/nuzka3-import.test.ts`; a local 4.0.0-beta.1 Setup built, **not yet installed by the user**; the release repo is **not created** (waits for the user) |
@@ -2259,3 +2260,56 @@ port 3918.
 **Not verified:** the look (the user's call); the real window, so the rail's keyboard order, Enter in Home's search
 and the mode switch while a screen is open were not clicked through; the Kanit Light weight is what WPF picked from
 the embedded files, not checked against the design.
+
+### Overlay studio (2026-12-27, UNRELEASED)
+
+The Overlay screen is now where the graphics are looked at, coloured and edited.
+
+**Pictures.** Every OBS graphic is shown as a picture of what it looks like now. One hidden WebView2 window,
+off-screen and owned by the main window, loads each page without its sounds (`OverlayUrls.WithoutSound` drops every
+`sfx` key) and takes a picture with `CapturePreviewAsync` (`Services/OverlayWeb.cs`, `PreviewCapture`). Pictures are
+taken only while the screen is shown, one graphic at a time, and again 1.2 s after any design change (theme, page
+colours, backgrounds, layout, fonts, skin, sizes). Graphics that need a 1440p page are taken at 2560x1440. Easy shows
+cards three to a row; Pro shows a table with a thumbnail, the OBS address (read only, not focusable, so the screen does
+not open scrolled to it), Copy address, Open and Edit. **Refresh pictures** takes them all again.
+
+**Editor inside the app.** A click opens the graphic's editor on top of the Overlay screen (`OverlayEditorView`), with
+"All graphics" to go back, the Easy/Pro switch and Open in browser. The address is the graphic's own with `sfx`
+removed and `edit=1&lang=..&mode=..` added (`OverlayUrls.Editor`, checked in `RovOverlay.Desktop.Checks`). The On air
+panel folds to its strip there, as on Live. Without the WebView2 runtime the editor opens in the browser instead and
+the screen says so.
+
+**WebView2.** `Microsoft.Web.WebView2` 1.0.4443.33 is the app's first NuGet package. One shared environment, with its
+user data in `AppSettings.WebView2Dir` (outside `current`, so updates do not wipe it) and audio muted; runs with
+`--port` use `%TEMP%\Nuzka4-WebView2-<port>` instead so tests never write next to the real app. Snapshot runs now
+take a mutex per port (`Nuzka4.Snapshot.<port>`) so test runs on different ports do not block each other.
+
+**Looks.** A look is the colour side of the design: the seven shared colours, every page's own colours
+(`broadcast.colours`) and the background style and palette. It is stored as an optional `look` block inside the
+draft theme file (`nuzka-draft-theme` v1), so a saved look is just a draft theme: the existing library, backups,
+export, import and restore all carry it, and older Nuzka ignores the block. `domain/look.ts` sanitises it (bad hex,
+unknown pages and keys dropped; only style and palette kept from the background). Built in: Nuzka Coral, Neon, School
+colours, Clean white, Nuzka classic (the old defaults). Built-in looks change colours only and leave every layout and
+size alone; they clear page colours and set every page's background to follow the theme, keeping each page's own
+on/off switch. A backup is taken first only when the current colours match no known look.
+
+- `GET /api/looks`: built-in looks and saved ones with three swatches each, and which one is current.
+- `POST /api/looks/:id/apply`: apply a built-in look (404 for anything else).
+- Saved looks use the existing `/api/draft-themes` routes; applying one now also applies its `look` block.
+- The screen: Save this look, Import a look, Export (Pro), delete a saved look (Pro, asks first).
+
+**Checked:** 570 backend tests (6 new in `tests/looks.test.ts`; the one failure, `import-v2` "points outside the v3
+folder", happens only in a worktree whose folder is not named `rov_overlay_v3`); `dotnet build` clean (0 warnings);
+snapshots of the Overlay screen in English and Thai, Easy and Pro, and after picking Neon, against a throwaway backend
+on port 3920. The pictures show the watermark for a non-supporter.
+
+**Not verified:** the editor inside the app in a real window (a snapshot cannot draw WebView2), WebView2 in an
+installed build, picking a look in OBS, hover motion, and Kanit in the new strings.
+
+**Open:**
+- **Result** and **Stats board** do not follow theme colours (`result.css` has fixed colours, `result.js` never reads
+  the theme; `overlay-analytics` is not in the themed list of `overlay-fonts.js`), so a look does not change them.
+- The installer does not yet ask for the WebView2 runtime (`vpk pack --framework webview2`); Windows 11 has it, and
+  without it the editor falls back to the browser and the pictures stay empty.
+- The Pro overlay editor still has its own theme library (`overlay-style-editor.js`); it saves to the same files.
+- Graphic names come from the OBS source list and are English in Thai too.
