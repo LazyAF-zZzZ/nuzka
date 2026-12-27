@@ -2607,9 +2607,11 @@ went back to "on". Snapshots of the Sound screen in English and Thai, Easy and P
 installing the next beta over an older one with the sound still there. Drag and drop onto the screen was not tried by
 hand (the code path is the same upload as Choose file).
 
+**Starter sounds (decided by the user, 2026-12-28):** Nuzka 4 keeps today's three game sounds in
+`public/sounds-builtin` as its "Nuzka sound", the same choice as Nuzka 3 (they come from the game, like the hero
+portraits). No CC0/CC-BY set and no licence file for now.
+
 **Open:**
-- Starter sounds: Nuzka 4 still plays the three game sounds in `public/sounds-builtin` for "Nuzka sound". Whether
-  Nuzka 4 keeps them or gets a CC0/CC-BY set with a recorded licence is the user's decision.
 - The checklist has no pictures yet, and its ticks are not saved; with obs-websocket (P5) the app sets and checks them.
 - Only the two draft graphics report; other graphics in OBS do not count for the Home ring.
 - "OBS is muting it" needs obs-websocket (P5).
