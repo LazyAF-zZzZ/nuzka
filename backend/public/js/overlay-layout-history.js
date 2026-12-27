@@ -29,7 +29,9 @@ window.RovLayout.editor.history = function (L) {
     function undo() {
         const step = undoStack.pop();
         if (!step) return;
-        if (step.multi) {
+        if (step.run) {
+            step.run();
+        } else if (step.multi) {
             step.multi.forEach((m) => change(m.key, m.entry, { remember: false }));
             applyAll();
         } else if (step.all) {
@@ -109,10 +111,13 @@ window.RovLayout.editor.history = function (L) {
         imageFile.value = '';
         imageFile.click();
     }
-    imageFile.addEventListener('change', async () => {
+    imageFile.addEventListener('change', () => {
         const file = imageFile.files && imageFile.files[0];
-        if (!file) return;
-        let key = imageTarget;
+        if (file) uploadImage(file, imageTarget);
+    });
+    // Also Easy mode's drag and drop. key null = a new picture. Resolves to the part's key, or null when it failed.
+    async function uploadImage(file, target) {
+        let key = target;
         if (!key) {
             // a deleted picture's file waits for Undo, so its name is not reused while Undo can still bring it back
             // (only while a free name is left: 20 pictures may exist at once however long the history is)
@@ -127,21 +132,28 @@ window.RovLayout.editor.history = function (L) {
         // taken before the upload: the server's stateUpdate echo can land before the reply and fill layout[key] already,
         // which made Undo of a new picture put the picture back instead of removing it
         const before = entryOf(key);
+        const post = (blob) => fetch(`/api/layout-image/${scene}/${key}${adding ? '?layer=front' : ''}`, {
+            method: 'POST', headers: { 'content-type': blob.type || 'application/octet-stream' }, body: blob
+        });
         try {
-            const res = await fetch(`/api/layout-image/${scene}/${key}${adding ? '?layer=front' : ''}`, {
-                method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file
-            });
+            // The upload overwrites the file, so the picture it replaces is kept here until the editor closes: Undo
+            // sends it back (P4: undo covers pictures too). A new picture's Undo removes the part, as before.
+            const old = !adding && before.im ? await fetch(`/images/layout/${scene}-${key}.${before.im.e}?v=${before.im.v}`).then((r) => (r.ok ? r.blob() : null)).catch(() => null) : null;
+            const res = await post(file);
             const body = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(body.error || res.statusText);
             if (adding) undoStack.push({ key, entry: before });
+            else if (old) undoStack.push({ run: async () => { await post(old).catch(() => null); change(key, before, { remember: false }); } });
             L.layout[key] = body.entry;
             applyAll();
             select(key);
             setStatus(T.saved, false);
+            return key;
         } catch (err) {
             setStatus(T.uploadFailed + /** @type {Error} */ (err).message, true);
+            return null;
         }
-    });
+    }
 
     // ------------------------------------------------------------ groups (editor side)
     //
@@ -187,5 +199,5 @@ window.RovLayout.editor.history = function (L) {
         applyAll();
     }
 
-    Object.assign(L, { send, change, undo, editText, replayEntrance, addText, deleteText, pickImage, setGroup, ungroup });
+    Object.assign(L, { send, change, undo, editText, replayEntrance, addText, deleteText, pickImage, uploadImage, setGroup, ungroup });
 };

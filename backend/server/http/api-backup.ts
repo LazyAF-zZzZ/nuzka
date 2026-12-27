@@ -19,6 +19,7 @@ import { backupDir, listBackups, restoreBackup, restoreFailure } from '../servic
 import { acceptDatabaseAsItIs, listRestorePoints } from '../services/data-safety';
 import { getState } from '../store/live-state';
 import { designOf } from '../domain/settings';
+import { restoreDesignSnapshot, takeDesignSnapshot } from '../services/design-snapshot';
 
 export function backupRoutes(): Router {
   const router = express.Router();
@@ -82,6 +83,23 @@ export function backupRoutes(): Router {
   // "Keep as it is" after the start check said the data shrank (all teams deleted on purpose).
   router.post('/api/backup/accept-shrink', requireControl, (_req, res) => {
     res.json({ ok: true, db: acceptDatabaseAsItIs() });
+  });
+
+  // The Easy editor's opening snapshot (services/design-snapshot.ts): taken when it opens, put back by Start over.
+  router.post('/api/design-snapshots', requireControl, (_req, res) => {
+    try {
+      res.json({ ok: true, id: takeDesignSnapshot() });
+    } catch (error) {
+      res.status(500).json({ error: `Could not keep a copy of the design: ${(error as Error).message}` });
+    }
+  });
+
+  router.post('/api/design-snapshots/:id/restore', requireControl, (req, res) => {
+    if (!restoreDesignSnapshot(String(req.params.id))) {
+      res.status(404).json({ error: 'That copy of the design is not there any more' });
+      return;
+    }
+    res.json({ ok: true });
   });
 
   router.post('/api/backup/restore', requireControl, bigJson, (req, res) => {

@@ -242,11 +242,11 @@ test('every broadcast page loads the style editor, just before the layout script
   }
 });
 
-// The editor half of overlay-layout.js lives in four files (B4). overlay-layout.js runs them by name, so a page
+// The editor half of overlay-layout.js lives in five files (B4; easy since P4). overlay-layout.js runs them by name, so a page
 // missing one opens ?edit=1 with a dead editor; loaded after it, the start-up finds nothing registered yet.
-const EDITOR_FILES = ['panel', 'history', 'guides', 'selection'];
+const EDITOR_FILES = ['panel', 'history', 'guides', 'selection', 'easy'];
 
-test('every broadcast page loads the four layout editor files after the style editor and before overlay-layout.js', () => {
+test('every broadcast page loads the five layout editor files after the style editor and before overlay-layout.js', () => {
   const { PAGES } = require('../server/http/pages') as typeof import('../server/http/pages');
   const publicDir = path.join(__dirname, '..', '..', 'public');
   const broadcast = Object.entries(PAGES).filter(([route]) => route.startsWith('/overlay') || route === '/result');

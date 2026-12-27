@@ -16,7 +16,7 @@
 //
 // Open the page with ?edit=1 (the app's Design screen does) for the editor. Without it the
 // page only applies the layout, and nothing here reacts to the mouse. The editor itself is in
-// overlay-layout-panel.js, -history.js, -guides.js and -selection.js, which every page loads
+// overlay-layout-panel.js, -history.js, -guides.js, -selection.js and -easy.js, which every page loads
 // before this file; they only register on window.RovLayout.editor until the start-up at the end
 // of this file runs them. This file stays the page's last script (tests/layout.test.ts).
 (function () {
@@ -447,7 +447,7 @@
 
     // ------------------------------------------------------------------ editor
     //
-    // The editor is in overlay-layout-panel.js, -history.js, -guides.js and -selection.js, which load before this file
+    // The editor is in overlay-layout-panel.js, -history.js, -guides.js, -selection.js and -easy.js, which load before this file
     // and only register themselves. They run here, in this order, sharing this context: the on-air parts they use
     // (layout and dragKey are reassigned here, so they are reached through accessors) and the editor's own state.
     /** @type {RovLayoutEditorContext} */
@@ -460,11 +460,13 @@
         set dragKey(value) { dragKey = value; },
         selected: null,        // key
         drag: null,
-        undoStack: []          // { key, entry } or { all: {...} } or { multi: [...] }
+        undoStack: [],         // { key, entry } or { all: {...} } or { multi: [...] } or { run } (Easy: colours, looks, pictures)
+        // Easy mode (Nuzka 4): the app passes its app-wide Easy/Pro setting as &mode=; a link without it opens Pro, as before
+        easy: params.get('mode') === 'easy'
     };
     // applyAll (above) calls this on every update while editing.
     function refreshPanel() { L.refreshPanel(); }
-    ['panel', 'history', 'guides', 'selection'].forEach((name) => window.RovLayout.editor[name](L));
+    ['panel', 'history', 'guides', 'selection', 'easy'].forEach((name) => window.RovLayout.editor[name](L));
 
     if (params.get('tab') === 'style') L.showTab('style');
     refreshPanel();

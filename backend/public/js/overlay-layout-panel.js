@@ -176,7 +176,10 @@ window.RovLayout.editor.panel = function (L) {
     // The editor's own chrome lives on <html>, outside <body>, so fitting the stage to
     // the window (a transform on <body>) does not shrink it.
     const PANEL_W = 400;
+    // Easy mode (overlay-layout-easy.js) draws its own panel in the same place and a hint bar above the picture
+    const TOP = L.easy ? 76 : 24;
     document.documentElement.classList.add('layout-editing');
+    document.documentElement.classList.toggle('layout-easy', L.easy);
     style.textContent += `
         html.layout-editing { overflow: hidden; background: #2b2f36
             repeating-conic-gradient(#30353d 0 25%, #2b2f36 0 50%) 0 0 / 32px 32px; }
@@ -427,10 +430,10 @@ window.RovLayout.editor.panel = function (L) {
         body.style.transform = '';
         const w = body.offsetWidth || 1920;
         const h = body.offsetHeight || 1080;
-        const room = { w: window.innerWidth - PANEL_W - 32, h: window.innerHeight - 48 };
+        const room = { w: window.innerWidth - PANEL_W - 32, h: window.innerHeight - TOP - 24 };
         const k = Math.min(room.w / w, room.h / h, 1);
         const ox = 16 + (room.w - w * k) / 2;
-        const oy = 24 + (room.h - h * k) / 2;
+        const oy = TOP + (room.h - h * k) / 2;
         body.style.transform = `translate(${ox}px, ${oy}px) scale(${k})`;
     }
     window.addEventListener('resize', fit);
@@ -707,6 +710,7 @@ window.RovLayout.editor.panel = function (L) {
             list.innerHTML = rows;
             list.dataset.html = rows;
         }
+        if (L.onRefresh) L.onRefresh();   // Easy mode's panel (overlay-layout-easy.js) follows every change too
     }
 
     const EYE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
