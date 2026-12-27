@@ -66,12 +66,12 @@ public static class Clip
 {
     // The clipboard is a shared resource another program can be holding open, in
     // which case SetText throws. That is a "try again" moment, not a crash.
-    public static void Copy(string text)
+    public static void Copy(string text, string? copied = null)
     {
         try
         {
             Clipboard.SetText(text);
-            Toasts.Info(Loc.T("Obs.Copied"));
+            Toasts.Info(copied ?? Loc.T("Obs.Copied"));
         }
         catch
         {

@@ -27,12 +27,38 @@ public sealed class GuideViewModel : ObservableObject, IClosablePage
     {
         _s = services;
         OpenWebCommand = new Core.RelayCommand(() => Browser.Open(services.Url("/guide")));
+        CopyDiagnosticsCommand = new Core.RelayCommand(CopyDiagnostics);
         Loc.Instance.Changed += Build;
         Load();
     }
 
     public ObservableCollection<GuideSection> Sections { get; } = new();
     public System.Windows.Input.ICommand OpenWebCommand { get; }
+    public System.Windows.Input.ICommand CopyDiagnosticsCommand { get; }
+
+    // For a help request: versions and the server's recent output, with the Windows user name and any supporter
+    // key taken out (DiagnosticsText.Redact). Read from the log file when there is one, so a crash before this
+    // start is in it too; a copy attached with --port has only the ring in memory.
+    private void CopyDiagnostics()
+    {
+        var backend = _s.Backend;
+        var info = backend.Info;
+        string[] facts =
+        [
+            $"App: Nuzka {AppVersion.Text}",
+            $"Windows: {Environment.OSVersion.Version} ({(Environment.Is64BitOperatingSystem ? "64" : "32")}-bit), .NET {Environment.Version}",
+            $"Language: {Loc.Instance.Language}",
+            $"Server: port {backend.Port}, {(backend.Attached ? "attached" : "started by the app")}, pid {info?.Pid.ToString() ?? "?"}",
+            $"Server data folder: {info?.DataDir ?? AppSettings.DataDir}",
+            $"Node: {backend.NodePath ?? "(not started by the app)"}",
+            $"Backend folder: {backend.BackendDir ?? "(not found)"}",
+        ];
+        var log = backend.LogFile?.Tail(400) is { Count: > 0 } lines ? lines : backend.RecentLog();
+        var startup = DiagnosticsText.Tail(System.IO.Path.Combine(AppSettings.Root, "startup-error.log"), 6000);
+        Clip.Copy(DiagnosticsText.Report(facts, log, startup,
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.UserName),
+            Loc.T("Guide.DiagnosticsCopied"));
+    }
     public bool IsEmpty => Sections.Count == 0;
     public string EmptyText => Loc.T("Guide.Missing");
 

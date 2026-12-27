@@ -159,6 +159,36 @@ interface RovBroadcastApi {
   leader(state: any, bestOf?: number): { key: string; team: any } | null;
 }
 
+// overlay-layout.js ส่งก้อนนี้ให้ไฟล์ตัวแก้ทั้งสี่ (panel → history → guides → selection) ตามลำดับ
+// layout กับ dragKey ถูกแทนค่าทั้งก้อนในไฟล์หลัก จึงอ่านเขียนผ่าน getter/setter ไม่ใช่สำเนา
+interface RovLayoutEditorContext {
+  body: HTMLElement;
+  scene: string;
+  th: boolean;
+  style: HTMLStyleElement;
+  parts(): HTMLElement[];
+  partByKey(key: string): HTMLElement | null;
+  depthOf(el: HTMLElement): number;
+  entryOf(key: string): any;
+  isDefault(entry: any): boolean;
+  applyPart(el: HTMLElement, entry: any, override?: any): void;
+  groupFx(key: string, override?: any): { dx: number; dy: number; k: number; h: boolean } | null;
+  groupOfKey(key: string): string | undefined;
+  stageHost(): HTMLElement | null;
+  hasLook(tx: any): boolean;
+  refreshText(): void;
+  applyAll(): void;
+  releaseClipped(): void;
+  layout: Record<string, any>;
+  dragKey: string | null;
+  /** key ของชิ้นที่เลือกอยู่ */
+  selected: string | null;
+  drag: any;
+  undoStack: any[];
+  /** ที่ไฟล์ตัวแก้ใส่ไว้ให้กัน เช่น T, $, refreshPanel, change, select */
+  [name: string]: any;
+}
+
 interface Window {
   RovClient: RovClientApi;
   RovI18n: RovI18nApi;
@@ -176,8 +206,12 @@ interface Window {
   /** public/js/lib/motion-core.js */
   MotionCore: any;
   HotkeyUtils: RovHotkeyUtilsApi;
-  /** overlay-layout.js: วัดขนาดโดยไม่นับชิ้นที่ถูกลากย้าย */
-  RovLayout?: { measuring: boolean; asDesigned<T>(fn: () => T): T };
+  /** overlay-layout.js: วัดขนาดโดยไม่นับชิ้นที่ถูกลากย้าย; editor: ไฟล์ตัวแก้ overlay-layout-*.js ลงชื่อไว้ให้ overlay-layout.js เรียก */
+  RovLayout?: {
+    measuring: boolean;
+    asDesigned<T>(fn: () => T): T;
+    editor?: Record<'panel' | 'history' | 'guides' | 'selection', (L: RovLayoutEditorContext) => void>;
+  };
   /** overlay-style-editor.js: แท็บ Style ของตัวแก้ layout */
   RovStyleEditor?: {
     mount(box: HTMLElement, ctx: { scene: string; th: boolean }): void;

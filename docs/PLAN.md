@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D6 | **Backend tidy**: the overlay editor split out of `overlay-layout.js` into four files, a rolling backend log, Help → Copy diagnostics with the user name and supporter key removed ("Backend tidy" at the end) | **built 2026-12-27, UNRELEASED**. 2 tests in `tests/layout.test.ts`, log and redaction checks in `RovOverlay.Desktop.Checks`; every overlay compared before and after on a throwaway backend. **Not yet looked at in OBS by the user** |
 | D5 | **Data QoL**: teams from a spreadsheet, a tournament sent to another PC (add or replace), heroes you add, a game's end time and each pick's lane ("Data QoL" at the end) | **built 2026-12-27, UNRELEASED**. 11 tests in `tests/data-qol.test.ts`; real-process checks on two throwaway backends; snapshots in both languages. **An added hero in OBS is not yet seen by the user** |
 | D4 | **Nuzka 4 shell**: icon rail, On air panel, Home tiles, Easy/Pro, coral theme and contrast fixes, Oxanium and Kanit, Hotkeys in Settings, `--mode` ("Nuzka 4 shell" at the end) | **built 2026-12-27, UNRELEASED**. 1 test (`/api/tournaments/:id/results`); snapshots in both languages and both modes; **the look is not yet judged by the user** |
 | D3 | **Release pipeline and update QoL**: `scripts/release.ps1` for both apps, `engines` 22.13, no update question on air, What's new, full-SemVer notices with `channel` ("Release pipeline and update QoL" at the end) | **built 2026-12-27, UNRELEASED**. 5 tests in `tests/release.test.ts`, `RovOverlay.Desktop.Checks` (SemVer, 3.x parser); dry runs for both apps. **Not run for real**: no release repo yet, `nuzka-3` not pushed |
@@ -2318,3 +2319,57 @@ with Ctrl+V, Open a CSV file, Choose picture, Save and Open dialogs); a picture 
 icon is the top square of the tall picture). Hero pictures are not in backups or tournament files yet: on a new PC,
 add the hero again (games keep its name). Stats does not show minutes per game or picks by lane yet: the data is
 recorded from now on, the charts come with the Stats screen.
+
+### Backend tidy (2026-12-27, UNRELEASED)
+
+A tidy, not a rewrite: nothing viewers see changes.
+
+**The overlay editor is in its own files.** `overlay-layout.js` keeps what runs on air (layout, groups, text styles,
+added text and pictures, `STAGES`, `depthOf`) and the start-up. The editor that `?edit=1` opens moved out, code
+unchanged, into four files every broadcast page loads just before `overlay-layout.js`:
+
+| File | Holds |
+|---|---|
+| `overlay-layout-panel.js` | strings (English and Thai), part names, the editor CSS and side panel, status line, fit to window, text controls, `refreshPanel`, tabs, the panel's clicks and inputs |
+| `overlay-layout-history.js` | `send`, `change`, Undo, text edits, add/delete text, pictures, groups |
+| `overlay-layout-guides.js` | smart guides and snapping for move and resize |
+| `overlay-layout-selection.js` | selecting, hover and selection boxes, drag, corner resize, the keyboard |
+
+Each file only registers itself (`window.RovLayout.editor.<name> = function (L) {...}`); nothing in it runs when the
+page loads. After `if (!editing) return;`, `overlay-layout.js` builds one shared context `L` and runs them in the
+order panel, history, guides, selection. `L` carries the on-air helpers, the editor's state (`selected`, `drag`,
+`undoStack`) and what each file adds for the others; `layout` and `dragKey` are reassigned in the main file, so `L`
+reaches them through a getter and setter. Inside the moved code the only edits are `layout`, `selected`, `drag`
+and `dragKey` written as `L.layout` and so on, and `?tab=style` now opens from the start-up. A file calls a
+function from a file that runs after it through a one-line forwarder (`const select = (...a) => L.select(...a)`).
+Types: `RovLayoutEditorContext` in `types/web.d.ts`. `window.RovLayout` is now merged into rather than replaced,
+since the editor files create it first; a page that bails out (no scene, no socket) deletes it again, so the
+boards never call a missing `asDesigned`. Tests: the four files load in order between the style editor and
+`overlay-layout.js` on every broadcast page, and each file does nothing at load but register.
+
+**Rolling log.** Every line the backend prints (plus the app's own "starting" and "server exited" lines, now with
+the Nuzka and Windows versions) goes to `%APPDATA%\Nuzka4\logs\backend.log` as well as the 400-line ring Settings
+shows. Past 256 KB the file becomes `backend.1.log` and a new one starts, so at most about 512 KB is kept. Writing
+is best effort and never throws. A copy started with `--port` writes no log (`Services/DiagnosticsText.cs`,
+`RollingLog`; `BackendHost.LogFile`).
+
+**Copy diagnostics** (Help, next to Open in browser): copies the app, Windows and .NET versions, the language, the
+server's port, pid and folders, the newest 400 log lines (the file when there is one, else the ring) and the end of
+`startup-error.log`. Before it reaches the clipboard, `DiagnosticsText.Redact` replaces the user's profile folder
+and any other `X:\Users\<name>` with `%USERPROFILE%`, the bare Windows user name (3 letters or more) with `<user>`,
+and anything from `RVS1-` to the end of its line with `RVS1-(removed)`, so no supporter key or part of one is
+copied. Nothing is sent anywhere. A clipboard copy rather than a zip, because a support message is usually pasted
+into a chat.
+
+**Checked:** 566 backend tests, 565 passing; the one failure, `import-v2.test.ts` "the v2-beside-v3 candidate", fails
+in any checkout not named `rov_overlay_v3` (a worktree), unrelated to this change. `typecheck:web` clean (26 pages),
+`npm run check` clean, `dotnet build` 0 warnings, `RovOverlay.Desktop.Checks` passes (9 redaction and 5 log checks
+added). All 14 overlay pages, on air and with `?edit=1`, compared before and after the split on a throwaway backend
+(port 3918) seeded with moved, hidden, restyled, reworded and grouped parts and an added text: the same parts in
+the same places, the same injected styles, the same editor panel, the watermark showing on every page, no console
+errors. The editor was driven through select, arrow nudges, H, Ctrl+Z, drag, corner resize, add, word and delete
+a text, new group and Undo, the Style tab, the X box, Reset and Esc on the draft overlay and the team list, with
+the same results before and after.
+
+**Not verified:** OBS itself (the user's call); the Copy diagnostics button in the real window (built, and its text
+assembly is covered by the checks, but not clicked); picture upload in the editor (not driven in the comparison).
