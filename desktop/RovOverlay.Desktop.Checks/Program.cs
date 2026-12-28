@@ -107,7 +107,7 @@ Check(OverlayUrls.WithoutSound("http://x/overlay-scene?scene=brb&sfx=1") == "htt
 Check(OverlayUrls.WithoutSound("http://x/o?sfx=1&scene=a&SFX=true#top") == "http://x/o?scene=a#top", "every sfx, any case, hash kept");
 Check(OverlayUrls.WithoutSound("http://x/overlay-team-card?side=red") == "http://x/overlay-team-card?side=red", "no sfx: unchanged");
 Check(OverlayUrls.WithoutSound("http://x/result?sfxx=1") == "http://x/result?sfxx=1", "only the sfx key itself");
-Check(OverlayUrls.WithSound("/overlay", null) == "/overlay?sfx=1", "sound graphic defaults to Overlay 1080p");
+Check(OverlayUrls.WithSound("/overlay", null) == "/overlay?sfx=1", "sound graphic defaults to Draft 1080p");
 Check(OverlayUrls.WithSound("/overlay-1440", "overlay") == "/overlay-1440", "only the chosen graphic carries sfx");
 Check(OverlayUrls.WithSound("/overlay-1440", "overlay-1440") == "/overlay-1440?sfx=1", "1440p chosen");
 Check(OverlayUrls.WithSound("/overlay-vs?x=1", "overlay") == "/overlay-vs?x=1", "other graphics never carry sfx");
@@ -130,6 +130,65 @@ Check(ObsActions.Route("http://localhost:3100/overlay/?sfx=1", 3100) == "/overla
 Check(ObsActions.Route("http://localhost:3000/overlay", 3100) is null, "obs: route, other port");
 await ObsChecks.RunAsync(Check);
 
+
+// --- P6: Ctrl+K ranking ------------------------------------------------------------------
+SearchHit Hit(string title) => new(title, "", () => { });
+var ranked = SearchMatch.Rank([Hit("Night Owls"), Hit("Teams"), Hit("Owls Academy"), Hit("Home")], "owls").Select(h => h.Title).ToList();
+Check(ranked.SequenceEqual(["Owls Academy", "Night Owls"]), "Ctrl+K: starts-with first, then contains, others dropped");
+Check(SearchMatch.Rank([Hit("A"), Hit("B")], "  ").Count() == 2, "Ctrl+K: an empty box lists everything");
+
+// --- P6: WCAG AA contrast of the theme's text and edge pairs (Theme/Theme.xaml) -------------------
+// Text needs 4.5:1; focus rings, input edges and chart marks need 3:1 (WCAG 1.4.3 and 1.4.11).
+var themePath = root is null ? null : Path.Combine(root, "desktop", "RovOverlay.Desktop", "Theme", "Theme.xaml");
+Check(themePath is not null && File.Exists(themePath), "Theme.xaml found");
+if (themePath is not null && File.Exists(themePath))
+{
+    var xaml = File.ReadAllText(themePath);
+    var colours = new Dictionary<string, string>();
+    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(xaml, "<Color x:Key=\"(\\w+)\">(#[0-9A-Fa-f]{6})</Color>"))
+        colours[m.Groups[1].Value] = m.Groups[2].Value;
+    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(xaml, "<SolidColorBrush x:Key=\"(\\w+)\" Color=\"(?:(#[0-9A-Fa-f]{6})|\\{StaticResource (\\w+)\\})\"/>"))
+        colours[m.Groups[1].Value] = m.Groups[2].Success ? m.Groups[2].Value : colours.GetValueOrDefault(m.Groups[3].Value, "");
+    double Lum(string hex)
+    {
+        double C(int i) { var c = Convert.ToInt32(hex.Substring(i, 2), 16) / 255.0; return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+        return 0.2126 * C(1) + 0.7152 * C(3) + 0.0722 * C(5);
+    }
+    double Ratio(string a, string b) { var (x, y) = (Lum(a), Lum(b)); return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05); }
+    void Pair(string fg, string bg, double min)
+    {
+        if (!colours.TryGetValue(fg, out var f) || !colours.TryGetValue(bg, out var b) || f == "" || b == "") { Check(false, $"contrast: {fg} or {bg} missing"); return; }
+        Check(Ratio(f, b) >= min, $"contrast {fg} on {bg}: {Ratio(f, b):0.00} < {min}");
+    }
+    string[] surfaces = ["BgBrush", "Surface0Brush", "Surface1Brush", "Surface2Brush", "Surface3Brush"];
+    foreach (var bg in surfaces)
+    {
+        Pair("TextBrush", bg, 4.5);
+        Pair("Muted2Brush", bg, 4.5);
+        Pair("MutedBrush", bg, 4.5);
+        Pair("TextBrush", bg, 3); // the focus ring
+    }
+    foreach (var bg in new[] { "BgBrush", "Surface0Brush", "Surface1Brush" })
+    {
+        Pair("AccentBrush", bg, 4.5);   // coral text: Put on air outline, links on hover
+        Pair("BlueBrush", bg, 4.5);     // BLUE side labels
+        Pair("RedBrush", bg, 4.5);      // RED side labels
+        Pair("InputBorderBrush", bg, 3); // a field's only edge
+        foreach (var chart in new[] { "ChartGreenBrush", "ChartMustardBrush", "ChartCoralBrush", "ChartNavyBrush" }) Pair(chart, bg, 3);
+    }
+    Pair("OnAccentBrush", "AccentBrush", 4.5);
+    Pair("OnBlueBrush", "BlueBrush", 4.5);
+    Pair("OnRedBrush", "RedBrush", 4.5);
+    Pair("OnDangerBrush", "DangerBrush", 4.5);
+    Pair("OnWarningBrush", "WarningBrush", 4.5);
+    Pair("AccentSoftTextBrush", "AccentSoftBrush", 4.5);
+    Pair("BlueSoftTextBrush", "BlueSoftBrush", 4.5);
+    Pair("RedSoftTextBrush", "RedSoftBrush", 4.5);
+    Pair("OkSoftTextBrush", "OkSoftBrush", 4.5);
+    Pair("WarningSoftTextBrush", "WarningSoftBrush", 4.5);
+    foreach (var chart in new[] { "ChartGreenBrush", "ChartMustardBrush", "ChartCoralBrush", "ChartNavyBrush" }) Pair("OnChartBrush", chart, 4.5);
+    Pair("OkBrush", "Surface1Brush", 3); // the connected dot
+}
 
 Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;

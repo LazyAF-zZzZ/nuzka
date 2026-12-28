@@ -5,7 +5,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" SizeToContent="Height" Width="640"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Segoe UI" FontSize="12.5" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="{DynamicResource FontLabel}" Foreground="{StaticResource TextBrush}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Border Margin="18" Padding="24,20,24,18" CornerRadius="8" BorderThickness="1"
             Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource BorderStrongBrush}"
@@ -28,7 +28,7 @@
             <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.6" Color="Black"/>
         </Border.Effect>
         <StackPanel>
-            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock x:Name="TitleText" FontSize="{DynamicResource FontSubheading}" FontWeight="SemiBold" TextWrapping="Wrap"/>
 
             <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Update.WhatsNew}" Margin="0,16,0,6"/>
             <Border Background="{StaticResource Surface1Brush}" BorderBrush="{StaticResource BorderBrush}"
@@ -45,7 +45,7 @@
                 <StackPanel x:Name="WarnPanel"/>
             </Border>
 
-            <TextBlock x:Name="LaterNote" Style="{StaticResource MutedText}" FontSize="11.5"
+            <TextBlock x:Name="LaterNote" Style="{StaticResource MutedText}" FontSize="{DynamicResource FontCaption}"
                        TextWrapping="Wrap" Margin="0,12,0,0"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">

@@ -13,9 +13,9 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding Label}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                        <TextBlock Text="{Binding Note}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
                                    Margin="0,2,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVis}}"/>
-                        <TextBlock Text="{Binding StatusText}" FontSize="11" Margin="0,2,0,0"
+                        <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource FontCaption}" Margin="0,2,0,0"
                                    Visibility="{Binding StatusText, Converter={StaticResource NullToVis}}">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -46,7 +46,7 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <TextBlock Text="{Binding KeyText}" TextAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="{Binding KeyText}" TextAlignment="Center" FontWeight="SemiBold" FontSize="{DynamicResource FontLabel}"/>
                     </Border>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -61,7 +61,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="22,18,22,24" MaxWidth="1000" HorizontalAlignment="Left">
+        <StackPanel Margin="{DynamicResource PagePadding}" MaxWidth="1000" HorizontalAlignment="Left">
             <TextBlock Style="{StaticResource PageTitle}" Text="{svc:T Nav.Hotkeys}"/>
 
             <!-- Hotkeys: the system-wide set, on by default and first on the page since 3.1.0.
@@ -72,7 +72,7 @@
                 <CheckBox DockPanel.Dock="Right" Content="{svc:T Hotkeys.GlobalEnabled}" IsChecked="{Binding GlobalEnabled}"
                           Margin="0,0,14,0"/>
                 <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Hotkeys.Global}" VerticalAlignment="Center"/>
-                <TextBlock Text="{svc:T Hotkeys.GlobalNote}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="{svc:T Hotkeys.GlobalNote}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}"
                            VerticalAlignment="Center" Margin="12,0,0,0"/>
             </DockPanel>
             <Border Style="{StaticResource Card}" Padding="16,4,16,10">
@@ -89,7 +89,7 @@
                             </Style>
                         </ItemsControl.Style>
                     </ItemsControl>
-                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hotkeys.GlobalHint}" FontSize="11.5" Margin="0,12,0,0"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hotkeys.GlobalHint}" FontSize="{DynamicResource FontCaption}" Margin="0,12,0,0"/>
                 </StackPanel>
             </Border>
 
@@ -98,13 +98,13 @@
                 <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Content="{svc:T Hotkeys.ResetAll}"
                         Command="{Binding ResetLocalCommand}"/>
                 <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Hotkeys.Local}" VerticalAlignment="Center"/>
-                <TextBlock Text="{svc:T Hotkeys.LocalNote}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                <TextBlock Text="{svc:T Hotkeys.LocalNote}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}"
                            VerticalAlignment="Center" Margin="12,0,0,0"/>
             </DockPanel>
             <Border Style="{StaticResource Card}" Padding="16,4,16,10">
                 <StackPanel>
                     <ItemsControl ItemsSource="{Binding Local}" ItemTemplate="{StaticResource HotkeyRowTemplate}" Focusable="False"/>
-                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hotkeys.LocalHint}" FontSize="11.5" Margin="0,12,0,0"/>
+                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hotkeys.LocalHint}" FontSize="{DynamicResource FontCaption}" Margin="0,12,0,0"/>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -53,6 +53,12 @@ public sealed record LiveHeroChip(string Hero, string ImageUrl, bool IsBlue, boo
 
 // Pick and ban statistics across games with a completed draft, filtered by tournament
 // and team. v2's /analytics, rebuilt.
+// One bar of Stats' "most picked" / "most banned" charts: Share is the count against the top hero's.
+public sealed record HeroBar(string Hero, int Count, double Share, string CountText)
+{
+    public string Spoken => $"{Hero}: {CountText}";
+}
+
 public sealed class AnalyticsViewModel : ObservableObject, IClosablePage
 {
     private readonly AppServices _s;
@@ -91,6 +97,18 @@ public sealed class AnalyticsViewModel : ObservableObject, IClosablePage
     public ObservableCollection<TeamChoice> Tournaments { get; } = new();
     public ObservableCollection<TeamChoice> Teams { get; } = new();
     public ObservableCollection<LiveHeroChip> LiveHeroes { get; } = new();
+    public ObservableCollection<HeroBar> TopPicked { get; } = new();
+    public ObservableCollection<HeroBar> TopBanned { get; } = new();
+
+    // The infographic at the top (P6): two donuts and two bar charts, each with its numbers in words for screen readers.
+    public double DecidedShare => _summary is { Games: > 0 } s ? (double)s.DecidedGames / s.Games : 0;
+    public string DecidedPercent => $"{Math.Round(DecidedShare * 100)}%";
+    public string DecidedOf => Loc.F("Stats.OfGames", _summary?.DecidedGames ?? 0, _summary?.Games ?? 0);
+    public string DecidedSpoken => $"{Loc.T("Stats.WithWinner")}: {DecidedOf}";
+    public double HeroesShare => _heroes.Count > 0 ? (double)(_summary?.HeroesSeen ?? 0) / _heroes.Count : 0;
+    public string HeroesPercent => $"{Math.Round(HeroesShare * 100)}%";
+    public string HeroesOf => Loc.F("Stats.OfHeroes", _summary?.HeroesSeen ?? 0, _heroes.Count);
+    public string HeroesSpoken => $"{Loc.T("Stats.HeroesUsed")}: {HeroesOf}";
 
     public TeamChoice? Tournament
     {
@@ -221,12 +239,28 @@ public sealed class AnalyticsViewModel : ObservableObject, IClosablePage
             Rows.Add(new HeroStatRow(stat, _s.Url($"/images/heroes-icons/{Uri.EscapeDataString(stat.Hero)}.png")));
         }
 
+        Fill(TopPicked, h => h.Picked);
+        Fill(TopBanned, h => h.Banned);
+
         foreach (var name in new[]
                  {
                      nameof(GamesText), nameof(HeroesSeenText), nameof(DecidedText), nameof(HasGames),
-                     nameof(AllDecided), nameof(IsEmpty), nameof(EmptyText), nameof(EmptyTitle)
+                     nameof(AllDecided), nameof(IsEmpty), nameof(EmptyText), nameof(EmptyTitle),
+                     nameof(DecidedShare), nameof(DecidedPercent), nameof(DecidedOf), nameof(DecidedSpoken),
+                     nameof(HeroesShare), nameof(HeroesPercent), nameof(HeroesOf), nameof(HeroesSpoken)
                  })
             OnPropertyChanged(name);
+    }
+
+    // The five heroes with the highest count (ties by name), for the bar charts. The search box does not narrow them.
+    private void Fill(ObservableCollection<HeroBar> bars, Func<HeroStat, int> count)
+    {
+        bars.Clear();
+        var top = _heroes.Where(h => count(h) > 0).OrderByDescending(count).ThenBy(h => h.Hero).Take(5).ToList();
+        var max = top.Count > 0 ? count(top[0]) : 1;
+        foreach (var h in top)
+            bars.Add(new HeroBar(h.Hero, count(h), (double)count(h) / max,
+                count(h) == 1 ? Loc.T("Stats.OneGame") : Loc.F("Stats.Games", count(h))));
     }
 
     // The draft in progress is shown on its own, never counted: while it is half done

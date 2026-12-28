@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:svc="clr-namespace:RovOverlay.Desktop.Services"
              xmlns:ctl="clr-namespace:RovOverlay.Desktop.Views.Controls">
-    <Grid Margin="22,18,22,18">
+    <Grid Margin="{DynamicResource PagePadding}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -15,21 +15,25 @@
 
         <!-- Header -->
         <DockPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding ToggleCreateCommand}">
+            <Button DockPanel.Dock="Right" Style="{StaticResource ShellPrimaryButton}" Command="{Binding ToggleCreateCommand}" VerticalAlignment="Top">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{DynamicResource FontCaption}" Margin="0,0,7,0"/>
                     <TextBlock Text="{svc:T Teams.New}"/>
                 </StackPanel>
             </Button>
-            <Button DockPanel.Dock="Right" Content="{svc:T Sheet.Button}" Command="{Binding ImportSheetCommand}" Margin="0,0,8,0"/>
-            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" Margin="0,0,6,0"
-                    Command="{Binding RefreshCommand}" ToolTip="{svc:T Common.Refresh}"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource ShellButton}" Content="{svc:T Sheet.Button}" Command="{Binding ImportSheetCommand}" Margin="0,0,8,0" VerticalAlignment="Top"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE72C;" Margin="0,0,6,0" VerticalAlignment="Top"
+                    Command="{Binding RefreshCommand}" ToolTip="{svc:T Common.Refresh}" AutomationProperties.Name="{svc:T Common.Refresh}"/>
+            <StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource PageTitle}" Text="{svc:T Teams.Title}"/>
                 <Border Style="{StaticResource Pill}" Margin="10,2,0,0"><TextBlock Style="{StaticResource PillText}" Text="{Binding CountText}"/></Border>
                 <Border Style="{StaticResource Pill}" Margin="6,2,0,0" Visibility="{Binding ShownText, Converter={StaticResource NullToVis}}">
                     <TextBlock Style="{StaticResource PillText}" Text="{Binding ShownText}"/>
                 </Border>
+            </StackPanel>
+            <TextBlock Style="{StaticResource ShellText}" Foreground="{StaticResource Muted2Brush}" Text="{svc:T Teams.EasyHint}"
+                       Margin="0,6,0,0" TextWrapping="Wrap" Visibility="{Binding DataContext.IsEasy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </DockPanel>
 
@@ -48,11 +52,12 @@
 
         <!-- Search and select-all -->
         <DockPanel Grid.Row="2" Margin="0,14,0,10">
-            <CheckBox DockPanel.Dock="Right" Content="{svc:T Teams.SelectAll}" IsChecked="{Binding SelectAllState, Mode=OneWay}"
+            <CheckBox DockPanel.Dock="Right" Content="{svc:T Teams.SelectAll}" Visibility="{Binding DataContext.IsPro, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" IsChecked="{Binding SelectAllState, Mode=OneWay}"
                       Command="{Binding ToggleAllCommand}"/>
-            <Grid Width="300" HorizontalAlignment="Left">
-                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="28,4,7,4" Tag="{svc:T Teams.Search}"/>
-                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Margin="10,0,0,0"
+            <Grid Width="340" HorizontalAlignment="Left">
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="28,4,7,4" Tag="{svc:T Teams.Search}"
+                         AutomationProperties.Name="{svc:T Teams.Search}"/>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="{DynamicResource FontLabel}" Margin="10,0,0,0"
                            Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Left" IsHitTestVisible="False"/>
             </Grid>
         </DockPanel>
@@ -69,24 +74,60 @@
         </Border>
 
         <!-- The registry -->
-        <Border Grid.Row="4" Style="{StaticResource Card}">
+        <Border Grid.Row="4">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding DataContext.IsEasy, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
-                <ListBox Style="{StaticResource RowList}" ItemContainerStyle="{StaticResource RowItem}" ItemsSource="{Binding View}">
+                <!-- Easy: a card per team (logo, name, tag, players, record); a click opens the team -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding DataContext.IsEasy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding View}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource TileButton}" Width="220" Margin="{DynamicResource TileGutter}"
+                                        Command="{Binding ProfileCommand}" AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <ctl:TeamLogoView Width="{DynamicResource BadgeSize}" Height="{DynamicResource BadgeSize}" HorizontalAlignment="Center"/>
+                                        <TextBlock Style="{StaticResource ShellSubheading}" Text="{Binding Name}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                                        <TextBlock Style="{StaticResource ShellCaption}" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                            <Run Text="{Binding PlayersText, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <Border Style="{StaticResource ShellChip}" HorizontalAlignment="Center" Margin="0,8,0,0"
+                                                Visibility="{Binding HasRecord, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Style="{StaticResource PillText}" Text="{Binding RecordText}"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <ListBox Style="{StaticResource RowList}" ItemContainerStyle="{StaticResource RowItem}" ItemsSource="{Binding View}" Visibility="{Binding DataContext.IsPro, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Height="50" Margin="14,0,10,0" Background="Transparent">
+                            <Grid MinHeight="46" Margin="14,4,10,4" Background="Transparent">
                                 <Grid.InputBindings>
                                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ProfileCommand}"/>
                                 </Grid.InputBindings>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="28"/>
-                                    <ColumnDefinition Width="40"/>
+                                    <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding IsSelected}"/>
-                                <ctl:TeamLogoView Grid.Column="1" Width="32" Height="32" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                                <StackPanel Grid.Column="2" Margin="4,0,12,0" VerticalAlignment="Center">
+                                <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}"/>
+                                <ctl:TeamLogoView Grid.Column="1" Width="{DynamicResource BadgeSize}" Height="{DynamicResource BadgeSize}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="2" Margin="10,0,12,0" VerticalAlignment="Center">
                                     <Button Style="{StaticResource LinkButton}" Command="{Binding ProfileCommand}">
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                     </Button>
@@ -116,7 +157,7 @@
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Style="{StaticResource GhostButton}" Content="{svc:T Common.Profile}" Command="{Binding ProfileCommand}" Padding="10,0"/>
                                     <Button Style="{StaticResource DangerIconButton}" Content="&#xE74D;" Command="{Binding DeleteCommand}"
-                                            ToolTip="{svc:T Common.Delete}"/>
+                                            ToolTip="{svc:T Common.Delete}" AutomationProperties.Name="{svc:T Common.Delete}"/>
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
@@ -130,7 +171,7 @@
             </Grid>
         </Border>
 
-        <TextBlock Grid.Row="5" Style="{StaticResource MutedText}" Text="{svc:T Teams.Foot}" FontSize="11.5" Margin="0,10,0,0"
+        <TextBlock Grid.Row="5" Style="{StaticResource MutedText}" Text="{svc:T Teams.Foot}" FontSize="{DynamicResource FontCaption}" Margin="0,10,0,0"
                    Foreground="{StaticResource MutedBrush}"/>
     </Grid>
 </UserControl>

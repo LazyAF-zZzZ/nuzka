@@ -24,7 +24,7 @@
             </StackPanel>
             <Button Grid.Column="4" VerticalAlignment="Bottom" Command="{Binding ChooseLogoCommand}">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="12" Margin="0,0,7,0"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                     <TextBlock Text="{Binding LogoText}"/>
                 </StackPanel>
             </Button>

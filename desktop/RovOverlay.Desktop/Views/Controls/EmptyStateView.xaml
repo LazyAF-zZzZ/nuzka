@@ -8,7 +8,7 @@
     <StackPanel MaxWidth="400">
         <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
                 Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1">
-            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph, ElementName=Root}" FontSize="22"
+            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph, ElementName=Root}" FontSize="{DynamicResource FontHeading}"
                        Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"/>
         </Border>
         <TextBlock Text="{Binding Title, ElementName=Root}" Margin="0,16,0,0" HorizontalAlignment="Center" TextAlignment="Center"
@@ -29,7 +29,7 @@
         <Button Style="{StaticResource PrimaryButton}" Margin="0,18,0,0" HorizontalAlignment="Center" MinWidth="140"
                 Command="{Binding ActionCommand, ElementName=Root}" Visibility="{Binding ActionCommand, ElementName=Root, Converter={StaticResource NullToVis}}">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{DynamicResource FontCaption}" Margin="0,0,7,0"/>
                 <TextBlock Text="{Binding ActionText, ElementName=Root}"/>
             </StackPanel>
         </Button>

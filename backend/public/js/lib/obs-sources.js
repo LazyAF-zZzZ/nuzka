@@ -25,8 +25,8 @@
   //
   // result กับ team list ไม่มี เพราะสองหน้านั้นไม่ได้โหลดตัวเล่นเสียงอยู่แล้ว
   const SOURCES = [
-    { name: 'Overlay 1080p', path: '/overlay', size: '1920 x 1080', sfx: true },
-    { name: 'Overlay 1440p', path: '/overlay-1440', size: '2560 x 1440', sfx: true },
+    { name: 'Draft 1080p', path: '/overlay', size: '1920 x 1080', sfx: true },
+    { name: 'Draft 1440p', path: '/overlay-1440', size: '2560 x 1440', sfx: true },
     { name: 'Result', path: '/result', size: 'matches overlay size' },
     // ดราฟต์ของรอบก่อนหน้า หนึ่งแถว หนึ่ง browser source
     // ไม่มี ?sfx=1 เพราะหน้านี้ไม่ได้โหลดตัวเล่นเสียง เหมือน result กับ team list
@@ -153,7 +153,7 @@
     //
     // สองทางที่เปิดได้ ทั้งคู่เปิดหน้าเดียวกัน:
     //   ปุ่ม เปิด/OPEN ในแถว Overlay ของรายการนี้
-    //   เมนู ROV Tool > Overlay 1080p (ดู openToolWindow ใน electron-main.js)
+    //   เมนู ROV Tool > Draft 1080p (ดู openToolWindow ใน electron-main.js)
     //
     // วางคำเตือนไว้เหนือรายการ เพราะปุ่มที่ต้องกดอยู่ในรายการนี้เอง
     // คนที่กำลังก๊อป URL อยู่ตรงนี้ คือคนที่ต้องรู้เรื่องนี้พอดี
@@ -163,7 +163,7 @@
     const warning = document.createElement('div');
     warning.className = 'src-warning';
     warning.textContent = t(
-      'Sound needs the overlay page open. Press OPEN on Overlay 1080p (or 1440p) and '
+      'Sound needs the overlay page open. Press OPEN on Draft 1080p (or 1440p) and '
       + 'leave that window open - or use the ROV Tool menu. Closing it stops the sound.'
     );
     container.appendChild(warning);

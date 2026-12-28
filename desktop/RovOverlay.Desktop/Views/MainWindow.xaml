@@ -6,8 +6,13 @@
         Title="Nuzka 4" Width="1360" Height="840" MinWidth="1040" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
-        FontFamily="Segoe UI" FontSize="12.5" UseLayoutRounding="True"
+        FontFamily="{StaticResource BodyFont}" FontSize="{DynamicResource FontBody}" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
+
+    <!-- Ctrl+K: search screens, teams and tournaments (Pro; SearchViewModel ignores it in Easy) -->
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Ctrl" Key="K" Command="{Binding Search.OpenCommand}"/>
+    </Window.InputBindings>
 
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="38" ResizeBorderThickness="6" GlassFrameThickness="0"
@@ -34,7 +39,8 @@
             </Grid.RowDefinitions>
 
             <!-- ========== Title bar ========== -->
-            <Border Background="{StaticResource Surface0Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Border Background="{StaticResource Surface0Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                    TextElement.FontSize="12.5">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -266,6 +272,8 @@
                 <!-- The icon rail, in the order of the work; Help, Support and Settings at the foot, then Easy/Pro. -->
                 <Border Width="{DynamicResource RailWidth}" Background="{StaticResource Surface0Brush}"
                         BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+                    <!-- Scrolls (bar hidden) only when the items no longer fit: 150 % text on a short window. -->
+                    <ScrollViewer VerticalScrollBarVisibility="Hidden" Focusable="False">
                     <DockPanel Margin="{DynamicResource RailPadding}" KeyboardNavigation.DirectionalNavigation="Contained">
                         <Image DockPanel.Dock="Top" Source="pack://application:,,,/Assets/nuzka-icon.png"
                                Width="{DynamicResource RailLogoSize}" Height="{DynamicResource RailLogoSize}" Margin="0,0,0,16"
@@ -301,6 +309,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </DockPanel>
+                    </ScrollViewer>
                 </Border>
 
                 <!-- On air, at the right of every screen. On Live it folds to a strip that opens it. -->
@@ -415,10 +424,58 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <!-- Ctrl+K search (Pro): a card on a scrim over the page; Esc or a click outside closes it -->
+                <Grid Grid.ColumnSpan="3" DataContext="{Binding Search}"
+                      Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}">
+                    <Border Background="{StaticResource ScrimBrush}">
+                        <Border.InputBindings>
+                            <MouseBinding Gesture="LeftClick" Command="{Binding CloseCommand}"/>
+                        </Border.InputBindings>
+                    </Border>
+                    <Border Style="{StaticResource ShellCard}" Width="560" VerticalAlignment="Top" Margin="0,60,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <TextBox x:Name="SearchBox" Style="{StaticResource ShellTextBox}" Padding="34,0,12,0"
+                                         Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" Tag="{svc:T Search.Placeholder}"
+                                         AutomationProperties.Name="{svc:T Search.Placeholder}">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Enter" Command="{Binding GoCommand}"/>
+                                        <KeyBinding Key="Escape" Command="{Binding CloseCommand}"/>
+                                        <KeyBinding Key="Down" Command="{Binding MoveCommand}" CommandParameter="1"/>
+                                        <KeyBinding Key="Up" Command="{Binding MoveCommand}" CommandParameter="-1"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                                <Viewbox Width="16" Height="16" HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False">
+                                    <Path Style="{StaticResource IconPath}" Data="{StaticResource IconSearch}" Stroke="{StaticResource MutedBrush}"/>
+                                </Viewbox>
+                            </Grid>
+                            <ListBox Style="{StaticResource RowList}" ItemContainerStyle="{StaticResource RowItem}" Margin="0,8,0,0" MaxHeight="420"
+                                     ItemsSource="{Binding Hits}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{svc:T Search.Placeholder}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="10,0" MinHeight="34" Background="Transparent" AutomationProperties.Name="{Binding Title}">
+                                            <DockPanel.InputBindings>
+                                                <MouseBinding Gesture="LeftClick" CommandParameter="{Binding}"
+                                                              Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"/>
+                                            </DockPanel.InputBindings>
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource ShellCaption}" Text="{Binding Kind}" VerticalAlignment="Center"/>
+                                            <TextBlock Style="{StaticResource ShellText}" Text="{Binding Title}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Search.None}" Margin="10,8"
+                                       Visibility="{Binding NoHits, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Search.Keys}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
 
             <!-- ========== Status bar ========== -->
-            <Border Grid.Row="2" Background="{StaticResource Surface0Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Border Grid.Row="2" Background="{StaticResource Surface0Brush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                    TextElement.FontSize="12">
                 <DockPanel Margin="12,0" LastChildFill="False" TextElement.FontSize="11.5">
                     <Ellipse Width="7" Height="7" VerticalAlignment="Center">
                         <Ellipse.Style>

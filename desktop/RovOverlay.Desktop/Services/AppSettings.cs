@@ -38,6 +38,9 @@ public sealed class AppSettings
     [JsonIgnore]
     public string EffectiveMode => Mode ?? (ImportedFromNuzka3 ? UiMode.Pro : UiMode.Easy);
 
+    // Text size in percent: 100, 125 or 150 (Settings).
+    public int TextSize { get; set; } = 100;
+
     // Messages from the maker the operator has already read, so they stay gone.
     public List<string> DismissedNotices { get; set; } = new();
 

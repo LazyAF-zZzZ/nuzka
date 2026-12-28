@@ -4,7 +4,7 @@
              xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
     <!-- Settings, with Hotkeys as its second tab. Each tab is the 3.x screen as it was. -->
     <DockPanel>
-        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,6,14,0">
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Margin="{DynamicResource LiveTabsMargin}">
             <StackPanel Orientation="Horizontal">
                 <RadioButton Style="{StaticResource TabUnderline}" GroupName="settingsTab" Content="{svc:T Settings.TabGeneral}"
                              IsChecked="{Binding Tab, Converter={StaticResource EqualsToBool}, ConverterParameter=general}"/>

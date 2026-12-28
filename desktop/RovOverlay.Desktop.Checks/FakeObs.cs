@@ -186,12 +186,12 @@ static class ObsChecks
         var soundUrl = $"http://localhost:{port}/overlay?sfx=1";
         ObsGraphic[] graphics =
         [
-            new(ObsActions.NamePrefix + "Overlay 1080p", soundUrl, 1920, 1080, true),
+            new(ObsActions.NamePrefix + "Draft 1080p", soundUrl, 1920, 1080, true),
             new(ObsActions.NamePrefix + "Scoreboard", $"http://localhost:{port}/overlay-scoreboard", 1920, 1080, false)
         ];
         var first = await ObsActions.AddAllAsync(client, graphics, soundUrl);
         check(first == (2, 0) && obs.Scenes.Contains(ObsActions.SceneName), $"obs: add all made the screen and two graphics ({first})");
-        var draft = obs.Inputs[ObsActions.NamePrefix + "Overlay 1080p"];
+        var draft = obs.Inputs[ObsActions.NamePrefix + "Draft 1080p"];
         check(draft["width"]!.GetValue<int>() == 1920 && draft["reroute_audio"]!.GetValue<bool>() && !draft["shutdown"]!.GetValue<bool>(),
             "obs: the sound graphic gets its size, Control audio via OBS on, Shutdown when not visible off");
         check(!obs.Inputs[ObsActions.NamePrefix + "Scoreboard"]["reroute_audio"]!.GetValue<bool>(), "obs: other graphics have no audio");

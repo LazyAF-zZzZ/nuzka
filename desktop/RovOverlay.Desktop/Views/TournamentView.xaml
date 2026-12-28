@@ -12,7 +12,7 @@
             <Setter Property="HorizontalAlignment" Value="Right"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontLabel}"/>
         </Style>
     </UserControl.Resources>
 
@@ -28,7 +28,7 @@
         </Border>
 
         <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding NotFound, Converter={StaticResource BoolToVisInv}}">
-            <Grid Margin="22,14,22,24">
+            <Grid Margin="{DynamicResource PagePadding}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -39,12 +39,12 @@
                     <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Padding="6,0" Margin="-6,0,0,4"
                             Command="{Binding BackCommand}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="11" Margin="0,0,6,0"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="{DynamicResource FontCaption}" Margin="0,0,6,0"/>
                             <TextBlock Text="{svc:T Common.Back}"/>
                         </StackPanel>
                     </Button>
                     <WrapPanel>
-                        <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <Border CornerRadius="9" Padding="8,1,8,2" Margin="0,0,6,0" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
@@ -56,7 +56,7 @@
                                     </Style.Triggers>
                                 </Style>
                             </Border.Style>
-                            <TextBlock Text="{Binding StatusText}" FontSize="11">
+                            <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource FontCaption}">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{StaticResource Muted2Brush}"/>
@@ -74,7 +74,7 @@
                         <Button Style="{StaticResource GhostButton}" Margin="10,0,0,0" Padding="8,0" VerticalAlignment="Center"
                                 Command="{Binding SendFileCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE724;" FontSize="11" Margin="0,0,6,0"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE724;" FontSize="{DynamicResource FontCaption}" Margin="0,0,6,0"/>
                                 <TextBlock Text="{svc:T TourFile.Send}"/>
                             </StackPanel>
                         </Button>
@@ -93,12 +93,12 @@
                     <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                         <StackPanel>
                             <DockPanel Style="{StaticResource CardHead}">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleTeamsCommand}"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleTeamsCommand}" AutomationProperties.Name="{svc:T Tour.Teams}"
                                         Content="{Binding TeamsOpen, Converter={StaticResource FoldGlyph}}"/>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                                <Button DockPanel.Dock="Right" Margin="0,0,8,0"
                                         Command="{Binding ToggleAddCommand}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="{DynamicResource FontCaption}" Margin="0,0,7,0"/>
                                         <TextBlock Text="{svc:T Tour.AddTeam}"/>
                                     </StackPanel>
                                 </Button>
@@ -132,7 +132,7 @@
                                             <ComboBox ItemsSource="{Binding Available}" SelectedItem="{Binding Pick}" DisplayMemberPath="Label"
                                                       IsEnabled="{Binding HasAvailable}"/>
                                         </DockPanel>
-                                        <TextBlock Text="{Binding PickerEmptyText}" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"
+                                        <TextBlock Text="{Binding PickerEmptyText}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"
                                                    Visibility="{Binding HasAvailable, Converter={StaticResource BoolToVisInv}}"/>
 
                                         <Rectangle Height="1" Fill="{StaticResource BorderBrush}" Margin="0,14"/>
@@ -152,13 +152,13 @@
                                         <DataTemplate>
                                             <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
                                                 <StackPanel>
-                                                    <Grid Height="50" Margin="14,0,10,0">
+                                                    <Grid MinHeight="46" Margin="14,4,10,4">
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="34"/>
+                                                            <ColumnDefinition Width="Auto"/>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <ctl:TeamLogoView Width="32" Height="32" VerticalAlignment="Center"/>
+                                                        <ctl:TeamLogoView Width="{DynamicResource BadgeSize}" Height="{DynamicResource BadgeSize}" MaxWidth="44" MaxHeight="44" VerticalAlignment="Center"/>
                                                         <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -227,9 +227,8 @@
                                                 <Border Background="{StaticResource Surface1Brush}" BorderBrush="{StaticResource BorderBrush}"
                                                         BorderThickness="1" CornerRadius="5" Padding="10,5" Margin="0,0,0,6">
                                                     <DockPanel>
-                                                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}"
-                                                                Content="&#xE768;" FontFamily="{StaticResource IconFont}"
-                                                                Width="28" Height="28" FontSize="12" Padding="0" Margin="8,0,0,0"
+                                                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Foreground="{StaticResource AccentBrush}" BorderBrush="{StaticResource AccentBrush}"
+                                                                Content="&#xE768;" Margin="8,0,0,0" AutomationProperties.Name="{svc:T Home.ReadyTip}"
                                                                 Command="{Binding PlayCommand}" ToolTip="{svc:T Bracket.OnAirTip}"/>
                                                         <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
                                                                    TextTrimming="CharacterEllipsis"/>
@@ -243,7 +242,7 @@
                                 <WrapPanel>
                                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenBracketCommand}" Margin="0,0,8,0">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="12" Margin="0,0,7,0"/>
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                                             <TextBlock Text="{svc:T Tour.OpenBracket}"/>
                                         </StackPanel>
                                     </Button>
@@ -272,10 +271,10 @@
                                         <DataTemplate>
                                             <StackPanel Margin="0,14,0,0">
                                                 <DockPanel Margin="0,0,0,6">
-                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RemainingText}" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RemainingText}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}"/>
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
                                                 </DockPanel>
-                                                <Grid Margin="6,0" TextElement.Foreground="{StaticResource MutedBrush}" TextElement.FontSize="11">
+                                                <Grid Margin="6,0" TextElement.Foreground="{StaticResource MutedBrush}" TextElement.FontSize="{DynamicResource FontCaption}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="30"/>
                                                         <ColumnDefinition Width="*"/>
@@ -318,7 +317,7 @@
                                                                         <ColumnDefinition Width="38"/>
                                                                     </Grid.ColumnDefinitions>
                                                                     <TextBlock Text="{Binding RankText}" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"
-                                                                               FontFamily="{StaticResource MonoFont}" FontSize="12"/>
+                                                                               FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontLabel}"/>
                                                                     <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                                     <TextBlock Grid.Column="2" Style="{StaticResource StandCell}" Text="{Binding Played}"/>
                                                                     <TextBlock Grid.Column="3" Style="{StaticResource StandCell}" Text="{Binding Won}"/>
@@ -334,7 +333,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Tour.TiedHint}" FontSize="11" Margin="0,10,0,0"
+                                <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Tour.TiedHint}" FontSize="{DynamicResource FontCaption}" Margin="0,10,0,0"
                                            Visibility="{Binding AnyTied, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </Border>
@@ -343,7 +342,7 @@
                         <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                             <StackPanel>
                                 <DockPanel Style="{StaticResource CardHead}">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleDetailsCommand}"
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleDetailsCommand}" AutomationProperties.Name="{svc:T Tour.Details}"
                                             Content="{Binding DetailsOpen, Converter={StaticResource FoldGlyph}}"/>
                                     <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Tour.Details}" VerticalAlignment="Center"/>
                                 </DockPanel>
@@ -366,7 +365,7 @@
                                                       SelectedValue="{Binding FBestOf}"/>
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock Text="{Binding FormatHint}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap">
+                                    <TextBlock Text="{Binding FormatHint}" FontSize="{DynamicResource FontCaption}" Margin="0,4,0,0" TextWrapping="Wrap">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
@@ -398,12 +397,12 @@
                         <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                             <StackPanel>
                                 <DockPanel Style="{StaticResource CardHead}">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleObsCommand}"
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding ToggleObsCommand}" AutomationProperties.Name="{svc:T Tour.ObsSources}"
                                             Content="{Binding ObsOpen, Converter={StaticResource FoldGlyph}}"/>
                                     <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Tour.ObsSources}" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <StackPanel Margin="14,0,14,14" Visibility="{Binding ObsOpen, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Tour.ObsHint}" FontSize="11.5" Margin="0,0,0,8"/>
+                                    <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Tour.ObsHint}" FontSize="{DynamicResource FontCaption}" Margin="0,0,0,8"/>
                                     <ItemsControl ItemsSource="{Binding ObsSources}" Focusable="False">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -415,7 +414,7 @@
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                                     <TextBox Grid.Column="1" Text="{Binding Url, Mode=OneWay}" IsReadOnly="True" Margin="6,0"
-                                                             FontFamily="{StaticResource MonoFont}" FontSize="11"/>
+                                                             FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontCaption}"/>
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                                                         <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" Command="{Binding CopyCommand}" ToolTip="{svc:T Common.Copy}"/>
                                                         <Button Style="{StaticResource IconButton}" Content="&#xE8A7;" Command="{Binding OpenCommand}" ToolTip="{svc:T Common.OpenBrowser}"/>

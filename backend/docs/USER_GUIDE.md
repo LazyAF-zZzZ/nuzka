@@ -1,9 +1,9 @@
 # Nuzka — User Guide / คู่มือการใช้งาน
 
-This same guide is inside the app: open it from **GUIDE** in the top bar, or go to
-`http://127.0.0.1:3100/guide` — that copy has a language switch and works offline.
-คู่มือชุดเดียวกันนี้อยู่ในโปรแกรมด้วย กดที่ **GUIDE** บนแถบด้านบน หรือเปิด
-`http://127.0.0.1:3100/guide` มีปุ่มสลับภาษาและใช้งานแบบออฟไลน์ได้
+This same guide is inside the app: press **Help** on the left rail. **Open in browser** there shows it as a web page
+(`http://127.0.0.1:3100/guide`), which works offline too.
+คู่มือชุดเดียวกันนี้อยู่ในโปรแกรมด้วย กด **ช่วยเหลือ** ที่แถบซ้าย ปุ่ม **เปิดในเบราว์เซอร์** ตรงนั้นเปิดเป็นหน้าเว็บ
+(`http://127.0.0.1:3100/guide`) ใช้แบบออฟไลน์ได้เหมือนกัน
 
 English first, Thai below it in every section.
 แต่ละหัวข้อมีภาษาอังกฤษก่อน แล้วตามด้วยภาษาไทย
@@ -17,54 +17,67 @@ Everything runs on your own computer. No account, no internet needed.
 
 **EN**
 
-1. Double-click **START_APP.cmd**
-2. Wait for the window to open. Leave it open while you stream.
+1. Open **Nuzka 4** from the Start menu.
+2. Leave it open while you stream: closing it takes the graphics off OBS.
 
-The pages you will use are on the top bar: **HOME · TEAMS · ANALYTICS · CONTROL · HOTKEYS**
+The rail on the left, in work order: **Home · Event · Teams · Overlay · Live · Stats**.
+At its foot: **Help · Support · Settings**, and the **Easy / Pro** switch.
+
+- **Easy** (the default): bigger and simpler.
+- **Pro**: fits more on screen and adds the expert tools. **Ctrl + K** opens a search box: type a screen, team or tournament name to jump there.
+
+The **On air** panel on the right shows what is on air, the next match with **Put on air**, and the matches **Coming up**.
+
+**Home** shows how far your setup is: **Event made → Two or more teams → Look picked → Graphics in OBS**.
+Just looking? **Try with demo teams** makes a demo event; **Remove demo** takes it away. Your own events and teams stay.
 
 **TH**
 
-1. ดับเบิลคลิก **START_APP.cmd**
-2. รอจนหน้าต่างเปิดขึ้นมา แล้วเปิดทิ้งไว้ตลอดเวลาที่ไลฟ์
+1. เปิด **Nuzka 4** จากเมนู Start
+2. เปิดทิ้งไว้ตลอดเวลาที่ไลฟ์ ถ้าปิดโปรแกรม กราฟิกใน OBS จะหายไป
 
-หน้าที่ใช้บ่อยอยู่บนแถบด้านบน: **HOME · TEAMS · ANALYTICS · CONTROL · HOTKEYS**
+แถบซ้ายเรียงตามลำดับงาน: **หน้าแรก · การแข่ง · ทีม · Overlay · ไลฟ์ · สถิติ**
+ด้านล่างสุด: **ช่วยเหลือ · สนับสนุน · ตั้งค่า** และสวิตช์ **ง่าย / โปร**
+
+- **ง่าย** (ค่าเริ่มต้น): ตัวใหญ่ ใช้ง่าย
+- **โปร**: เห็นได้มากกว่าในจอเดียว และมีเครื่องมือสำหรับคนคล่องแล้ว กด **Ctrl + K** เพื่อค้นหา พิมพ์ชื่อจอ ทีม หรือทัวร์นาเมนต์ แล้วกระโดดไปที่นั่นเลย
+
+แผง **ออนแอร์** ด้านขวาบอกว่าอะไรกำลังออนแอร์ แมตช์ต่อไปพร้อมปุ่ม **ขึ้นออนแอร์** และ **แมตช์ถัดไป** ที่รออยู่
+
+**หน้าแรก** บอกว่าเตรียมงานไปถึงไหนแล้ว: **สร้างการแข่งแล้ว → มีทีม 2 ทีมขึ้นไป → เลือกหน้าตาแล้ว → กราฟิกอยู่ใน OBS**
+แค่อยากลองดู? กด **ลองด้วยทีมตัวอย่าง** จะได้งานตัวอย่าง กด **ลบงานตัวอย่าง** เพื่อเอาออก การแข่งและทีมของคุณเองยังอยู่ครบ
 
 ---
 
-## 2. Put the overlay into OBS / เอา overlay ใส่ OBS
+## 2. Put the graphics into OBS / เอากราฟิกใส่ OBS
 
 **EN**
 
-1. Go to **CONTROL**, scroll to **OBS browser sources**
-2. Click **COPY URL** on *Overlay 1080p* (use *1440p* if your canvas is 2560×1440)
-3. In OBS: **+ → Browser** → paste the URL → Width `1920`, Height `1080`
-4. Tick **Control audio via OBS** so viewers can hear the sound effects
-5. Leave **Shutdown source when not visible** unticked, so the overlay keeps running
-6. Do the same for *Result* if you want the winner screen
-7. *Standings*, *Team list*, *Stats board*, *Head to head*, *Team picks & bans* and the two
-   *Team card* sources are copied the same way. Tick
-   **Refresh browser when scene becomes active** on all of these, so they animate in and
-   show current numbers every time you cut to them
-8. *Previous picks & bans* shows the drafts of the earlier games of the series, picks and
-   bans together on one board. Tick **Refresh browser when scene becomes active** on it as well
+1. In OBS (28 or newer): **Tools → WebSocket Server Settings** → tick **Enable WebSocket server**. **Show Connect Info** shows the port and password.
+2. In Nuzka: **Live → On air → Connect OBS**, with that port and password.
+3. Press **Add all to OBS**. OBS gets a screen called **Nuzka** with every graphic at the right size. Graphics already there are updated, never doubled.
 
-If the COPY button does nothing, click the URL text once — it selects itself — then press Ctrl+C.
+Not connected? Press **Copy the links instead** (or **Copy address** on a graphic in **Overlay**).
+In OBS: **+ → Browser** → paste → the size shown. **Draft 1080p** is the draft bar; use **Draft 1440p** if your canvas is 2560×1440.
+
+*Standings*, *Team list*, *Stats board*, *Head to head*, *Team picks & bans*, *Previous picks & bans* and the two *Team card* graphics:
+tick **Refresh browser when scene becomes active** on each in OBS, so they animate in and show current numbers every time you cut to them.
+
+Sound has its own screen: see **6. Sound effects**.
 
 **TH**
 
-1. ไปหน้า **CONTROL** เลื่อนลงไปที่ **OBS browser sources**
-2. กด **COPY URL** ของ *Overlay 1080p* (ถ้า canvas เป็น 2560×1440 ให้ใช้ *1440p*)
-3. ใน OBS: **+ → Browser** → วาง URL → Width `1920`, Height `1080`
-4. ติ๊ก **Control audio via OBS** เพื่อให้คนดูได้ยินเสียงเอฟเฟกต์
-5. อย่าติ๊ก **Shutdown source when not visible** เพื่อให้ overlay ทำงานค้างไว้
-6. ถ้าอยากได้หน้าประกาศผู้ชนะ ให้เพิ่ม *Result* ด้วยวิธีเดียวกัน
-7. *Standings*, *Team list*, *Stats board*, *Head to head*, *Team picks & bans* และ *Team card* ทั้งสองอัน
-   ก๊อปด้วยวิธีเดียวกัน พวกนี้ให้ติ๊ก
-   **Refresh browser when scene becomes active** ด้วย จะได้เล่นอนิเมชันใหม่และได้ตัวเลขล่าสุดทุกครั้งที่ตัดเข้าซีน
-8. *Previous picks & bans* คือดราฟต์ของเกมก่อนหน้าในซีรีส์ พิคกับแบนอยู่ในกระดานเดียวกัน
-   อันนี้ให้ติ๊ก **Refresh browser when scene becomes active** ด้วยเหมือนกัน
+1. ใน OBS (28 ขึ้นไป): **Tools → WebSocket Server Settings** → ติ๊ก **Enable WebSocket server** ส่วน **Show Connect Info** จะบอกพอร์ตและรหัสผ่าน
+2. ใน Nuzka: **ไลฟ์ → ออนแอร์ → เชื่อม OBS** ใส่พอร์ตและรหัสผ่านนั้น
+3. กด **เพิ่มทั้งหมดลง OBS** OBS จะได้จอชื่อ **Nuzka** พร้อมกราฟิกทุกตัวในขนาดที่ถูกต้อง ตัวที่มีอยู่แล้วจะถูกอัปเดต ไม่ซ้ำ
 
-ถ้ากดปุ่ม COPY แล้วไม่มีอะไรเกิดขึ้น ให้คลิกที่ตัว URL หนึ่งครั้ง มันจะเลือกให้เอง แล้วกด Ctrl+C
+ยังไม่ได้เชื่อม? กด **คัดลอกลิงก์แทน** (หรือ **คัดลอกที่อยู่** ของกราฟิกในหน้า **Overlay**)
+ใน OBS: **+ → Browser** → วาง → ตั้งขนาดตามที่บอกไว้ **Draft 1080p** คือแถบดราฟต์ ถ้า canvas เป็น 2560×1440 ให้ใช้ **Draft 1440p**
+
+*Standings*, *Team list*, *Stats board*, *Head to head*, *Team picks & bans*, *Previous picks & bans* และ *Team card* ทั้งสองอัน:
+ใน OBS ให้ติ๊ก **Refresh browser when scene becomes active** ทุกอัน จะได้เล่นอนิเมชันใหม่และได้ตัวเลขล่าสุดทุกครั้งที่ตัดเข้าจอนั้น
+
+เสียงมีหน้าของตัวเอง ดูข้อ **6. เสียงเอฟเฟกต์**
 
 ---
 
@@ -75,10 +88,15 @@ For a single match that is not part of a tournament.
 
 **EN**
 
-1. Go to **CONTROL**
+**Live** has two tabs. **On air** is the draft board as **What viewers see**. **Control panel** is where you drive it:
+
+- **Easy**: hero chips and one hero box. Type a hero name, Enter, then **Confirm hero**. To swap two picks, tap one hero, then the other pick. **+1 Won** ends a game.
+- **Pro**: the full form below.
+
+1. Go to **Live → Control panel**
 2. Type the team names, or choose a saved team from **From registry**
 3. Type the player names
-4. During the draft, type hero names into **HERO PICK** and **BAN** — press Enter to put them on the board
+4. During the draft, type hero names into **HERO PICK** and **BANS** — press Enter to put them on the board
 5. **A pick takes one more step.** The hero appears on the overlay straight away, but
    silently: no sound, no animation, and **in grey**, so viewers can see it is not final.
    Press the gold ✓ next to it to lock it in. That is when the picture turns full colour,
@@ -86,7 +104,7 @@ For a single match that is not part of a tournament.
    keep swapping heroes on screen and nothing is final. Bans are one step, as before
 6. Use the **Draft Timer**: `START`, then `PREV` · `PAUSE`/`RESUME` (one button) · `NEXT`.
    `RESET` sits at the far end of that row, away from `START`
-7. `SHOW` / `HIDE` at the top hides the banner without removing the source in OBS
+7. `Show` / `Hide` at the top hides the draft bar without removing the graphic in OBS
 8. **When a game ends, press `+1` beside the winning team's score.** One press gives that side
    the point, records who won the game, keeps the draft with that game and puts the next game
    on the board. When a team reaches the wins it needs (2 in a Bo3, 3 in a Bo5), the app
@@ -99,13 +117,13 @@ For a single match that is not part of a tournament.
 
 **Team setup folds away by itself when the draft starts.** Names, logos, nicknames and lanes
 are done by then, so the picks get the room. The **Team setup** button above the two teams
-opens it again at any time. Sound levels are folded under **SOUND EFFECTS** at the bottom.
+opens it again at any time. Sound levels are folded under **SOUND EFFECTS** at the bottom, with **Sound setup**.
 
 In a tournament, when the game that decides the series is recorded, the panel shows
 **SERIES OVER** with who won and the final score (for example *PSG Esports win the series 2–1*),
 the next match that is ready to play and a **Put on air** button, so the
-next match goes on air without a trip to the bracket. **HOME** shows the same thing from the
-other side: what is on air now, and the matches ready to play, with the tournament on air first.
+next match goes on air without a trip to the bracket. The **On air** panel on the right shows the same thing
+from the other side: what is on air now, and the matches coming up.
 
 **The teams swap sides every game.** When the round changes, the two teams trade places: the
 team drawn first is blue in games 1, 3 and 5 and red in games 2 and 4. Names, logos, players,
@@ -117,7 +135,7 @@ their own side, untick **Swap sides each game** beside ROUND.
 moves it on for you; `>` does the same without touching the score: the draft on the board is
 filed away as that round and the board starts clean.
 `<` goes back and puts the earlier draft on screen again, so a mis-click costs nothing. Those
-filed rounds are what the *Previous picks & bans* source shows. While a tournament
+filed rounds are what the *Previous picks & bans* graphic shows. While a tournament
 match is on air the number is the game number of that series, so it stays in step with the score
 by itself.
 
@@ -125,42 +143,47 @@ Bottom buttons: **UNDO** (last change), **SWITCH TEAMS** (swap sides), **CLEAR P
 
 **TH**
 
-1. ไปหน้า **CONTROL**
-2. พิมพ์ชื่อทีม หรือเลือกทีมที่บันทึกไว้จากช่อง **From registry**
+**ไลฟ์** มีสองแท็บ **ออนแอร์** คือกระดานดราฟต์แบบ **สิ่งที่ผู้ชมเห็น** ส่วน **แผงควบคุม** คือที่คุมงาน:
+
+- **ง่าย**: ปุ่มฮีโร่และช่องฮีโร่ช่องเดียว พิมพ์ชื่อฮีโร่ กด Enter แล้วกด **ยืนยันฮีโร่** จะสลับสองพิค แตะฮีโร่ตัวหนึ่ง แล้วแตะพิคอีกช่อง กด **+1 ชนะ** เมื่อจบเกม
+- **โปร**: ฟอร์มเต็มตามข้างล่างนี้
+
+1. ไปที่ **ไลฟ์ → แผงควบคุม**
+2. พิมพ์ชื่อทีม หรือเลือกทีมที่บันทึกไว้จากช่อง **ดึงจากทะเบียน**
 3. พิมพ์ชื่อผู้เล่น
-4. ตอนดราฟต์ พิมพ์ชื่อฮีโร่ในช่อง **HERO PICK** และ **BAN** แล้วกด Enter เพื่อวางลงกระดาน
+4. ตอนดราฟต์ พิมพ์ชื่อฮีโร่ในช่อง **ฮีโร่ที่พิค** และ **แบน** แล้วกด Enter เพื่อวางลงกระดาน
 5. **ช่องพิคมีอีกขั้นหนึ่ง** ฮีโร่จะขึ้นบน overlay ทันทีแต่ยังเงียบ ไม่มีเสียงและไม่มีอนิเมชัน
    และภาพจะเป็น **ขาวดำจาง ๆ** ให้คนดูรู้ว่ายังไม่ล็อก
    กดปุ่ม ✓ สีทองข้าง ๆ เพื่อยืนยัน ตอนนั้นแหละที่ภาพจะกลับมาเป็นสีเต็ม เสียงพิคกับอนิเมชันจะเล่น และดราฟต์ถึงจะไปเฟสถัดไป
    ก่อนกดยืนยัน ทีมยังสลับตัวไปมาบนจอได้เรื่อย ๆ โดยที่ยังไม่นับว่าล็อก ส่วนช่องแบนเหมือนเดิม กดครั้งเดียวจบ
-6. ใช้ **Draft Timer**: `START` แล้วแถวล่างคือ `PREV` · `PAUSE`/`RESUME` (ปุ่มเดียวกัน) · `NEXT`
-   ปุ่ม `RESET` อยู่ท้ายแถว ห่างจาก `START`
-7. ปุ่ม `SHOW` / `HIDE` ด้านบนใช้ซ่อนแถบ overlay โดยไม่ต้องปิด source ใน OBS
+6. ใช้ **นาฬิกาดราฟต์**: `เริ่ม` แล้วแถวล่างคือ `ก่อนหน้า` · `พัก`/`ไปต่อ` (ปุ่มเดียวกัน) · `ถัดไป`
+   ปุ่ม `รีเซ็ต` อยู่ท้ายแถว ห่างจาก `เริ่ม`
+7. ปุ่ม `แสดง` / `ซ่อน` ด้านบนใช้ซ่อนแถบดราฟต์โดยไม่ต้องปิดกราฟิกใน OBS
 8. **จบเกมแล้ว กด `+1` ข้างคะแนนของทีมที่ชนะ** กดครั้งเดียว โปรแกรมจะให้แต้มฝั่งนั้น
    บันทึกว่าใครชนะเกมนี้ เก็บดราฟต์ไว้กับเกมนี้ และขึ้นเกมถัดไปบนกระดานให้เลย
    เมื่อทีมไหนชนะครบตามที่ต้องการ (Bo3 = 2 เกม, Bo5 = 3 เกม) โปรแกรมจะประกาศว่าทีมนั้นชนะซีรีส์ให้เอง
    กดผิด? กด `−1` ข้างคะแนนของทีมนั้น โปรแกรมจะถอนแต้ม ล้างผู้ชนะของเกมนั้น เปิดซีรีส์กลับมาถ้าแต้มนั้นเคยปิดซีรีส์
    และเอาเกมนั้นกลับขึ้นกระดานพร้อมดราฟต์และฝั่งเดิม ถอนได้เฉพาะเกมล่าสุด และกดไม่ได้เมื่อคะแนนเป็น 0
-   ถ้าจะแก้เอง กด `<` ที่ ROUND เพื่อพาเกมกลับมา แล้วแก้แต้มในช่องคะแนน
+   ถ้าจะแก้เอง กด `<` ที่ รอบ เพื่อพาเกมกลับมา แล้วแก้แต้มในช่องคะแนน
    การพิมพ์ในช่องคะแนนแค่แก้ตัวเลข ไม่เลื่อนกระดาน
 
 **ส่วนตั้งค่าทีมจะพับเก็บเองเมื่อเริ่มดราฟต์** ชื่อทีม โลโก้ ชื่อผู้เล่น และเลน ตั้งเสร็จไปแล้วตอนนั้น ช่องพิคจึงได้ที่เต็ม
-กดปุ่ม **ตั้งค่าทีม** เหนือสองทีมเพื่อเปิดกลับมาได้ทุกเมื่อ ส่วนระดับเสียงพับไว้ใต้ **เสียงเอฟเฟกต์** ด้านล่าง
+กดปุ่ม **ตั้งค่าทีม** เหนือสองทีมเพื่อเปิดกลับมาได้ทุกเมื่อ ส่วนระดับเสียงพับไว้ใต้ **เสียงเอฟเฟกต์** ด้านล่าง พร้อมปุ่ม **ตั้งค่าเสียง**
 
-ในทัวร์นาเมนต์ เมื่อบันทึกเกมที่ตัดสินซีรีส์ แผงจะขึ้นว่า **ซีรีส์จบแล้ว** พร้อมบอกว่าใครชนะและสกอร์ (เช่น *PSG Esports ชนะซีรีส์ 2–1*) คู่ถัดไปที่พร้อมเล่นและปุ่ม **ขึ้นจอ**
-เอาคู่ถัดไปขึ้นจอได้เลยโดยไม่ต้องกลับไปที่สายการแข่ง **หน้าแรก** ก็แสดงเรื่องเดียวกันจากอีกฝั่ง
-คือคู่ที่กำลังออกอากาศ และคู่ที่พร้อมเล่น โดยรายการที่กำลังออกอากาศขึ้นก่อน
+ในทัวร์นาเมนต์ เมื่อบันทึกเกมที่ตัดสินซีรีส์ แผงจะขึ้นว่า **จบซีรีส์** พร้อมบอกว่าใครชนะและสกอร์ (เช่น *PSG Esports ชนะซีรีส์ 2–1*) คู่ถัดไปที่พร้อมเล่นและปุ่ม **ขึ้นออนแอร์**
+เอาคู่ถัดไปขึ้นจอได้เลยโดยไม่ต้องกลับไปที่สายการแข่ง แผง **ออนแอร์** ด้านขวาก็แสดงเรื่องเดียวกันจากอีกฝั่ง
+คือคู่ที่กำลังออนแอร์ และแมตช์ถัดไปที่รออยู่
 
 **สองทีมสลับฝั่งกันทุกเกม** เมื่อเปลี่ยนรอบ ทีมจะสลับที่กันเอง ทีมที่ถูกจับสายเป็นทีมแรกอยู่ฝั่งน้ำเงินในเกมที่ 1, 3, 5
 และฝั่งแดงในเกมที่ 2, 4 ชื่อ โลโก้ ผู้เล่น คะแนน และดราฟต์ของแต่ละทีมย้ายตามทีมไป ดราฟต์ที่บันทึกไว้และสถิติยังเป็นของทีมที่ถูกต้อง
-ย้อนรอบกลับ ฝั่งของเกมนั้นก็กลับมาด้วย ถ้าให้ทีมเลือกฝั่งเอง ให้เอาติ๊ก **สลับฝั่งทุกเกม** ข้าง ROUND ออก
+ย้อนรอบกลับ ฝั่งของเกมนั้นก็กลับมาด้วย ถ้าให้ทีมเลือกฝั่งเอง ให้เอาติ๊ก **สลับฝั่งทุกเกม** ข้าง รอบ ออก
 
-**ROUND** ที่มุมขวาของแผงดราฟต์ คือเกมที่เท่าไหร่ของซีรีส์ ปุ่ม `+1` เดินรอบให้เอง ส่วน `>` ทำแบบเดียวกันแต่ไม่แตะคะแนน ดราฟต์ที่อยู่บนกระดานจะถูกเก็บเป็นรอบนั้น
+**รอบ** ที่มุมขวาของแผงดราฟต์ คือเกมที่เท่าไหร่ของซีรีส์ ปุ่ม `+1` เดินรอบให้เอง ส่วน `>` ทำแบบเดียวกันแต่ไม่แตะคะแนน ดราฟต์ที่อยู่บนกระดานจะถูกเก็บเป็นรอบนั้น
 แล้วกระดานเริ่มใหม่ กด `<` เพื่อถอยกลับ ดราฟต์ของรอบก่อนจะกลับขึ้นมา กดผิดจึงไม่เสียอะไร รอบที่เก็บไว้เหล่านี้คือสิ่งที่ซอร์ส
 *Previous picks & bans* เอาไปแสดง ถ้ากำลังออกอากาศแมตช์ของทัวร์นาเมนต์ เลขนี้คือเลขเกมของซีรีส์นั้น
 มันจึงตรงกับคะแนนเองโดยไม่ต้องมาคอยตั้ง
 
-ปุ่มด้านล่าง: **UNDO** (ย้อนการแก้ล่าสุด), **SWITCH TEAMS** (สลับฝั่ง), **CLEAR PICKS & BANS**, **RESET MATCH** (เริ่มใหม่ทั้งแมตช์)
+ปุ่มด้านล่าง: **ย้อนกลับ** (ย้อนการแก้ล่าสุด), **สลับสองฝั่ง** (สลับฝั่ง), **ล้างพิคและแบน**, **ล้างแมตช์** (เริ่มใหม่ทั้งแมตช์)
 
 ---
 
@@ -168,19 +191,23 @@ Bottom buttons: **UNDO** (last change), **SWITCH TEAMS** (swap sides), **CLEAR P
 
 **EN**
 
-1. Go to **TEAMS → + NEW TEAM**
+1. Go to **Teams → New team** (team cards in Easy, a table in Pro)
 2. Fill in the name, tag, players, and a logo
-3. Click **CREATE TEAM**
+3. Click **Create team**
 
-Saved teams appear in **From registry** on the control panel and can be added to any tournament.
+Many teams at once? **Import from sheet**: copy the rows in Excel or Google Sheets (team, tag, then up to five players) and paste them in.
+
+Saved teams appear in **From registry** on **Live → Control panel** and can be added to any tournament.
 
 **TH**
 
-1. ไปที่ **TEAMS → + NEW TEAM**
-2. ใส่ชื่อทีม ตัวย่อ ผู้เล่น และโลโก้
-3. กด **CREATE TEAM**
+1. ไปที่ **ทีม → สร้างทีม** (โหมดง่ายเป็นการ์ดทีม โหมดโปรเป็นตาราง)
+2. ใส่ชื่อทีม แท็ก ผู้เล่น และโลโก้
+3. กด **สร้างทีม**
 
-ทีมที่บันทึกไว้จะโผล่ในช่อง **From registry** ของหน้า Control และเอาไปใส่ทัวร์นาเมนต์ไหนก็ได้
+มีหลายทีม? กด **นำเข้าจากตาราง** คัดลอกแถวใน Excel หรือ Google Sheets (ชื่อทีม แท็ก แล้วตามด้วยผู้เล่นไม่เกินห้าคน) แล้ววาง
+
+ทีมที่บันทึกไว้จะโผล่ในช่อง **ดึงจากทะเบียน** ที่ **ไลฟ์ → แผงควบคุม** และเอาไปใส่ทัวร์นาเมนต์ไหนก็ได้
 
 ---
 
@@ -188,29 +215,33 @@ Saved teams appear in **From registry** on the control panel and can be added to
 
 **EN**
 
-1. **HOME → + NEW TOURNAMENT** → name, format, Best of → **CREATE**
-2. **+ ADD TEAM** — pick saved teams, or create new ones here
-3. Click **OPEN MATCH SESSION**, then **DRAW MATCHES**
-4. Double-click a match box, or press its play button, to put it on air — the Control Panel
-   opens with both teams filled in. The **ON AIR** strip there has a button back to the bracket
+**Event** lists your tournaments (cards in Easy, a table in Pro).
+
+1. **Event → New tournament** → name, format, series length → **Create**
+2. Open it → **Add team** — pick saved teams, or create new ones here
+3. Click **Open match session**, then **Draw matches**
+4. Double-click a match, or press its play button, to put it on air — **Live** opens with both
+   teams filled in. Or press **Put on air** in the **On air** panel
 5. Type the scores into the bracket. Winners move to the next round by themselves
 6. With four teams or more in a single elimination draw, a **Third place** section appears
    below the bracket. The two semifinal losers drop into it on their own
 
-To delete a tournament: open it and click **DELETE TOURNAMENT**, or use the **DELETE** button on its card on the home page. This cannot be undone — the bracket and every saved draft go with it. Your teams stay.
+To delete a tournament: open it and click **Delete tournament**. This cannot be undone — the bracket and every saved draft go with it. Your teams stay.
 
 **TH**
 
-1. **HOME → + NEW TOURNAMENT** → ชื่อ รูปแบบ จำนวนเกม → **CREATE**
-2. **+ ADD TEAM** — เลือกทีมที่บันทึกไว้ หรือสร้างทีมใหม่ตรงนั้นเลย
-3. กด **OPEN MATCH SESSION** แล้วกด **DRAW MATCHES**
-4. ดับเบิลคลิกที่กล่องคู่แข่ง หรือกดปุ่มเล่นบนกล่องนั้น เพื่อเอาขึ้นจอ หน้าคุมงานจะเปิดพร้อมชื่อทีมทั้งสองฝั่งให้เลย
-   และบนแถบ **ออนแอร์** ในหน้าคุมงานมีปุ่มกลับไปที่สายการแข่งด้วย
+**การแข่ง** คือรายการทัวร์นาเมนต์ของคุณ (โหมดง่ายเป็นการ์ด โหมดโปรเป็นตาราง)
+
+1. **การแข่ง → สร้างทัวร์นาเมนต์** → ชื่อ รูปแบบการแข่ง จำนวนเกมต่อคู่ → **สร้าง**
+2. เปิดทัวร์นาเมนต์ → **เพิ่มทีม** — เลือกทีมที่บันทึกไว้ หรือสร้างทีมใหม่ตรงนั้นเลย
+3. กด **เปิดสายการแข่ง** แล้วกด **จับสาย**
+4. ดับเบิลคลิกที่คู่แข่ง หรือกดปุ่มเล่นบนคู่นั้น เพื่อเอาขึ้นจอ หน้า **ไลฟ์** จะเปิดพร้อมชื่อทีมทั้งสองฝั่งให้เลย
+   หรือกด **ขึ้นออนแอร์** ในแผง **ออนแอร์** ก็ได้
 5. กรอกคะแนนในสาย ผู้ชนะจะเลื่อนไปรอบถัดไปเอง
 6. ถ้าเป็นแบบแพ้คัดออกและมีตั้งแต่สี่ทีมขึ้นไป จะมีส่วน **ชิงที่ 3** อยู่ใต้สาย
    ผู้แพ้จากรอบรองชนะเลิศสองคู่จะตกลงมาที่นัดนี้เอง
 
-ถ้าจะลบทัวร์นาเมนต์: เข้าไปในทัวร์นาเมนต์แล้วกด **DELETE TOURNAMENT** หรือกดปุ่ม **DELETE** บนการ์ดที่หน้าแรก ลบแล้วกู้ไม่ได้ สายการแข่งกับดราฟต์ที่บันทึกไว้หายไปด้วย แต่ทีมในทะเบียนยังอยู่
+ถ้าจะลบทัวร์นาเมนต์: เข้าไปในทัวร์นาเมนต์แล้วกด **ลบทัวร์นาเมนต์** ลบแล้วกู้ไม่ได้ สายการแข่งกับดราฟต์ที่บันทึกไว้หายไปด้วย แต่ทีมในทะเบียนยังอยู่
 
 ---
 
@@ -218,53 +249,39 @@ To delete a tournament: open it and click **DELETE TOURNAMENT**, or use the **DE
 
 **EN**
 
-1. Press **Open sounds folder** on **CONTROL → Sound effects**
-2. Put your own files in, named exactly (updates never touch this folder):
+Open **Overlay → Sound**, or **Live → Sound setup**.
 
-   | File | Plays |
-   |---|---|
-   | `pick.mp3` | when a hero is picked |
-   | `ban.mp3` | when a hero is banned |
-   | `timer-warning.mp3` | every second of the last 10 |
+1. Three slots: **Pick**, **Ban** and **Last 10 seconds**. Each one is **Nuzka sound**, **My file** or **Off**.
+2. Your own sound: drop an mp3 or wav (up to 4 MB) on the slot, or click to choose one.
+   **Play it here** plays on this computer only. **Test on stream** plays it through the graphic in OBS, so viewers hear it too.
+3. **Which graphic plays the sound?** Pick one: **Draft 1080p** is recommended. Nuzka adds the sound to that graphic's OBS address for you.
+4. **In OBS, check these once**: **Control audio via OBS** ticked, **Shutdown source when not visible** unticked, and the graphic is in your live screen.
+   With OBS connected, **Fix in OBS for me** does all three.
 
-   `.wav` works too. You do not need all three: any sound you do not put there plays
-   Nuzka's own. To silence one, set its level to 0. Delete your file to get Nuzka's back.
-3. The URLs you copy from the app already have sound switched on
-4. Adjust volume on **CONTROL → Sound effects**. **TEST** plays on your computer only, not on stream
+Keep the **Last 10 seconds** sound short (under half a second): it plays once a second.
 
-Keep `timer-warning` short (under half a second) — it plays once a second.
+**Sound only reaches viewers while the graphic is live.** OBS only sends sound from the screen on air,
+so the draft graphic must be in *that* screen. Keep Nuzka open too: closing it stops the graphics.
 
-**The overlay has to stay live for sound to reach viewers.** OBS only mixes audio from
-sources in the scene you are broadcasting, so the overlay must be in *that* scene, not only in
-another one. Leave **Shutdown source when not visible** unticked, or OBS stops the page every
-time you switch away. Keep the app window open too — closing it stops the server.
-
-If you hear nothing, open **http://127.0.0.1:3100/sfx-test** — it tells you what is wrong.
+Hear nothing? Press **Check sound** on the Sound screen. The page **http://127.0.0.1:3100/sfx-test** also tells you what is wrong.
 
 **TH**
 
-1. กด **Open sounds folder** ที่ **CONTROL → Sound effects**
-2. เอาไฟล์เสียงของคุณไปวาง ตั้งชื่อให้ตรงนี้เป๊ะๆ (การอัปเดตไม่แตะโฟลเดอร์นี้):
+เปิด **Overlay → เสียง** หรือ **ไลฟ์ → ตั้งค่าเสียง**
 
-   | ไฟล์ | ดังตอน |
-   |---|---|
-   | `pick.mp3` | เลือกฮีโร่ |
-   | `ban.mp3` | แบนฮีโร่ |
-   | `timer-warning.mp3` | ทุกวินาทีในสิบวินาทีสุดท้าย |
+1. มีสามช่อง: **เลือก**, **แบน** และ **10 วินาทีสุดท้าย** แต่ละช่องเลือกได้ว่า **เสียงของ Nuzka**, **ไฟล์ของฉัน** หรือ **ปิด**
+2. ใช้เสียงของคุณเอง: ลากไฟล์ mp3 หรือ wav (ไม่เกิน 4 MB) มาวางที่ช่อง หรือคลิกเพื่อเลือก
+   **ฟังที่นี่** เล่นในเครื่องนี้เท่านั้น **ทดสอบบนสตรีม** เล่นผ่านกราฟิกใน OBS ผู้ชมจะได้ยินด้วย
+3. **กราฟิกไหนเล่นเสียง** เลือกอันเดียว แนะนำ **Draft 1080p** Nuzka ใส่เสียงให้ในที่อยู่ OBS ของกราฟิกนั้นเอง
+4. **ใน OBS ตรวจสามข้อนี้ครั้งเดียว**: ติ๊ก **Control audio via OBS** เอาติ๊ก **Shutdown source when not visible** ออก และกราฟิกอยู่ในจอที่ออกอากาศ
+   ถ้าเชื่อม OBS แล้ว กด **แก้ใน OBS ให้เลย** จะทำให้ครบทั้งสามข้อ
 
-   ใช้ `.wav` ก็ได้ ไม่จำเป็นต้องมีครบทั้งสามไฟล์ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka
-   อยากให้เงียบให้ปรับความดังเป็น 0 ลบไฟล์ของคุณทิ้งเมื่อไหร่ก็กลับเป็นเสียงของ Nuzka
-3. URL ที่ก๊อปจากในโปรแกรมเปิดเสียงมาให้แล้ว
-4. ปรับความดังที่ **CONTROL → Sound effects** ปุ่ม **TEST** ดังที่เครื่องคุณเท่านั้น ไม่ออกอากาศ
+เสียง **10 วินาทีสุดท้าย** ควรสั้น (ไม่เกินครึ่งวินาที) เพราะมันดังทุกวินาที
 
-ไฟล์ `timer-warning` ควรสั้นๆ (ไม่เกินครึ่งวินาที) เพราะมันดังทุกวินาที
+**เสียงจะถึงผู้ชมเฉพาะตอนที่กราฟิกออกอากาศอยู่** OBS ส่งเสียงเฉพาะจากจอที่ออกอากาศ
+กราฟิกดราฟต์จึงต้องอยู่ในจอนั้นด้วย และต้องเปิด Nuzka ค้างไว้ ถ้าปิดโปรแกรม กราฟิกจะหยุดทำงาน
 
-**ต้องเปิด overlay ค้างไว้ตลอด เสียงถึงจะออกไปถึงคนดู** OBS ผสมเสียงเฉพาะ source ที่อยู่ในซีน
-ที่กำลังออกอากาศ ดังนั้น overlay ต้องอยู่ในซีนนั้นด้วย ไม่ใช่อยู่แค่ในซีนอื่น
-และอย่าติ๊ก **Shutdown source when not visible** ไม่งั้นพอสลับซีนออกไป OBS จะปิดหน้านั้นทิ้ง
-ต้องเปิดหน้าต่างโปรแกรมค้างไว้ด้วย ถ้าปิดโปรแกรม เซิร์ฟเวอร์จะหยุดทำงาน
-
-ถ้าไม่ได้ยินเสียงเลย ให้เปิด **http://127.0.0.1:3100/sfx-test** มันจะบอกว่าติดตรงไหน
+ไม่ได้ยินเสียงเลย? กด **ตรวจเสียง** ในหน้าเสียง หรือเปิด **http://127.0.0.1:3100/sfx-test** มันจะบอกว่าติดตรงไหน
 
 ---
 
@@ -272,25 +289,35 @@ If you hear nothing, open **http://127.0.0.1:3100/sfx-test** — it tells you wh
 
 **EN**
 
-Open **OBS sources** in the app and press **Edit** next to the page you want. The overlay opens in your browser with an editor beside it: **Layout** moves, resizes and hides parts, and **Style** holds that page's colours, fonts (including importing your own), text sizes, background images, textures and page settings. OBS follows every change at once.
+**Overlay** shows every OBS graphic as a picture.
 
-Import a theme (a .json file someone shared):
+- **Pick a look**: Nuzka Coral, Neon, School colours, Clean white or Nuzka classic. A look changes the colours of every graphic at once.
+- **Save this look** keeps the colours and styles on screen now as a look you can pick again. Pro also has **Export**, which saves it as a file.
+- **Click a graphic** to open its editor inside the app. Easy: click a part on the picture, then change its text, colour, picture, size or **Show on screen**. Pro: the full editor (**Layout** and **Style**: colours, fonts, text sizes, background images, textures). OBS follows every change at once.
+- **Sound** opens the Sound screen (see **6**).
 
-1. **OBS sources** → **Edit** next to Overlay 1080p.
-2. **Style** → **Themes** → **Import…**, pick the file, press OK.
-3. Done: it is in the list and on the bar.
-4. Back to the original: **Use** on **Nuzka built-in**.
+Import a look (a .json file someone shared, or a draft theme from Nuzka 3):
+
+1. **Overlay → Import a look**
+2. Pick the file.
+3. Done: the look is in the list and on every graphic.
+4. Back to Nuzka's own colours: pick **Nuzka classic**.
 
 **TH**
 
-เปิด **OBS sources** ในแอพ แล้วกด **แก้ไข** ข้างหน้าที่ต้องการ หน้า overlay จะเปิดในเบราว์เซอร์พร้อมตัวแก้ แท็บ **ตำแหน่ง** ย้าย ย่อ และซ่อนชิ้นส่วน แท็บ **สไตล์** มีสี ฟอนต์ (นำเข้าฟอนต์เองได้) ขนาดตัวหนังสือ ภาพพื้นหลัง พื้นผิว (texture) และค่าของหน้านั้น OBS เปลี่ยนตามทันทีทุกครั้ง
+หน้า **Overlay** แสดงกราฟิกทุกอันสำหรับ OBS เป็นภาพ
 
-นำเข้าธีม (ไฟล์ .json ที่มีคนแชร์มา):
+- **เลือกหน้าตา**: Nuzka ปะการัง, นีออน, สีโรงเรียน, ขาวสะอาด หรือ Nuzka คลาสสิก หน้าตาเปลี่ยนสีของกราฟิกทุกอันพร้อมกัน
+- **บันทึกหน้าตานี้** เก็บสีและสไตล์ที่เห็นตอนนี้ไว้เป็นหน้าตาที่เลือกใหม่ได้ โหมดโปรมี **ส่งออก** ด้วย บันทึกเป็นไฟล์
+- **คลิกที่กราฟิก** เพื่อเปิดหน้าแก้ในแอป โหมดง่าย: คลิกชิ้นไหนก็ได้บนภาพ แล้วเปลี่ยน ข้อความ สี รูป ขนาด หรือ **แสดงบนจอ** โหมดโปร: หน้าแก้เต็ม (**ตำแหน่ง** และ **สไตล์**: สี ฟอนต์ ขนาดตัวหนังสือ ภาพพื้นหลัง พื้นผิว) OBS เปลี่ยนตามทันทีทุกครั้ง
+- ปุ่ม **เสียง** เปิดหน้าเสียง (ดูข้อ **6**)
 
-1. **ลิงก์ OBS** → **แก้ไข** ข้าง Overlay 1080p
-2. **สไตล์** → **ธีม** → **นำเข้า…** เลือกไฟล์ แล้วกด OK
-3. เสร็จ ธีมอยู่ในรายการและขึ้นบนแถบแล้ว
-4. กลับหน้าเดิม: กด **ใช้** ที่ **แบบเดิมของ Nuzka**
+นำเข้าหน้าตา (ไฟล์ .json ที่มีคนแชร์มา หรือธีมแถบดราฟต์จาก Nuzka 3):
+
+1. **Overlay → นำเข้าหน้าตา**
+2. เลือกไฟล์
+3. เสร็จ หน้าตาอยู่ในรายการ และกราฟิกทุกอันเปลี่ยนตาม
+4. กลับไปใช้สีเดิมของ Nuzka: เลือก **Nuzka คลาสสิก**
 
 ---
 
@@ -304,20 +331,21 @@ Import a theme (a .json file someone shared):
 | `Ctrl + Z` | Undo | ย้อนกลับ |
 | `Enter` | Confirm the hero you typed | ยืนยันฮีโร่ที่พิมพ์ |
 | `Esc` | Leave the box, or go back a page | ออกจากช่อง หรือย้อนกลับหน้าก่อนหน้า |
+| `Ctrl + K` | Pro: search, jump to any screen, team or tournament by name | โหมดโปร: ค้นหา ไปที่จอ ทีม หรือทัวร์นาเมนต์ไหนก็ได้ด้วยชื่อ |
 
-Change these on the **HOTKEYS** page. They only work while the app window is in front — not while you are in OBS or in the game.
+Change these in **Settings → Hotkeys**. They only work while the app window is in front — not while you are in OBS or in the game.
 
-เปลี่ยนได้ที่หน้า **HOTKEYS** คีย์ลัดทำงานเฉพาะตอนที่หน้าต่างโปรแกรมอยู่ข้างหน้าเท่านั้น ไม่ทำงานตอนอยู่ใน OBS หรือในเกม
+เปลี่ยนได้ที่ **ตั้งค่า → คีย์ลัด** คีย์ลัดชุดนี้ทำงานเฉพาะตอนที่หน้าต่างโปรแกรมอยู่ข้างหน้าเท่านั้น ไม่ทำงานตอนอยู่ใน OBS หรือในเกม
 
 ### Hotkeys / คีย์ลัด
 
-**Hotkeys** work everywhere, even while you are in OBS or the game, and they are on from the start. They are at the top of the **HOTKEYS** page; untick **Switched on** there if another program needs these keys. Each one needs Ctrl, Alt, Shift or Win.
+**Hotkeys** work everywhere, even while you are in OBS or the game, and they are on from the start. They are at the top of **Settings → Hotkeys**; untick **Switched on** there if another program needs these keys. Each one needs Ctrl, Alt, Shift or Win.
 
-**คีย์ลัด** ใช้ได้ทุกที่ แม้ตอนอยู่ใน OBS หรือในเกม และเปิดไว้ตั้งแต่แรก อยู่ด้านบนสุดของหน้า **HOTKEYS** ถ้าโปรแกรมอื่นต้องใช้ปุ่มเหล่านี้ ให้เอาเครื่องหมายที่ **เปิดใช้งาน** ออก ทุกปุ่มต้องมี Ctrl, Alt, Shift หรือ Win ประกอบ
+**คีย์ลัด** ใช้ได้ทุกที่ แม้ตอนอยู่ใน OBS หรือในเกม และเปิดไว้ตั้งแต่แรก อยู่ด้านบนสุดของ **ตั้งค่า → คีย์ลัด** ถ้าโปรแกรมอื่นต้องใช้ปุ่มเหล่านี้ ให้เอาเครื่องหมายที่ **เปิดใช้งาน** ออก ทุกปุ่มต้องมี Ctrl, Alt, Shift หรือ Win ประกอบ
 
-They cover the score and the rounds too, so a game can be ended without leaving OBS. They do exactly what the buttons beside the score and the round arrows do, and the Control Panel shows SERIES OVER the same way.
+They cover the score and the rounds too, so a game can be ended without leaving OBS. They do exactly what the buttons beside the score and the round arrows do, and **Live** shows SERIES OVER the same way.
 
-ใช้กับคะแนนและรอบได้ด้วย จบเกมได้โดยไม่ต้องออกจาก OBS ทำงานเหมือนปุ่มข้างคะแนนและลูกศรรอบทุกอย่าง และหน้าคุมงานขึ้นแถบซีรีส์จบให้เหมือนกัน
+ใช้กับคะแนนและรอบได้ด้วย จบเกมได้โดยไม่ต้องออกจาก OBS ทำงานเหมือนปุ่มข้างคะแนนและลูกศรรอบทุกอย่าง และหน้า **ไลฟ์** ขึ้น **จบซีรีส์** ให้เหมือนกัน
 
 | Default key / ปุ่มเริ่มต้น | What it does | ทำอะไร |
 |---|---|---|
@@ -356,18 +384,34 @@ Blue and red mean the side on screen when you press. Teams swap sides after ever
 
 | Problem / อาการ | Try this / ลองทำแบบนี้ |
 |---|---|
-| Overlay not updating in OBS | Right-click the source → **Refresh** |
-| overlay ใน OBS ไม่อัปเดต | คลิกขวาที่ source → **Refresh** |
-| No sound | Open `/sfx-test`, and tick **Control audio via OBS** in the source properties |
-| ไม่มีเสียง | เปิด `/sfx-test` และติ๊ก **Control audio via OBS** ใน properties ของ source |
-| Sound plays twice | Only one browser source may have `?sfx=1` in its URL |
-| เสียงดังซ้อนสองครั้ง | ให้มี `?sfx=1` ใน URL ของ source เดียวเท่านั้น |
-| Sound stops after switching scenes | The overlay must be in the scene you are broadcasting, and **Shutdown source when not visible** must be unticked |
-| สลับซีนแล้วเสียงหาย | overlay ต้องอยู่ในซีนที่กำลังออกอากาศ และห้ามติ๊ก **Shutdown source when not visible** |
+| Graphic not updating in OBS | Right-click it in OBS → **Refresh** |
+| กราฟิกใน OBS ไม่อัปเดต | คลิกขวาที่กราฟิกใน OBS → **Refresh** |
+| OBS will not connect | In OBS: **Tools → WebSocket Server Settings** → tick **Enable WebSocket server**; **Show Connect Info** gives the port and password |
+| เชื่อม OBS ไม่ได้ | ใน OBS: **Tools → WebSocket Server Settings** → ติ๊ก **Enable WebSocket server** ส่วน **Show Connect Info** บอกพอร์ตและรหัสผ่าน |
+| No sound | **Overlay → Sound**: press **Check sound**, or **Fix in OBS for me** |
+| ไม่มีเสียง | **Overlay → เสียง**: กด **ตรวจเสียง** หรือ **แก้ใน OBS ให้เลย** |
+| Sound plays twice | Two graphics have sound. Keep it on one (**Which graphic plays the sound?**). A graphic added to OBS earlier keeps its old address: delete it in OBS and add it again |
+| เสียงดังซ้อนสองครั้ง | มีกราฟิกสองอันที่มีเสียง ให้เหลืออันเดียว (**กราฟิกไหนเล่นเสียง**) กราฟิกที่เพิ่มใน OBS ไว้ก่อนยังใช้ที่อยู่เดิม ให้ลบใน OBS แล้วเพิ่มใหม่ |
+| Sound stops after switching screens | The draft graphic must be in the screen on air, and **Shutdown source when not visible** must be unticked |
+| สลับจอแล้วเสียงหาย | กราฟิกดราฟต์ต้องอยู่ในจอที่ออกอากาศ และห้ามติ๊ก **Shutdown source when not visible** |
 | Wrong teams on screen | Press **RESET MATCH**, or put the right match on air again |
-| ทีมบนจอผิด | กด **RESET MATCH** หรือเอาแมตช์ที่ถูกขึ้นจอใหม่ |
-| Changed a sound file but hear the old one | Right-click the source in OBS and press **Refresh** |
-| เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า | คลิกขวาที่ source ใน OBS แล้วกด **Refresh** |
+| ทีมบนจอผิด | กด **ล้างแมตช์** หรือเอาแมตช์ที่ถูกขึ้นออนแอร์ใหม่ |
+| Graphics in OBS still show Nuzka 3's data | **Live** says they still use Nuzka 3's address (port 3000): press **Replace them** |
+| กราฟิกใน OBS ยังโชว์ข้อมูลของ Nuzka 3 | หน้า **ไลฟ์** จะบอกว่ายังใช้ที่อยู่ของ Nuzka 3 (พอร์ต 3000) กด **เปลี่ยนให้** |
+
+---
+
+## Stats / สถิติ
+
+**EN**
+
+**Stats** shows the event in pictures: **Games with a winner**, **Heroes used**, **Most picked heroes** and
+**Most banned heroes**. Under them is the hero table: picks, bans and win rate for every hero.
+
+**TH**
+
+**สถิติ** แสดงภาพรวมของการแข่ง: **เกมที่มีผลแพ้ชนะ** **ฮีโร่ที่ถูกใช้** **ฮีโร่ที่ถูกเลือกมากที่สุด** และ
+**ฮีโร่ที่ถูกแบนมากที่สุด** ข้างล่างเป็นตารางฮีโร่: พิค แบน และอัตราชนะของฮีโร่ทุกตัว
 
 ---
 
@@ -375,7 +419,7 @@ Blue and red mean the side on screen when you press. Teams swap sides after ever
 
 **EN**
 
-Open a team (from **TEAMS**, or by clicking a team name anywhere) and switch to the
+Open a team (from **Teams**, or by clicking a team name anywhere) and switch to the
 **Statistics** tab. Everything on it can be narrowed to one tournament with the dropdown at
 the top; it shows all tournaments by default.
 
@@ -390,7 +434,7 @@ Rates are out of the games whose draft was finished; win rates only count games 
 recorded winner (+1 records it). **Side records and player hero pools count from version
 3.0.13 on.** Earlier games did not record which side a team actually played on screen or who
 sat in which row, so they are left out of those two rather than guessed. Player pools use the
-player names on the Control Panel at the time of the draft.
+player names on **Live** at the time of the draft.
 
 **TH**
 
@@ -406,15 +450,15 @@ player names on the Control Panel at the time of the draft.
 
 อัตราคิดจากเกมที่ดราฟต์ครบ ส่วนอัตราชนะนับเฉพาะเกมที่รู้ผลแพ้ชนะ (ปุ่ม +1 เป็นตัวบันทึก)
 **สถิติฝั่งและฮีโร่ของผู้เล่นแต่ละคน นับตั้งแต่เวอร์ชัน 3.0.13** เกมก่อนหน้านั้นไม่ได้บันทึกว่าทีมเล่นฝั่งไหนบนจอจริง
-หรือใครนั่งแถวไหน จึงไม่ถูกนับในสองส่วนนี้ แทนที่จะเดาเอา สถิติผู้เล่นใช้ชื่อผู้เล่นในหน้าคุมงานตอนที่ดราฟต์
+หรือใครนั่งแถวไหน จึงไม่ถูกนับในสองส่วนนี้ แทนที่จะเดาเอา สถิติผู้เล่นใช้ชื่อผู้เล่นในหน้า **ไลฟ์** ตอนที่ดราฟต์
 
 ---
 
-## Pick / ban history / ประวัติพิค-แบน
+## Pick and ban history / ประวัติพิค-แบน
 
 **EN**
 
-Open a tournament and click **PICK / BAN HISTORY** to see every draft played in that
+Open a tournament (**Event**) and click **Pick / ban history** to see every draft played in that
 event, newest first. Each game shows both teams with their five picks and four bans; the
 team that won the game is in gold.
 
@@ -424,12 +468,12 @@ Two filters at the top:
 - **Find a hero** — only games where that hero was picked or banned, with the matching
   tiles outlined so you can see where in the draft it appeared
 
-This is the record of what happened. The **ANALYTICS** page answers the different question
+This is the record of what happened. The **Stats** screen answers the different question
 of which heroes are picked and banned most across the event.
 
 **TH**
 
-เปิดทัวร์นาเมนต์แล้วกด **ประวัติพิค/แบน** จะเห็นดราฟต์ทุกเกมที่เล่นในรายการนั้น
+เปิดทัวร์นาเมนต์ (**การแข่ง**) แล้วกด **ประวัติพิค/แบน** จะเห็นดราฟต์ทุกเกมที่เล่นในรายการนั้น
 เรียงจากใหม่ไปเก่า แต่ละเกมแสดงทั้งสองทีม พร้อมพิคห้าตัวและแบนสี่ตัว
 ทีมที่ชนะเกมนั้นจะเป็นสีทอง
 
@@ -460,7 +504,7 @@ that fills in as you record results — played, won, lost, game difference, poin
 If two teams are level on every measure their rows are marked `=`, and the playoff will
 refuse to draw. Settle those by your own rules and record the result first.
 
-Add **Standings** as a Browser source to put the table on stream between games.
+Add the **Standings** graphic to OBS to put the table on stream between games.
 
 **TH**
 
@@ -474,7 +518,7 @@ Add **Standings** as a Browser source to put the table on stream between games.
 ถ้าสองทีมเท่ากันทุกตัวชี้วัด แถวนั้นจะมี `=` และโปรแกรมจะไม่ยอมจับสายให้
 ให้ตัดสินด้วยกติกาของรายการเองแล้วกรอกผลก่อน
 
-เพิ่ม **Standings** เป็น Browser source เพื่อเอาตารางขึ้นจอระหว่างพักได้
+เพิ่มกราฟิก **Standings** ใน OBS เพื่อเอาตารางขึ้นจอระหว่างพักได้
 
 ---
 
@@ -482,7 +526,7 @@ Add **Standings** as a Browser source to put the table on stream between games.
 
 **EN**
 
-Add **Head to head** as a Browser source. It follows whatever match is on air, so one URL
+Add the **Head to head** graphic to OBS. It follows whatever match is on air, so one address
 lasts the whole event. It shows how many series and games the two teams have won against
 each other, and what each side picked and banned in their previous meetings.
 
@@ -490,8 +534,8 @@ All of it comes from drafts the app already recorded — there is nothing extra 
 
 **TH**
 
-เพิ่ม **Head to head** เป็น Browser source มันจะตามคู่ที่กำลังออกอากาศเอง
-ใช้ URL เดียวได้ทั้งงาน แสดงว่าสองทีมนี้เคยเจอกันแล้วใครชนะกี่ซีรีส์กี่เกม
+เพิ่มกราฟิก **Head to head** ใน OBS มันจะตามคู่ที่กำลังออกอากาศเอง
+ใช้ที่อยู่เดียวได้ทั้งงาน แสดงว่าสองทีมนี้เคยเจอกันแล้วใครชนะกี่ซีรีส์กี่เกม
 และแต่ละฝั่งเคยหยิบหรือแบนตัวไหนใส่กันบ้าง
 
 ทั้งหมดมาจากดราฟต์ที่โปรแกรมบันทึกไว้อยู่แล้ว ไม่ต้องกรอกอะไรเพิ่ม
@@ -502,7 +546,7 @@ All of it comes from drafts the app already recorded — there is nothing extra 
 
 **EN**
 
-Add **Team picks & bans** as a Browser source. It looks exactly like Head to head and
+Add the **Team picks & bans** graphic to OBS. It looks exactly like Head to head and
 follows the match on air the same way, but it counts a wider set of games: **everything
 each team has played in this tournament**, not only the games the two of them played
 against each other.
@@ -513,7 +557,7 @@ each team has played in the event, and the line under it says so; it is not a sc
 
 **TH**
 
-เพิ่ม **Team picks & bans** เป็น Browser source หน้าตาเหมือน Head to head ทุกอย่าง
+เพิ่มกราฟิก **Team picks & bans** ใน OBS หน้าตาเหมือน Head to head ทุกอย่าง
 และตามคู่ที่ออกอากาศเหมือนกัน ต่างกันตรงขอบเขตที่นับ: อันนี้นับ **ทุกเกมที่แต่ละทีม
 ลงเล่นในรายการนี้** ไม่ใช่เฉพาะเกมที่สองทีมนี้เจอกันเอง
 
@@ -527,48 +571,50 @@ each team has played in the event, and the line under it says so; it is not a sc
 
 **EN**
 
-Six more Browser sources (OBS sources in the title bar): **Starting soon**, **Be right back**,
+Six more graphics (on **Overlay**): **Starting soon**, **Be right back**,
 **Ending**, **VS screen**, **Lower third** and **Scoreboard**. All take their teams, scores and
 colours from the match on air, so teams that swap sides after a game swap here too.
 
-The **Scenes and lower third** card at the bottom of the Control Panel drives them:
+The **SCENES AND LOWER THIRD** card at the bottom of **Live → Control panel** (Pro) drives them:
 
 - **Lower third:** type a name, a role and a handle, press **Show**, press **Hide** when done. While it
   is on air the button reads **Update**, which swaps the text without taking the bar down. A bar with
   all three boxes empty never shows. **+ Add another card** adds more bars (up to four): each has its own
   Show/Hide and they stack from the bottom while on air, so two casters can be up together.
 - **Countdown:** minutes (0.5 is 30 seconds), an optional label, **Start**. The Starting soon scene
-  counts down and reads LIVE NOW at zero. Every open copy shows the same time.
+  counts down and reads LIVE NOW at zero. Every open copy shows the same time. With OBS connected,
+  **Live → On air** can switch OBS to another screen at zero (**When the countdown reaches 0, switch OBS to**).
 - **Animated background:** six styles and twelve colour sets, or **Match the app colours**. **New layout**
   rearranges the same style. Lower **Quality** if OBS stutters on a slow computer.
 - **Scene wording:** headlines for Starting soon, Be right back and Ending. Empty boxes use the standard wording.
 
-**Colours are per page** on these six sources: in each page's editor (OBS source > Interact > Style) the blue, red, accent and text colours belong to that page only. Colours you leave alone follow the app colours; **×** puts one back, **Reset this page's colours** puts them all back. Starting soon, Be right back and Ending share one set.
+**Colours are per page** on these six graphics: in each one's editor (**Overlay** → click it → **Style**) the blue, red, accent and text colours belong to that page only. Colours you leave alone follow the app colours; **×** puts one back, **Reset this page's colours** puts them all back. Starting soon, Be right back and Ending share one set.
 
 Ending shows a WINNER tag for whichever team leads on score, and nothing while the score is level.
-Each page has its own **Edit layout** (OBS source > Interact), like the other overlays, and Oxanium and
+Each has its own editor (click it on **Overlay**), like the other graphics, and Oxanium and
 Rajdhani are available in its font lists without installing anything.
 
 **TH**
 
-Browser source เพิ่มอีกหก (แถบบน OBS sources): **Starting soon**, **Be right back**, **Ending**,
+กราฟิกเพิ่มอีกหก (ในหน้า **Overlay**): **Starting soon**, **Be right back**, **Ending**,
 **VS screen**, **Lower third** และ **Scoreboard** ทุกอันดึงทีม คะแนน และสีจากคู่ที่ออกอากาศ
 ทีมสลับฝั่งหลังจบเกมก็สลับตามด้วย
 
-การ์ด **ฉากคั่นรายการและแถบชื่อ** ท้ายหน้าคุมงานสั่งทั้งหมด:
+การ์ด **ฉากคั่นรายการและแถบชื่อ** ท้าย **ไลฟ์ → แผงควบคุม** (โหมดโปร) สั่งทั้งหมด:
 
 - **แถบชื่อ:** พิมพ์ชื่อ ตำแหน่ง ชื่อบัญชี กด **แสดง** แล้วกด **ซ่อน** เมื่อเสร็จ ระหว่างที่ขึ้นอยู่ ปุ่มจะเป็น
   **อัปเดต** ซึ่งเปลี่ยนข้อความโดยไม่ต้องเอาแถบลง ถ้าทั้งสามช่องว่าง แถบจะไม่ขึ้นเลย **+ เพิ่มแถบอีกอัน** เพิ่มได้สูงสุดสี่แถบ แต่ละแถบแสดง/ซ่อนแยกกัน และซ้อนจากล่างขึ้นบนตอนขึ้นพร้อมกัน เช่น ผู้บรรยายสองคน
 - **นับถอยหลัง:** ใส่นาที (0.5 คือ 30 วินาที) ข้อความกำกับ (ไม่ใส่ก็ได้) แล้วกด **เริ่ม** ฉาก Starting soon
-  นับถอยหลังและขึ้น LIVE NOW เมื่อถึงศูนย์ ทุกหน้าที่เปิดอยู่ขึ้นเวลาตรงกัน
+  นับถอยหลังและขึ้น LIVE NOW เมื่อถึงศูนย์ ทุกหน้าที่เปิดอยู่ขึ้นเวลาตรงกัน ถ้าเชื่อม OBS แล้ว
+  **ไลฟ์ → ออนแอร์** สั่งให้ OBS เปลี่ยนจอเมื่อถึงศูนย์ได้ (**เมื่อนับถอยหลังถึง 0 ให้ OBS เปลี่ยนไปที่**)
 - **พื้นหลังเคลื่อนไหว:** หกสไตล์ สิบสองชุดสี หรือ **ตามสีของแอพ** **สุ่มใหม่** จัดวางสไตล์เดิมใหม่
   ลด **คุณภาพ** ถ้า OBS กระตุกบนเครื่องที่ช้า
 - **ข้อความบนฉาก:** หัวเรื่องของ Starting soon, Be right back และ Ending ช่องที่ว่างใช้ข้อความมาตรฐาน
 
-**สีแยกรายหน้า** ในหกแหล่งนี้: ในตัวแก้ของแต่ละหน้า (OBS source > Interact > Style) สีน้ำเงิน แดง สีเน้น และตัวอักษรเป็นของหน้านั้นหน้าเดียว สีที่ไม่ได้แตะจะตามสีของแอพ **×** คืนสีนั้นให้ตามแอพ **คืนสีของหน้านี้** คืนทั้งหมด Starting soon, Be right back และ Ending ใช้ชุดเดียวกัน
+**สีแยกรายหน้า** ในหกกราฟิกนี้: ในหน้าแก้ของแต่ละอัน (**Overlay** → คลิกที่กราฟิก → **สไตล์**) สีน้ำเงิน แดง สีเน้น และตัวอักษรเป็นของหน้านั้นหน้าเดียว สีที่ไม่ได้แตะจะตามสีของแอพ **×** คืนสีนั้นให้ตามแอพ **คืนสีของหน้านี้** คืนทั้งหมด Starting soon, Be right back และ Ending ใช้ชุดเดียวกัน
 
 ฉาก Ending ขึ้นป้าย WINNER ให้ทีมที่นำอยู่ และไม่ขึ้นอะไรถ้าคะแนนเท่ากัน
-ทุกหน้ามี **จัดตำแหน่ง** ของตัวเอง (OBS source > Interact) เหมือน overlay อื่น และเลือกฟอนต์
+ทุกอันมีหน้าแก้ของตัวเอง (คลิกที่กราฟิกในหน้า **Overlay**) เหมือนกราฟิกอื่น และเลือกฟอนต์
 Oxanium กับ Rajdhani ได้เลยโดยไม่ต้องลงในเครื่อง
 
 ---
@@ -577,7 +623,7 @@ Oxanium กับ Rajdhani ได้เลยโดยไม่ต้องล�
 
 **EN**
 
-Add **Team card, blue side** and **Team card, red side** as Browser sources. Each shows one
+Add the **Team card, blue side** and **Team card, red side** graphics to OBS. Each shows one
 team: its series and game records with win rates, its record on each side, its last five
 series, the heroes it picks most with the win rate for each, the heroes opponents ban
 against it, and each player's favourite heroes.
@@ -588,11 +634,11 @@ tournament match is on air they count that tournament; otherwise every tournamen
 
 To pin one team, use `?team=<id>` instead of `?side=`, and add `&tournament=all` to count every
 tournament. Side records and player heroes only count drafts made on version 3.0.13 or later.
-A team typed in by hand on the Control Panel, rather than picked from the registry, has no card.
+A team typed in by hand on **Live**, rather than picked from the registry, has no card.
 
 **TH**
 
-เพิ่ม **Team card, blue side** และ **Team card, red side** เป็น Browser source แต่ละอันแสดง
+เพิ่มกราฟิก **Team card, blue side** และ **Team card, red side** ใน OBS แต่ละอันแสดง
 ทีมเดียว: ผลซีรีส์และเกมพร้อมอัตราชนะ ผลตอนเล่นแต่ละฝั่ง ผลซีรีส์ 5 คู่ล่าสุด ฮีโร่ที่หยิบ
 บ่อยที่สุดพร้อมอัตราชนะของแต่ละตัว ฮีโร่ที่คู่แข่งแบนใส่ และฮีโร่ที่ผู้เล่นแต่ละคนใช้บ่อย
 
@@ -601,7 +647,7 @@ A team typed in by hand on the Control Panel, rather than picked from the regist
 ถ้าไม่มีคู่ออกอากาศ จะนับทุกรายการ
 
 ถ้าจะล็อกไว้ทีมเดียว ให้ใช้ `?team=<id>` แทน `?side=` และเติม `&tournament=all` ถ้าจะนับทุกรายการ
-สถิติฝั่งและฮีโร่ของผู้เล่นนับจากดราฟต์ตั้งแต่เวอร์ชัน 3.0.13 ทีมที่พิมพ์ชื่อเองบนหน้าคุมงาน
+สถิติฝั่งและฮีโร่ของผู้เล่นนับจากดราฟต์ตั้งแต่เวอร์ชัน 3.0.13 ทีมที่พิมพ์ชื่อเองบนหน้า **ไลฟ์**
 โดยไม่ได้เลือกจากทะเบียนทีม จะไม่มีการ์ด
 
 ---
@@ -613,26 +659,30 @@ A team typed in by hand on the Control Panel, rather than picked from the regist
 Everything lives on this computer only. There is no cloud copy, so if the machine dies,
 the teams, brackets and every recorded draft go with it.
 
-1. On **HOME**, scroll to **Backup**
-2. Click **SAVE A BACKUP** — one file with everything: teams, logos, brackets, drafts,
-   and your background images
+1. **Settings → General → BACKUP**
+2. Click **Save a backup** — one file with everything: teams, logos, brackets, drafts,
+   and imported fonts
 3. Keep it somewhere that is not this PC. A backup on the same machine does not survive
    the machine
 
-To bring it back, on a new PC or after a reinstall, click **RESTORE…** and pick the file.
+To bring it back, on a new PC or after a reinstall, click **Restore…** and pick the file.
 It shows what is inside and asks before changing anything. Anything already on the machine
 is kept — records already there are skipped, never overwritten.
 
 Worth doing after the draw, and again at the end of each event day. The file is small.
+
+**Automatic backups** (same place): Nuzka also saves a backup by itself about a minute after teams or
+tournaments change, every 15 minutes, and each time it starts. Pick one in the list and press **Go back**
+to return everything to that moment. What you have now is kept aside, never deleted.
 
 **TH**
 
 ข้อมูลทั้งหมดอยู่ในเครื่องนี้เครื่องเดียว ไม่มีสำเนาบนคลาวด์ ถ้าเครื่องพัง ทีม สายการแข่ง
 และดราฟต์ที่บันทึกไว้ทั้งหมดจะหายไปด้วย
 
-1. ที่ **หน้าแรก** เลื่อนลงไปที่ **สำรองข้อมูล**
+1. **ตั้งค่า → ทั่วไป → สำรองข้อมูล**
 2. กด **บันทึกไฟล์สำรอง** จะได้ไฟล์เดียวที่มีทุกอย่าง ทั้งทีม โลโก้ สายการแข่ง ดราฟต์
-   และภาพพื้นหลังที่ทำไว้
+   และฟอนต์ที่นำเข้า
 3. เก็บไฟล์ไว้ที่อื่นที่ไม่ใช่เครื่องนี้ ไฟล์สำรองที่อยู่ในเครื่องเดียวกันจะหายไปพร้อมเครื่อง
 
 เวลาจะเอากลับมา ไม่ว่าจะเครื่องใหม่หรือลงโปรแกรมใหม่ ให้กด **กู้คืน…** แล้วเลือกไฟล์
@@ -641,48 +691,59 @@ Worth doing after the draw, and again at the end of each event day. The file is 
 
 ควรทำหลังจับสาย และทำอีกครั้งตอนจบวันแข่ง ไฟล์เล็กมาก
 
+**สำรองข้อมูลอัตโนมัติ** (ที่เดียวกัน): Nuzka สำรองให้เองประมาณหนึ่งนาทีหลังทีมหรือทัวร์นาเมนต์เปลี่ยน
+ทุก 15 นาที และทุกครั้งที่เปิดโปรแกรม เลือกชุดในรายการแล้วกด **ย้อนกลับ** ทุกอย่างจะกลับไปที่จุดนั้น
+ข้อมูลตอนนี้จะถูกเก็บแยกไว้ ไม่ถูกลบ
+
 ---
 
-## Coming from version 2 / ย้ายมาจากเวอร์ชัน 2
+## Coming from Nuzka 3 or version 2 / ย้ายมาจาก Nuzka 3 หรือเวอร์ชัน 2
 
 **EN**
 
-If you used **ROV Overlay Tool v2**, bring everything across with a backup file. v2 writes the
-same file this app reads, so nothing has to be typed in again.
+**Nuzka 3**: **Settings → NUZKA 3 → Bring my events from Nuzka 3**. Teams, tournaments, design, themes, fonts,
+sounds and supporter key come across. Nuzka 3's own files are only read, never changed. **Undo import** puts Nuzka 4
+back as it was. Nuzka 4's graphics use a new address: **Live** offers **Replace them** for graphics still on Nuzka 3's.
 
-1. In **v2**, save a backup (its Settings page) and keep the `.json` file
-2. In this app, go to **SETTINGS**, scroll to **BACKUP AND RESTORE**, and press **Restore**
-3. Pick that file. It first shows what the file holds — teams, tournaments, matches and
-   recorded drafts — and asks before writing anything
-
-What comes across: teams and their players, tournaments, brackets, every match and every
-recorded draft.
-
-What does not: team logos and background images, the board as you left it (current picks and
-bans, the score), your colours and styles, sound levels and hotkeys. Those are quick
-to set again and are meant to be per-machine.
-
-- **Restoring twice is safe.** Anything already here is kept and duplicates are skipped, so a
-  second restore changes nothing
-- **Your v2 is never touched.** This app reads the file you saved and nothing else
+**Version 2**: save a backup in v2, then **Restore…** it here (**Settings → General → BACKUP**). Teams, tournaments,
+brackets and recorded drafts come across; logos, colours, sound levels and hotkeys do not.
 
 **TH**
 
-ถ้าคุณเคยใช้ **ROV Overlay Tool เวอร์ชัน 2** ย้ายของมาได้ด้วยไฟล์สำรองข้อมูล เวอร์ชัน 2 บันทึกไฟล์แบบเดียวกับ
-ที่แอปนี้อ่านได้ จึงไม่ต้องพิมพ์ใหม่
+**Nuzka 3**: **ตั้งค่า → NUZKA 3 → ย้ายงานของฉันมาจาก Nuzka 3** ย้ายทีม ทัวร์นาเมนต์ ดีไซน์ ธีม ฟอนต์ เสียง
+และคีย์ผู้สนับสนุนมาให้ ไฟล์ของ Nuzka 3 ถูกอ่านอย่างเดียว ไม่ถูกแก้ ปุ่ม **ยกเลิกการย้าย** พา Nuzka 4 กลับไปเหมือนเดิม
+กราฟิกของ Nuzka 4 ใช้ที่อยู่ใหม่ หน้า **ไลฟ์** มีปุ่ม **เปลี่ยนให้** สำหรับกราฟิกที่ยังใช้ที่อยู่ของ Nuzka 3
 
-1. ที่ **เวอร์ชัน 2** กดสำรองข้อมูล (หน้าตั้งค่าของเวอร์ชัน 2) แล้วเก็บไฟล์ `.json` ไว้
-2. ที่แอปนี้ ไปหน้า **ตั้งค่า** เลื่อนลงไปที่ **สำรองและกู้คืนข้อมูล** แล้วกด **กู้คืน**
-3. เลือกไฟล์นั้น โปรแกรมจะแสดงให้ดูก่อนว่าในไฟล์มีอะไร ทีม ทัวร์นาเมนต์ คู่แข่ง และดราฟต์ที่บันทึกไว้
-   แล้วค่อยถามยืนยันก่อนเขียนอะไรลงเครื่อง
+**เวอร์ชัน 2**: กดสำรองข้อมูลในเวอร์ชัน 2 แล้วกด **กู้คืน…** ที่นี่ (**ตั้งค่า → ทั่วไป → สำรองข้อมูล**)
+ทีม ทัวร์นาเมนต์ สายการแข่ง และดราฟต์ที่บันทึกไว้จะย้ายมา ส่วนโลโก้ สี ระดับเสียง และคีย์ลัดไม่ย้าย
 
-**ของที่ย้ายมา** ทีมและผู้เล่น ทัวร์นาเมนต์ สายการแข่ง คู่แข่งทุกคู่ และดราฟต์ที่บันทึกไว้ทุกชุด
+---
 
-**ของที่ไม่ย้าย** โลโก้ทีมและภาพพื้นหลัง กระดานที่ค้างอยู่ (พิคแบนและสกอร์ปัจจุบัน) สีและสไตล์
-ระดับเสียง และคีย์ลัด พวกนี้ตั้งใหม่ไม่กี่นาที และตั้งใจให้เป็นของแต่ละเครื่องอยู่แล้ว
+## Settings / ตั้งค่า
 
-- **กู้คืนซ้ำได้ ไม่เสียหาย** ของที่มีอยู่แล้วจะไม่ถูกแตะ รายการที่ซ้ำจะถูกข้าม กู้คืนอีกรอบจึงไม่เปลี่ยนอะไร
-- **ไม่ไปยุ่งกับเวอร์ชัน 2** แอปนี้อ่านแค่ไฟล์ที่คุณบันทึกไว้เท่านั้น
+**EN**
+
+**Settings** has two tabs.
+
+- **General**: language, **Easy or Pro**, **Text size** (100 / 125 / 150 %), supporter key, backups, heroes you added
+  (**Add hero**: a new hero shows straight away, no update needed), **Bring my events from Nuzka 3**, and updates.
+  Pro also shows which versions to get, the server and its log.
+- **Hotkeys**: the keys from **8. Keyboard shortcuts**.
+
+**Help** is this guide, with a search box, **Copy diagnostics** (for a message asking for help; nothing is sent anywhere)
+and **Open in browser**.
+
+**TH**
+
+**ตั้งค่า** มีสองแท็บ
+
+- **ทั่วไป**: ภาษา **ง่ายหรือโปร** **ขนาดตัวอักษร** (100 / 125 / 150 %) คีย์ผู้สนับสนุน สำรองข้อมูล ฮีโร่ที่เพิ่มเอง
+  (**เพิ่มฮีโร่**: ฮีโร่ใหม่ขึ้นทันที ไม่ต้องรออัปเดต) **ย้ายงานของฉันมาจาก Nuzka 3** และอัปเดต
+  โหมดโปรมีเลือกรับเวอร์ชันแบบไหน รายละเอียดเซิร์ฟเวอร์ และบันทึกของเซิร์ฟเวอร์ด้วย
+- **คีย์ลัด**: ปุ่มลัดในข้อ **8. คีย์ลัด**
+
+**ช่วยเหลือ** คือคู่มือนี้ มีช่องค้นหา ปุ่ม **คัดลอกข้อมูลวินิจฉัย** (ไว้แนบตอนขอความช่วยเหลือ ไม่ถูกส่งไปไหน)
+และ **เปิดในเบราว์เซอร์**
 
 ---
 
@@ -690,7 +751,7 @@ to set again and are meant to be per-machine.
 
 | What / อะไร | Where / ที่ไหน |
 |---|---|
-| Sounds / เสียง | `%APPDATA%\Nuzka4\sounds` (the **Open sounds folder** button / ปุ่ม **Open sounds folder**) |
+| Sounds / เสียง | `%APPDATA%\Nuzka4\sounds` (Sound screen: **Open sounds folder** / หน้าเสียง: **เปิดโฟลเดอร์เสียง**) |
 | Teams, tournaments / ทีม ทัวร์นาเมนต์ | `%APPDATA%\Nuzka4\data` |
 | Logos, backgrounds / โลโก้ ภาพพื้นหลัง | `%APPDATA%\Nuzka4\media` |
 

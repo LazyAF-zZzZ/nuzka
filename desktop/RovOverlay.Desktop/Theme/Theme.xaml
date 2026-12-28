@@ -129,17 +129,18 @@
 
     <!-- Text roles -->
     <Style x:Key="PageTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="18"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontFamily" Value="{StaticResource HeadingFont}"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontTitle}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
     </Style>
     <Style x:Key="SectionTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontLabel}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
     </Style>
     <Style x:Key="FieldLabel" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontLabel}"/>
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
@@ -149,7 +150,7 @@
     </Style>
     <Style x:Key="MonoText" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontCaption}"/>
     </Style>
     <Style x:Key="Icon" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
@@ -162,7 +163,7 @@
         <Setter Property="Background" Value="{StaticResource Surface1Brush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource CardRadius}"/>
     </Style>
     <!-- A card for what is live: the Card fill with a coral tint that fades out down the first third, like the
          tinted header of a profile card. Coral because coral means "happening now"; use it on one or two cards a page. -->
@@ -177,8 +178,8 @@
         </Setter>
     </Style>
     <Style x:Key="Pill" TargetType="Border">
-        <Setter Property="CornerRadius" Value="9"/>
-        <Setter Property="Padding" Value="8,1,8,2"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ChipRadius}"/>
+        <Setter Property="Padding" Value="{DynamicResource ChipPadding}"/>
         <Setter Property="Background" Value="{StaticResource Surface3Brush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
@@ -205,8 +206,9 @@
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Padding" Value="{DynamicResource ButtonPadding}"/>
+        <Setter Property="MinHeight" Value="{DynamicResource ButtonHeightSmall}"/>
+        <Setter Property="core:Ui.CornerRadius" Value="{DynamicResource ButtonRadiusSmall}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -219,13 +221,13 @@
                         <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
                         <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True"
-                                CornerRadius="{Binding (core:Ui.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}">
+                                CornerRadius="{TemplateBinding core:Ui.CornerRadius}">
                             <Grid>
                                 <!-- The overlay is always there and fades in. Opacity can be
                                      animated on any colour variant; the brushes themselves
                                      cannot, they are frozen shared resources. -->
                                 <Border x:Name="Overlay" Background="{StaticResource HoverOverlayBrush}" Opacity="0"
-                                        CornerRadius="{Binding (core:Ui.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}"/>
+                                        CornerRadius="{TemplateBinding core:Ui.CornerRadius}"/>
                                 <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
                             </Grid>
@@ -289,11 +291,13 @@
     </Style>
 
     <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
-        <Setter Property="Width" Value="28"/>
-        <Setter Property="Height" Value="28"/>
+        <Setter Property="Width" Value="{DynamicResource ButtonHeightSmall}"/>
+        <Setter Property="Height" Value="{DynamicResource ButtonHeightSmall}"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontBody}"/>
+        <!-- An icon glyph is no name for a screen reader: speak the tooltip unless the button sets its own name. -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
     </Style>
 
     <!-- Window caption buttons (custom title bar) -->
@@ -346,7 +350,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="7,4"/>
-        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="MinHeight" Value="{DynamicResource FieldHeight}"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="CaretBrush" Value="{StaticResource TextBrush}"/>
         <Setter Property="SelectionBrush" Value="{StaticResource GoldBrush}"/>
@@ -355,7 +359,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" SnapsToDevicePixels="True">
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource FieldRadius}" SnapsToDevicePixels="True">
                         <Grid>
                             <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{StaticResource MutedBrush}"
                                        Margin="{TemplateBinding Padding}" Padding="2,0,0,0" IsHitTestVisible="False"
@@ -375,7 +379,8 @@
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource MutedBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource TextBrush}"/>
+                            <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -414,7 +419,8 @@
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Background" Value="{StaticResource BgBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
-        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="MinHeight" Value="{DynamicResource FieldHeight}"/>
         <Setter Property="Padding" Value="8,0,26,0"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="MaxDropDownHeight" Value="320"/>
@@ -426,7 +432,7 @@
                                       IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
-                                    <Border x:Name="Bd" CornerRadius="4" BorderThickness="1"
+                                    <Border x:Name="Bd" CornerRadius="{DynamicResource FieldRadius}" BorderThickness="{Binding BorderThickness, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                             Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                             BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}">
                                         <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,1,10,0"
@@ -464,7 +470,8 @@
                         <!-- The toggle draws the border from this ComboBox's own BorderBrush,
                              so changing it here lights the whole box. -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                            <Setter Property="BorderBrush" Value="{StaticResource TextBrush}"/>
+                            <Setter Property="BorderThickness" Value="2"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -549,49 +556,6 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Sidebar navigation item. DataContext is a NavItem (Glyph, Title). -->
-    <Style x:Key="NavButton" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource Muted2Brush}"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" Height="34" Margin="8,1" CornerRadius="5" Background="Transparent"
-                            BorderThickness="1" BorderBrush="Transparent">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="36"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Rectangle x:Name="Indicator" Width="3" Height="16" RadiusX="1.5" RadiusY="1.5"
-                                       HorizontalAlignment="Left" Fill="{StaticResource GoldBrush}" Visibility="Hidden"/>
-                            <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{Binding Glyph}"
-                                       HorizontalAlignment="Center" FontSize="15"/>
-                            <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis"/>
-                        </Grid>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Surface2Brush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Surface3Brush}"/>
-                            <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
-                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource GoldBrush}"/>
-                            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <!-- Segmented control item (a group of RadioButtons) -->
     <Style x:Key="Segment" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Muted2Brush}"/>
@@ -601,10 +565,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" MinHeight="24" CornerRadius="3" Margin="1" Background="Transparent" Padding="{TemplateBinding Padding}"
-                            BorderThickness="1" BorderBrush="Transparent">
-                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
+                        <Border x:Name="Bd" MinHeight="{DynamicResource ButtonHeightSmall}" CornerRadius="{DynamicResource ButtonRadiusSmall}" Margin="1" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
@@ -614,7 +580,7 @@
                             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -625,8 +591,8 @@
         <Setter Property="Background" Value="{StaticResource Surface0Brush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Padding" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource ButtonRadius}"/>
+        <Setter Property="Padding" Value="2"/>
     </Style>
 
     <!-- Underline tab (a group of RadioButtons that switch a page's content): the active one is white with a
@@ -641,10 +607,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
-                            BorderThickness="0,0,0,2" BorderBrush="Transparent">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
+                        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
@@ -654,7 +623,7 @@
                             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverOverlayBrush}"/>
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -682,8 +651,8 @@
                     <Border x:Name="Bd" Background="Transparent" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
                         <Grid>
                             <ContentPresenter/>
-                            <Rectangle x:Name="FocusBar" Width="2" HorizontalAlignment="Left" Fill="{StaticResource GoldBrush}"
-                                       Visibility="Collapsed" IsHitTestVisible="False"/>
+                            <Border x:Name="FocusBar" BorderThickness="2" BorderBrush="{StaticResource TextBrush}" CornerRadius="4"
+                                    Visibility="Collapsed" IsHitTestVisible="False"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -710,6 +679,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Background="Transparent">
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
                         <Border Height="4" CornerRadius="2" Background="{StaticResource Surface3Brush}" VerticalAlignment="Center"/>
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
@@ -746,13 +716,18 @@
                             </Track.Thumb>
                         </Track>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
     <Style x:Key="PillText" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{DynamicResource FontCaption}"/>
         <Setter Property="Foreground" Value="{StaticResource Muted2Brush}"/>
     </Style>
 
@@ -765,15 +740,18 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="Transparent">
-                        <ContentPresenter VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
+                        <Border Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource GoldBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource GoldBrush}"/>
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -799,7 +777,9 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="Box" Width="16" Height="16" CornerRadius="3" BorderThickness="1" VerticalAlignment="Center"
+                        <Grid>
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}"><Border Style="{StaticResource FocusGap}"/></Border>
+                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" BorderThickness="1" VerticalAlignment="Center"
                                 BorderBrush="{StaticResource InputBorderBrush}" Background="{StaticResource BgBrush}">
                             <Grid>
                                 <Path x:Name="Tick" Data="M2.5,7.5 L6,11 L12.5,3.5" Stroke="{StaticResource OnGoldBrush}" StrokeThickness="2"
@@ -807,6 +787,7 @@
                                 <Rectangle x:Name="Dash" Width="8" Height="2" Fill="{StaticResource OnGoldBrush}" Visibility="Collapsed"/>
                             </Grid>
                         </Border>
+                        </Grid>
                         <ContentPresenter x:Name="Label" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </StackPanel>
                     <ControlTemplate.Triggers>
@@ -827,7 +808,7 @@
                             <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource GoldBrush}"/>
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
@@ -847,7 +828,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Grid Width="16" Height="16" VerticalAlignment="Center">
+                        <Grid Width="18" Height="18" VerticalAlignment="Center">
+                            <Border x:Name="FocusRing" Style="{StaticResource FocusRing}" CornerRadius="13"><Border Style="{StaticResource FocusGap}" CornerRadius="11"/></Border>
                             <Ellipse x:Name="Ring" Stroke="{StaticResource InputBorderBrush}" StrokeThickness="1" Fill="{StaticResource Surface0Brush}"/>
                             <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{StaticResource GoldBrush}" Visibility="Collapsed"/>
                         </Grid>
@@ -864,8 +846,7 @@
                             <Setter Property="Foreground" Value="{StaticResource GoldBrush}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Ring" Property="Stroke" Value="{StaticResource GoldBrush}"/>
-                            <Setter TargetName="Ring" Property="StrokeThickness" Value="2"/>
+                            <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
