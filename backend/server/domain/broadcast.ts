@@ -83,7 +83,18 @@ export interface SceneText {
   endingSubtitle: string;
 }
 
+// Overlay style (Nuzka 4 style looks, 2026-12-28): one name for a whole set of shapes, fonts and positions on the
+// draft bar, scoreboard, lower third, team list and break scenes. '' is the standard look every page always had.
+// Each name has its own sheet, public/css/styles/<name>.css (a test checks they exist).
+export const OVERLAY_STYLES = ['', 'studio', 'arcade', 'riso', 'lacquer', 'hud'] as const;
+export type OverlayStyle = typeof OVERLAY_STYLES[number];
+
+export function sanitizeOverlayStyle(value: unknown): OverlayStyle {
+  return OVERLAY_STYLES.find((name) => name === value) ?? '';
+}
+
 export interface Broadcast {
+  style: OverlayStyle;
   background: Background;
   // ค่าที่ฉากนั้นทับ background ตัวกลาง เก็บเฉพาะคีย์ที่ถูกตั้งแยก (ดู effectiveBackground)
   sceneBackgrounds: SceneBackgrounds;
@@ -107,6 +118,7 @@ export function emptyLowerThird(): LowerThird {
 
 export function defaultBroadcast(): Broadcast {
   return {
+    style: '',
     background: { ...BACKGROUND_DEFAULT },
     sceneBackgrounds: {},
     colours: {},
@@ -293,6 +305,7 @@ export function sanitizeSceneText(value: unknown): SceneText {
 export function sanitizeBroadcast(value: unknown): Broadcast {
   const source = asObject(value);
   return {
+    style: sanitizeOverlayStyle(source.style),
     background: sanitizeBackground(source.background),
     sceneBackgrounds: sanitizeSceneBackgrounds(source.sceneBackgrounds),
     colours: sanitizeColours(source.colours),

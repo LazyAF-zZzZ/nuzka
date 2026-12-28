@@ -1,0 +1,31 @@
+/* Shared by every overlay style sheet: each css/styles/<name>.css imports this first.
+ *
+ * overlay-size.js puts the chosen style on <html data-style="..."> and loads that one sheet, so every rule here
+ * and in the style sheets starts with html[data-style...]: a page a sheet does not mention keeps its standard look.
+ *
+ * Fonts: a style names its own in --st-display / --st-name / --st-num / --st-body. A font the operator picked in
+ * Design still wins: overlay-fonts.js marks <html> with ov-font-<role>-set for each role that has one. Only
+ * fonts that ship with Windows or with Nuzka (Kanit, Oxanium, Rajdhani) are named, so nothing is downloaded and OBS
+ * draws the same letters offline; Kanit is always in the stack for Thai. */
+
+html[data-style].ov-font-heading-set { --st-display: var(--ov-font-heading); }
+html[data-style].ov-font-name-set { --st-name: var(--ov-font-name); }
+html[data-style].ov-font-number-set { --st-num: var(--ov-font-number); }
+html[data-style].ov-font-body-set { --st-body: var(--ov-font-body); }
+
+/* The broadcast pages (scoreboard, lower third, break scenes) read --bc-display / --bc-body; overlay-broadcast.js
+   puts bc-font-* on <body> when the operator picked a font, and then that one stays. */
+html[data-style] body:not(.bc-font-heading) { --bc-display: var(--st-display); }
+html[data-style] body:not(.bc-font-body) { --bc-body: var(--st-body); }
+
+/* Draft bar: the standard frame's light sweeps and glints belong to the standard look */
+html[data-style] .pick-section::before,
+html[data-style] .pick-section::after,
+html[data-style] .pick-slot::before { display: none; }
+html[data-style] .pick-section { border: none; box-shadow: none; }
+html[data-style] .blue-team .pick-slot,
+html[data-style] .red-team .pick-slot { box-shadow: none; }
+html[data-style] .tournament-name,
+html[data-style] .timer,
+html[data-style] .player-name,
+html[data-style] .ban-label { text-shadow: none; }

@@ -503,11 +503,36 @@
         checkVersion();
     }
 
+    // --- Overlay style (style looks, 2026-12-28) ------------------------------
+    // state.broadcast.style names a sheet in css/styles/ that reshapes the graphics (cards, fonts, positions).
+    // Its rules all start with html[data-style="<name>"], so a page the sheet says nothing about stays as it is.
+    // '' is the standard look: no sheet at all. Names must match OVERLAY_STYLES in server/domain/broadcast.ts.
+    const STYLE_NAMES = ['studio', 'arcade', 'riso', 'lacquer', 'hud'];
+    const styleSheet = document.createElement('link');
+    styleSheet.rel = 'stylesheet';
+    // New shapes and fonts change how wide names are: let the pages fit their text again, as after a font change
+    styleSheet.addEventListener('load', () => window.dispatchEvent(new Event('rov-fonts')));
+    function applyStyle(name) {
+        const root = document.documentElement;
+        const next = STYLE_NAMES.indexOf(name) >= 0 ? name : '';
+        if ((root.dataset.style || '') === next) return;
+        if (next) {
+            styleSheet.href = '/css/styles/' + next + '.css';
+            if (!styleSheet.isConnected) document.head.appendChild(styleSheet);
+            root.dataset.style = next;
+        } else {
+            styleSheet.remove();
+            delete root.dataset.style;
+            window.dispatchEvent(new Event('rov-fonts'));
+        }
+    }
+
     applySize(locked || '1080');
     if (locked) {
         // หน้าที่ล็อกขนาดไว้ ยังต้องรับภาพพื้นหลังตามปกติ
         if (typeof socket !== 'undefined') {
             socket.on('stateUpdate', (s) => {
+                applyStyle(s && s.broadcast && s.broadcast.style);
                 window.__lastSkin = s && s.skin;
                 applySkin(window.__lastSkin);
                 window.__lastTextureState = s;
@@ -521,6 +546,7 @@
     // applySize ต้องมาก่อน applySkin เพราะการเลือกไฟล์ขึ้นกับขนาดที่เพิ่งตั้ง
     if (typeof socket !== 'undefined') {
         socket.on('stateUpdate', (state) => {
+            applyStyle(state && state.broadcast && state.broadcast.style);
             applySize(state && state.overlaySize);
             window.__lastSkin = state && state.skin;
             applySkin(window.__lastSkin);

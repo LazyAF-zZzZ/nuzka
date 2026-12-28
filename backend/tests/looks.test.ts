@@ -13,6 +13,7 @@ process.env.CONTROL_TOKEN = '';
 
 const look = require('../server/domain/look') as typeof import('../server/domain/look');
 const settings = require('../server/domain/settings') as typeof import('../server/domain/settings');
+const broadcast = require('../server/domain/broadcast') as typeof import('../server/domain/broadcast');
 const theme = require('../server/domain/draft-theme') as typeof import('../server/domain/draft-theme');
 const { getState } = require('../server/store/live-state') as typeof import('../server/store/live-state');
 const { createApp } = require('../server/index') as typeof import('../server/index');
@@ -21,8 +22,9 @@ const { closeDatabase } = require('../server/store/db') as typeof import('../ser
 type Looks = { builtIn: { id: string; name: string; swatches: string[] }[]; saved: { id: string; name: string; swatches: string[] }[];
   current: string; swatches: string[] };
 
-test('three to five built-in looks, each setting every shared colour as #rrggbb', () => {
-  assert.ok(look.BUILT_IN_LOOKS.length >= 3 && look.BUILT_IN_LOOKS.length <= 5);
+test('three to ten built-in looks, each setting every shared colour as #rrggbb', () => {
+  // the app lays the tiles out in a wrapping row, so ten still fit; more turns the picker into a wall
+  assert.ok(look.BUILT_IN_LOOKS.length >= 3 && look.BUILT_IN_LOOKS.length <= 10);
   assert.strictEqual(new Set(look.BUILT_IN_LOOKS.map((l) => l.id)).size, look.BUILT_IN_LOOKS.length, 'ids are unique');
   look.BUILT_IN_LOOKS.forEach((l) => {
     settings.THEME_COLOR_KEYS.forEach((key) => assert.match(l.look.theme[key] || '', /^#[0-9a-f]{6}$/, `${l.id}.${key}`));
@@ -52,6 +54,39 @@ test('a theme file read with and without a look block', () => {
   const withLook = theme.readDraftTheme({ format: theme.THEME_FORMAT, version: 1, look: { theme: { accent: '#ff6b57' } } });
   assert.ok(withLook.error === undefined);
   assert.deepStrictEqual(withLook.file.look, { theme: { accent: '#ff6b57' }, colours: {}, background: {} });
+});
+
+test('every overlay style has a style sheet, and every style look names one', () => {
+  const dir = path.join(__dirname, '..', '..', 'public', 'css', 'styles');
+  broadcast.OVERLAY_STYLES.filter((name) => name).forEach((name) => {
+    const css = fs.readFileSync(path.join(dir, `${name}.css`), 'utf8');
+    // a rule without the prefix would leak into the standard look and into every other style
+    css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '').split('}').map((rule) => rule.split('{')[0].trim())
+      .filter((sel) => sel && !sel.startsWith('@') && !/^(from|to|\d+%)$/.test(sel))
+      .forEach((sel) => sel.split(/,(?![^(]*\))/).forEach((one) =>
+        assert.match(one.trim(), new RegExp(`^html\\[data-style="${name}"\\]`), `${name}.css: ${one.trim()}`)));
+  });
+  const script = fs.readFileSync(path.join(dir, '..', '..', 'js', 'overlay-size.js'), 'utf8');
+  const names = /STYLE_NAMES = \[([^\]]*)\]/.exec(script)![1].match(/'([a-z]+)'/g)!.map((q) => q.slice(1, -1));
+  assert.deepStrictEqual(names, broadcast.OVERLAY_STYLES.filter((name) => name), 'the page knows the same names');
+  const styled = look.BUILT_IN_LOOKS.map((l) => l.look.style).filter((name) => name);
+  assert.deepStrictEqual([...styled].sort(), broadcast.OVERLAY_STYLES.filter((name) => name).sort(), 'one look per style');
+});
+
+test('the overlay style is sanitised, and a look without one leaves it alone', () => {
+  assert.strictEqual(broadcast.sanitizeOverlayStyle('riso'), 'riso');
+  assert.strictEqual(broadcast.sanitizeOverlayStyle('../x'), '');
+  assert.strictEqual(broadcast.sanitizeBroadcast({ style: 'nope' }).style, '');
+  assert.strictEqual(look.sanitizeLookPart({ style: 'hud' })!.style, 'hud');
+  assert.strictEqual(look.sanitizeLookPart({ style: 'evil' })!.style, undefined, 'unknown = not named, never guessed');
+  const state = { theme: { ...settings.THEME_DEFAULTS }, broadcast: broadcast.defaultBroadcast() } as Parameters<typeof look.applyLookPart>[0];
+  look.applyLookPart(state, look.findBuiltInLook('lacquer')!.look);
+  assert.strictEqual(state.broadcast.style, 'lacquer');
+  assert.strictEqual(look.lookOf(state).style, 'lacquer', 'a saved look keeps the style');
+  look.applyLookPart(state, look.sanitizeLookPart({ theme: { blue: '#101010' } })!);
+  assert.strictEqual(state.broadcast.style, 'lacquer', 'an older saved look keeps the style on screen');
+  look.applyLookPart(state, look.findBuiltInLook('classic')!.look);
+  assert.strictEqual(state.broadcast.style, '', 'a colour-only built-in look brings back the standard style');
 });
 
 let server: Server;
@@ -96,6 +131,11 @@ test('API: a built-in look recolours every page and clears the pages\' own colou
   assert.strictEqual(list.current, 'neon');
   assert.deepStrictEqual(list.swatches, look.swatchesOf(neon.look));
   assert.deepStrictEqual(list.builtIn.map((l) => l.id), look.BUILT_IN_LOOKS.map((l) => l.id));
+  assert.strictEqual((await fetch(`${base}/api/looks/hud/apply`, { method: 'POST' })).status, 200);
+  assert.strictEqual(getState().broadcast.style, 'hud');
+  assert.strictEqual((await looks()).current, 'hud');
+  assert.strictEqual((await fetch(`${base}/api/looks/neon/apply`, { method: 'POST' })).status, 200);
+  assert.strictEqual(getState().broadcast.style, '', 'back to the standard style');
   assert.strictEqual((await fetch(`${base}/api/looks/nope/apply`, { method: 'POST' })).status, 404);
   assert.strictEqual((await fetch(`${base}/api/looks/__proto__/apply`, { method: 'POST' })).status, 404);
 });

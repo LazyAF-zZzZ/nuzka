@@ -40,6 +40,11 @@ public sealed partial class Loc
         ["Look.school"] = "School colours",
         ["Look.clean"] = "Clean white",
         ["Look.classic"] = "Nuzka classic",
+        ["Look.studio"] = "Studio Glass",
+        ["Look.arcade"] = "Neon Arcade",
+        ["Look.riso"] = "Riso Zine",
+        ["Look.lacquer"] = "Lacquer & Gold",
+        ["Look.hud"] = "Tactical HUD",
     };
 
     private static readonly Dictionary<string, string> StudioTh = new()
@@ -78,5 +83,10 @@ public sealed partial class Loc
         ["Look.school"] = "สีโรงเรียน",
         ["Look.clean"] = "ขาวสะอาด",
         ["Look.classic"] = "Nuzka คลาสสิก",
+        ["Look.studio"] = "สตูดิโอกระจก",
+        ["Look.arcade"] = "นีออนอาร์เคด",
+        ["Look.riso"] = "โปสเตอร์ริโซ",
+        ["Look.lacquer"] = "ลงรักปิดทอง",
+        ["Look.hud"] = "หน้าจอยุทธวิธี",
     };
 }

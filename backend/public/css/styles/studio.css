@@ -1,0 +1,151 @@
+/* Studio Glass: a clean, bright studio desk. White panels, rounded cards, dark ink, team colours as solid fills.
+ * Built-in look "studio" (server/domain/look.ts). The look's text colour stays light for the pages this sheet does
+ * not style, so the ink here is fixed, not var(--ov-text). */
+@import url('base.css');
+
+html[data-style="studio"] {
+    --st-display: 'Segoe UI', 'Leelawadee UI', 'Kanit', Arial, sans-serif;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: var(--st-display);
+    --studio-ink: #11151c;
+    --studio-soft: #4a5262;
+    --studio-line: #e3e7ee;
+}
+
+/* ---- Draft bar ---- */
+html[data-style="studio"] .pick-section {
+    /* the desk starts under the ban row; the bans and the event name float above it on their own white pills */
+    background: linear-gradient(180deg, transparent 0 90px, rgba(255, 255, 255, 0.97) 90px);
+    filter: drop-shadow(0 -10px 24px rgba(0, 0, 0, 0.22));
+}
+html[data-style="studio"] .ban-left,
+html[data-style="studio"] .ban-right {
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.96);
+}
+html[data-style="studio"] .ban-label { color: var(--studio-soft); font-family: var(--st-body); }
+html[data-style="studio"] .ban-slot {
+    border: none;
+    border-radius: 10px;
+    background: #eef1f5;
+    overflow: hidden;
+}
+html[data-style="studio"] .ban-slot .ban-icon { filter: grayscale(1); opacity: 0.55; }
+html[data-style="studio"] .ban-slot.filled::after {
+    content: ''; position: absolute; left: -10px; right: -10px; top: 50%; height: 3px;
+    background: #e5484d; transform: rotate(-45deg);
+}
+html[data-style="studio"] .tournament-name {
+    left: 50%; right: auto; transform: translateX(-50%);
+    padding: 6px 22px; border-radius: 999px; white-space: nowrap;
+    background: rgba(255, 255, 255, 0.96); color: var(--studio-ink);
+    font-family: var(--st-display); font-weight: 700; letter-spacing: 0.04em;
+}
+
+html[data-style="studio"] .pick-slot {
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f6f8fc;
+}
+html[data-style="studio"] .blue-team .pick-slot,
+html[data-style="studio"] .red-team .pick-slot { border: 2px dashed #d5dae3; }
+html[data-style="studio"] .blue-team .pick-slot.filled { border: 3px solid rgb(var(--ov-blue-rgb)); }
+html[data-style="studio"] .red-team .pick-slot.filled { border: 3px solid rgb(var(--ov-red-rgb)); }
+html[data-style="studio"] .blue-team .pick-slot.active,
+html[data-style="studio"] .blue-team .pick-slot.picking { border: 3px solid rgb(var(--ov-blue-rgb)); background: #ffffff; }
+html[data-style="studio"] .red-team .pick-slot.active,
+html[data-style="studio"] .red-team .pick-slot.picking { border: 3px solid rgb(var(--ov-red-rgb)); background: #ffffff; }
+html[data-style="studio"] .pick-slot .hero-image { border-radius: 12px 12px 0 0; }
+html[data-style="studio"] .pick-slot:not(.filled) .hero-image { background-color: transparent; }
+html[data-style="studio"] .player-info {
+    background: #ffffff;
+    border-top: 1px solid var(--studio-line);
+}
+html[data-style="studio"] .player-name { color: var(--studio-ink); font-family: var(--st-name); font-weight: 700; }
+
+html[data-style="studio"] .score-number {
+    border: none !important;
+    border-radius: 10px;
+    color: #ffffff;
+    font-family: var(--st-num);
+    font-weight: 700;
+}
+html[data-style="studio"] .score-number:first-of-type { background: rgb(var(--ov-blue-rgb)); }
+html[data-style="studio"] .score-number:last-of-type { background: rgb(var(--ov-red-rgb)); }
+html[data-style="studio"] .score-separator { color: var(--studio-soft); }
+html[data-style="studio"] #draftLabel { color: var(--studio-soft); opacity: 1; font-family: var(--st-body); font-weight: 600; }
+html[data-style="studio"] .timer { color: var(--studio-ink); font-family: var(--st-num); font-weight: 700; }
+html[data-style="studio"] .timer.urgent { color: #e5484d; }
+html[data-style="studio"] .match-title { background: none; color: var(--studio-soft); font-family: var(--st-body); font-weight: 600; }
+html[data-style="studio"] .pick-slot:not(.filled) .hero-image { background: #f1f4f8; }
+/* team names stand in for a missing logo; on the white desk they need ink, not the standard white glow */
+html[data-style="studio"] .team-name { color: var(--studio-ink); text-shadow: none; font-family: var(--st-display); }
+
+/* ---- Scoreboard ---- */
+html[data-style="studio"] .bc-board {
+    grid-template-columns: 400px 84px 190px 84px 400px; height: 80px;
+    border-radius: 18px; overflow: hidden; background: rgba(255, 255, 255, 0.97);
+}
+html[data-style="studio"] .bc-cut-l,
+html[data-style="studio"] .bc-cut-r,
+html[data-style="studio"] .bc-cut { clip-path: none; }
+html[data-style="studio"] .bc-team { background: transparent; color: var(--studio-ink); }
+html[data-style="studio"] .bc-team::after { display: none; }
+html[data-style="studio"] .bc-names .tag { font-weight: 700; }
+html[data-style="studio"] .bc-names .full { color: var(--studio-soft); opacity: 1; }
+html[data-style="studio"] .bc-score { color: #ffffff; font-weight: 700; font-size: 48px; }
+html[data-style="studio"] .bc-mid { background: var(--studio-ink); }
+html[data-style="studio"] .bc-mid .stage { color: #aab3c2; font-size: 16px; }
+html[data-style="studio"] .bc-mid .game { color: #ffffff; font-size: 22px; }
+html[data-style="studio"] .bc-event-tab {
+    top: 106px; padding: 7px 24px; border-radius: 0 0 12px 12px;
+    background: rgba(255, 255, 255, 0.92); color: var(--studio-soft); letter-spacing: 0.12em;
+}
+
+/* ---- Lower third ---- */
+html[data-style="studio"] .bc-lt { flex-direction: column; border-radius: 20px; overflow: hidden; }
+html[data-style="studio"] .bc-lt .stripe {
+    width: auto; height: 6px; margin: 0; transform: none;
+    background: linear-gradient(90deg, rgb(var(--ov-blue-rgb, 47, 107, 255)) 50%, rgb(var(--ov-red-rgb, 229, 72, 77)) 50%);
+}
+html[data-style="studio"] .bc-lt .body { background: rgba(255, 255, 255, 0.97); color: var(--studio-ink); padding: 22px 34px; }
+html[data-style="studio"] .bc-lt .name { font-weight: 700; text-transform: none; }
+html[data-style="studio"] .bc-lt .title { background: var(--studio-ink); color: #ffffff; border-radius: 6px; letter-spacing: 0.1em; }
+html[data-style="studio"] .bc-lt .handle { color: var(--studio-soft); opacity: 1; }
+
+/* ---- Starting soon / BRB / Ending ---- */
+html[data-style="studio"] .bc-shade { background: rgba(233, 237, 243, 0.88); }
+html[data-style="studio"] .bc-scene { color: var(--studio-ink); }
+html[data-style="studio"] .bc-kicker { color: var(--studio-soft); text-shadow: none; letter-spacing: 0.2em; }
+html[data-style="studio"] .bc-headline { text-shadow: none; font-weight: 700; text-transform: none; }
+html[data-style="studio"] .bc-subline { color: var(--studio-soft); opacity: 1; }
+html[data-style="studio"] .bc-count {
+    background: #ffffff; color: var(--bc-blue); border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(17, 21, 28, 0.12);
+}
+html[data-style="studio"] .bc-count-label { color: var(--studio-soft); opacity: 1; }
+html[data-style="studio"] .bc-score-line > * { border-radius: 0; color: #ffffff; }
+html[data-style="studio"] .bc-score-line .mid { background: var(--studio-ink); color: #ffffff; }
+html[data-style="studio"] .bc-winner .label { color: var(--studio-soft); }
+html[data-style="studio"] .bc-winner .team { background: var(--bc-blue); color: #ffffff; border-radius: 16px; }
+html[data-style="studio"] .bc-chip { background: #ffffff; color: var(--studio-ink); border-radius: 999px; }
+html[data-style="studio"] .bc-chip.accent { background: var(--studio-ink); color: #ffffff; }
+
+/* ---- Team list ---- */
+html[data-style="studio"] .tl-title { color: var(--studio-ink); text-shadow: none; font-family: var(--st-display); }
+html[data-style="studio"] .tl-sub { color: var(--studio-soft); text-shadow: none; }
+html[data-style="studio"] .tl-head {
+    align-self: flex-start; padding: 14px 26px; border-radius: 18px; background: rgba(255, 255, 255, 0.95);
+}
+html[data-style="studio"] .tl-card {
+    background: rgba(255, 255, 255, 0.97); border: 1px solid var(--studio-line);
+    border-left: 1px solid var(--studio-line); border-top: 5px solid var(--ov-team-card, #2f6bff);
+    border-radius: 18px; box-shadow: 0 14px 34px rgba(17, 21, 28, 0.16);
+}
+html[data-style="studio"] .tl-name { color: var(--studio-ink); text-shadow: none; font-family: var(--st-display); }
+html[data-style="studio"] .tl-tag { background: var(--ov-team-card, #2f6bff); color: #ffffff; border-radius: 6px; }
+html[data-style="studio"] .tl-player { color: var(--studio-soft); }
+html[data-style="studio"] .tl-player.captain { color: #b45309; }
+html[data-style="studio"] .tl-note { color: var(--studio-ink); text-shadow: none; }

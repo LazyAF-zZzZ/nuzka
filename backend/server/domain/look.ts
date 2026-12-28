@@ -10,8 +10,8 @@
 
 import type { Theme, ThemeColorKey } from './settings';
 import { THEME_COLOR_KEYS, THEME_DEFAULTS, sanitizeThemeColor } from './settings';
-import type { Background, Broadcast, BroadcastColours } from './broadcast';
-import { sanitizeColours, sanitizePartialBackground, applyBackgroundPatch } from './broadcast';
+import type { Background, Broadcast, BroadcastColours, OverlayStyle } from './broadcast';
+import { OVERLAY_STYLES, sanitizeColours, sanitizePartialBackground, applyBackgroundPatch } from './broadcast';
 
 export type LookColours = Partial<Record<ThemeColorKey, string>>;
 
@@ -19,6 +19,9 @@ export interface LookPart {
   theme: LookColours;
   colours: BroadcastColours;
   background: Partial<Pick<Background, 'style' | 'palette'>>;
+  // The overlay style (shapes, fonts, positions). Left out by looks saved before style looks existed: applying one
+  // of those keeps the style on screen.
+  style?: OverlayStyle;
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -40,14 +43,20 @@ export function sanitizeLookPart(value: unknown): LookPart | null {
   const background: LookPart['background'] = {};
   if (style) background.style = style;
   if (palette) background.palette = palette;
-  return { theme, colours: sanitizeColours(source.colours), background };
+  const part: LookPart = { theme, colours: sanitizeColours(source.colours), background };
+  const overlayStyle = OVERLAY_STYLES.find((name) => name === source.style);
+  if (overlayStyle !== undefined) part.style = overlayStyle;
+  return part;
 }
 
 export function lookOf(state: { theme: Theme; broadcast: Broadcast }): LookPart {
   const theme: LookColours = {};
   THEME_COLOR_KEYS.forEach((key) => { theme[key] = state.theme[key]; });
   const { style, palette } = state.broadcast.background;
-  return { theme, colours: JSON.parse(JSON.stringify(state.broadcast.colours)) as BroadcastColours, background: { style, palette } };
+  return {
+    theme, colours: JSON.parse(JSON.stringify(state.broadcast.colours)) as BroadcastColours, background: { style, palette },
+    style: state.broadcast.style
+  };
 }
 
 export function applyLookPart(state: { theme: Theme; broadcast: Broadcast }, look: LookPart): void {
@@ -55,17 +64,24 @@ export function applyLookPart(state: { theme: Theme; broadcast: Broadcast }, loo
   state.broadcast.colours = JSON.parse(JSON.stringify(look.colours)) as BroadcastColours;
   // "all pages": also drops the same keys from any page's own background, so every page follows
   if (Object.keys(look.background).length) applyBackgroundPatch(state.broadcast, 'all', look.background, false);
+  if (look.style !== undefined) state.broadcast.style = look.style;
 }
 
 export interface BuiltInLook { id: string; name: string; look: LookPart }
 
-function builtIn(id: string, name: string, theme: Record<ThemeColorKey, string>): BuiltInLook {
+function builtIn(
+  id: string, name: string, theme: Record<ThemeColorKey, string>, style: OverlayStyle = '', backdrop?: Background['style']
+): BuiltInLook {
   // palette 'theme': the animated backgrounds take the look's own colours
-  return { id, name, look: { theme, colours: {}, background: { palette: 'theme' } } };
+  const background: LookPart['background'] = { palette: 'theme' };
+  if (backdrop) background.style = backdrop;
+  return { id, name, look: { theme, colours: {}, background, style } };
 }
 
-// Colours only: a built-in look never touches the draft bar's layout, pictures or sizes. The draft bar follows
-// through the shared blue, red, text and label. Ids are fixed: the app names them (Loc "Look.<id>").
+// A built-in look never touches the draft bar's layout editor positions, pictures or sizes. The first five are
+// colours on the standard style (picking one also brings back the standard style); the last five each bring their
+// own overlay style (public/css/styles). The draft bar follows through the shared blue, red, text and label.
+// Ids are fixed: the app names them (Loc "Look.<id>").
 export const BUILT_IN_LOOKS: readonly BuiltInLook[] = [
   builtIn('coral', 'Nuzka Coral', {
     blue: '#4f8df5', red: '#f06464', accent: '#ff6b57', text: '#ffffff', label: '#e0d5d1', teamCard: '#ff6b57', teamCardBg: '#1d1715'
@@ -83,7 +99,25 @@ export const BUILT_IN_LOOKS: readonly BuiltInLook[] = [
   builtIn('classic', 'Nuzka classic', {
     blue: THEME_DEFAULTS.blue, red: THEME_DEFAULTS.red, accent: THEME_DEFAULTS.accent, text: THEME_DEFAULTS.text,
     label: THEME_DEFAULTS.label, teamCard: THEME_DEFAULTS.teamCard, teamCardBg: THEME_DEFAULTS.teamCardBg
-  })
+  }),
+  // Style looks (2026-12-28): new shapes and fonts as well as colours
+  builtIn('studio', 'Studio Glass', {
+    blue: '#2f6bff', red: '#e5484d', accent: '#ffffff', text: '#ffffff', label: '#d5dae3', teamCard: '#2f6bff', teamCardBg: '#1f2937'
+  }, 'studio', 'waves'),
+  // text and label stay light on every style look: the pages without a style sheet (standings, VS and the rest)
+  // draw them on their usual dark panels; a light style sheet sets its own dark ink
+  builtIn('arcade', 'Neon Arcade', {
+    blue: '#00e5ff', red: '#ff2bd6', accent: '#b6ff3b', text: '#ffffff', label: '#b8c0e6', teamCard: '#00e5ff', teamCardBg: '#07070f'
+  }, 'arcade', 'synthgrid'),
+  builtIn('riso', 'Riso Zine', {
+    blue: '#2b4bd8', red: '#e0306f', accent: '#ffe28c', text: '#ffffff', label: '#f3eee2', teamCard: '#e0306f', teamCardBg: '#1b1b1b'
+  }, 'riso', 'bokeh'),
+  builtIn('lacquer', 'Lacquer & Gold', {
+    blue: '#3fbfa8', red: '#ec6a4c', accent: '#d8b46a', text: '#f5e6c8', label: '#c9b48a', teamCard: '#d8b46a', teamCardBg: '#170b0b'
+  }, 'lacquer', 'aurora'),
+  builtIn('hud', 'Tactical HUD', {
+    blue: '#5cc8ff', red: '#ff7a59', accent: '#ffc24b', text: '#ffffff', label: '#b9c7bd', teamCard: '#7dffa1', teamCardBg: '#080c0a'
+  }, 'hud', 'hexpulse')
 ];
 
 export function findBuiltInLook(id: unknown): BuiltInLook | undefined {
@@ -97,8 +131,10 @@ export function swatchesOf(look: LookPart | null): string[] {
 }
 
 // Does the page show exactly this look? Every shared colour the look sets is in place and no page has a colour of
-// its own the look does not. Sizes, fonts and the draft layout are not compared: a look is about colour.
+// its own the look does not, and the overlay style is the look's when it names one. Sizes, fonts and the draft
+// layout editor's positions are not compared.
 export function showsLook(state: { theme: Theme; broadcast: Broadcast }, look: LookPart): boolean {
   const sameTheme = (Object.keys(look.theme) as ThemeColorKey[]).every((key) => state.theme[key].toLowerCase() === look.theme[key]);
+  if (look.style !== undefined && state.broadcast.style !== look.style) return false;
   return sameTheme && JSON.stringify(sanitizeColours(state.broadcast.colours)) === JSON.stringify(sanitizeColours(look.colours));
 }

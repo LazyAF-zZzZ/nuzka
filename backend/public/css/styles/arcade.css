@@ -1,0 +1,127 @@
+/* Neon Arcade: a glowing late-night arcade. Black panels with scanlines, glowing outlines, picks as round tokens in
+ * a stepped row. Built-in look "arcade" (server/domain/look.ts): blue/red are cyan and magenta, accent is lime. */
+@import url('base.css');
+
+html[data-style="arcade"] {
+    --st-display: 'Oxanium', 'Kanit', 'Segoe UI', Arial, sans-serif;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: 'Rajdhani', 'Kanit', 'Segoe UI', Arial, sans-serif;
+    --arc-bg: rgba(7, 7, 15, 0.92);
+    --arc-lines: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px);
+    --arc-blue: rgb(var(--ov-blue-rgb));
+    --arc-red: rgb(var(--ov-red-rgb));
+}
+
+/* ---- Draft bar ---- */
+html[data-style="arcade"] .pick-section {
+    /* scanlines over a dark band that starts under the ban row, with a lime rule along its top */
+    background: var(--arc-lines),
+        linear-gradient(180deg, transparent 0 94px, var(--ov-accent, #b6ff3b) 94px 96px, var(--arc-bg) 96px);
+}
+html[data-style="arcade"] .ban-label { color: var(--ov-accent, #b6ff3b); font-family: var(--st-display); }
+html[data-style="arcade"] .ban-slot {
+    border: 2px dashed rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    background: rgba(7, 7, 15, 0.85);
+    overflow: hidden;
+}
+html[data-style="arcade"] .ban-slot .ban-icon { filter: grayscale(1) brightness(0.7); border-radius: 50%; }
+html[data-style="arcade"] .tournament-name {
+    left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 6px 26px; white-space: nowrap;
+    border: 2px solid var(--arc-blue); background: var(--arc-bg); transform: skewX(-12deg);
+    box-shadow: 0 0 14px rgba(var(--ov-blue-rgb), 0.6);
+    font-family: var(--st-display); color: #ffffff; letter-spacing: 0.14em;
+}
+
+/* round tokens, the middle one lifted highest */
+html[data-style="arcade"] .team-picks { align-items: flex-end; gap: 22px; bottom: 12px; }
+html[data-style="arcade"] .blue-team { left: 34px; }
+html[data-style="arcade"] .red-team { right: 34px; }
+html[data-style="arcade"] .pick-slot,
+html[data-style="arcade"] .blue-team .pick-slot,
+html[data-style="arcade"] .red-team .pick-slot {
+    width: 122px; height: 182px; overflow: visible;
+    border: none; background: none;
+}
+html[data-style="arcade"] .pick-slot:nth-child(2),
+html[data-style="arcade"] .pick-slot:nth-child(4) { margin-bottom: 18px; }
+html[data-style="arcade"] .pick-slot:nth-child(3) { margin-bottom: 36px; }
+html[data-style="arcade"] .pick-slot .hero-image {
+    width: 118px; height: 118px; margin: 0 auto;
+    border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.3);
+    background-color: #10101f; background-position: center 18%;
+}
+html[data-style="arcade"] .blue-team .pick-slot.filled .hero-image { border: 3px solid var(--arc-blue); box-shadow: 0 0 20px var(--arc-blue); }
+html[data-style="arcade"] .red-team .pick-slot.filled .hero-image { border: 3px solid var(--arc-red); box-shadow: 0 0 20px var(--arc-red); }
+html[data-style="arcade"] .blue-team .pick-slot:is(.active, .picking) .hero-image { border: 3px solid var(--arc-blue); box-shadow: 0 0 34px var(--arc-blue), inset 0 0 22px var(--arc-blue); }
+html[data-style="arcade"] .red-team .pick-slot:is(.active, .picking) .hero-image { border: 3px solid var(--arc-red); box-shadow: 0 0 34px var(--arc-red), inset 0 0 22px var(--arc-red); }
+html[data-style="arcade"] .player-info {
+    position: static; margin-top: 10px; background: none; border: none; text-align: center;
+}
+html[data-style="arcade"] .player-name {
+    padding: 0; color: #ffffff; font-family: var(--st-name); font-weight: 700; font-size: 20px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+html[data-style="arcade"] .score-number {
+    border: none !important; border-radius: 0; color: #07070f;
+    font-family: var(--st-num); font-weight: 800;
+}
+html[data-style="arcade"] .score-number:first-of-type { background: var(--arc-blue); clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); }
+html[data-style="arcade"] .score-number:last-of-type { background: var(--arc-red); clip-path: polygon(0 0, 82% 0, 100% 100%, 18% 100%); }
+html[data-style="arcade"] .score-separator { color: var(--ov-accent, #b6ff3b); }
+html[data-style="arcade"] #draftLabel { color: var(--arc-red); opacity: 1; font-family: var(--st-display); font-weight: 700; text-shadow: 0 0 10px rgba(var(--ov-red-rgb), 0.7); }
+html[data-style="arcade"] .timer {
+    padding: 4px 34px; background: var(--ov-accent, #b6ff3b); color: #07070f;
+    clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+    font-family: var(--st-num); font-weight: 800;
+}
+html[data-style="arcade"] .timer.urgent { background: var(--arc-red); }
+html[data-style="arcade"] .match-title {
+    background: none; color: #b8c0e6; font-family: var(--st-body); font-weight: 700; letter-spacing: 0.14em;
+}
+html[data-style="arcade"] .team-name { color: #ffffff; text-shadow: 0 0 12px rgba(var(--ov-blue-rgb), 0.7); font-family: var(--st-display); }
+
+/* ---- Scoreboard (keeps the standard slanted cuts; they suit it) ---- */
+html[data-style="arcade"] .bc-panel { background: var(--arc-lines), var(--arc-bg); }
+html[data-style="arcade"] .bc-team.blue { box-shadow: inset 0 0 0 2px var(--bc-blue), inset 0 0 22px rgba(0, 229, 255, 0.25); }
+html[data-style="arcade"] .bc-team.red { box-shadow: inset 0 0 0 2px var(--bc-red), inset 0 0 22px rgba(255, 43, 214, 0.25); }
+html[data-style="arcade"] .bc-team::after { box-shadow: 0 0 14px currentColor; }
+html[data-style="arcade"] .bc-team.blue .tag { color: var(--bc-blue); text-shadow: 0 0 12px var(--bc-blue); }
+html[data-style="arcade"] .bc-team.red .tag { color: var(--bc-red); text-shadow: 0 0 12px var(--bc-red); }
+html[data-style="arcade"] .bc-mid { background: #07070f; box-shadow: inset 0 0 0 2px var(--bc-accent); }
+html[data-style="arcade"] .bc-mid .stage { color: var(--bc-accent); }
+
+/* ---- Lower third ---- */
+html[data-style="arcade"] .bc-lt .body {
+    background: var(--arc-lines), var(--arc-bg); box-shadow: inset 0 0 0 2px var(--bc-blue);
+}
+html[data-style="arcade"] .bc-lt .stripe { box-shadow: 0 0 16px var(--bc-accent); }
+html[data-style="arcade"] .bc-lt .name { text-shadow: 0 0 16px var(--bc-blue); }
+html[data-style="arcade"] .bc-lt .title { background: var(--bc-red); color: #07070f; }
+html[data-style="arcade"] .bc-lt .handle { color: #b8c0e6; opacity: 1; }
+
+/* ---- Starting soon / BRB / Ending ---- */
+html[data-style="arcade"] .bc-headline { text-shadow: 0 0 30px var(--bc-blue), 0 0 60px rgba(0, 229, 255, 0.5); }
+html[data-style="arcade"] .bc-subline { color: var(--bc-red); opacity: 1; text-shadow: 0 0 18px var(--bc-red); }
+html[data-style="arcade"] .bc-count {
+    background: #07070f; box-shadow: inset 0 0 0 3px var(--bc-accent);
+    clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); padding: 16px 80px;
+}
+html[data-style="arcade"] .bc-chip { box-shadow: inset 0 0 0 2px var(--bc-blue); }
+
+/* ---- Team list ---- */
+html[data-style="arcade"] .tl-title { font-family: var(--st-display); }
+html[data-style="arcade"] .tl-sub { color: var(--ov-accent, #b6ff3b); }
+html[data-style="arcade"] .tl-card {
+    background: var(--arc-lines), var(--arc-bg); border-radius: 0;
+    border: none; box-shadow: inset 0 0 0 2px var(--ov-team-card, #00e5ff), inset 0 0 24px rgba(0, 229, 255, 0.25);
+    clip-path: polygon(18px 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+}
+html[data-style="arcade"] .tl-name { font-family: var(--st-display); }
+html[data-style="arcade"] .tl-tag { background: var(--ov-accent, #b6ff3b); color: #07070f; }
+html[data-style="arcade"] .tl-player { color: #b8c0e6; }
+/* the kicker sits over the synthgrid sun, which is lime too: white with a dark edge reads on both */
+html[data-style="arcade"] .bc-kicker { color: #ffffff; text-shadow: 0 0 8px #07070f, 0 2px 0 #07070f; }
+html[data-style="arcade"] .tl-title { text-shadow: 0 0 12px rgba(0, 229, 255, 0.55), 0 3px 0 #07070f; }

@@ -1,0 +1,152 @@
+/* Tactical HUD: mission control. The draft bar breaks apart: picks move into two columns down the screen edges,
+ * the score, timer and bans sit in one console at the bottom centre. Thin outlines, corner brackets, monospace.
+ * Built-in look "hud" (server/domain/look.ts). */
+@import url('base.css');
+
+html[data-style="hud"] {
+    --st-display: 'Cascadia Mono', Consolas, 'Kanit', monospace;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: 'Cascadia Mono', Consolas, 'Kanit', monospace;
+    --hud-green: var(--ov-team-card, #7dffa1);
+    --hud-amber: var(--ov-accent, #ffc24b);
+    --hud-panel: rgba(8, 12, 10, 0.9);
+    --hud-line: rgba(125, 255, 161, 0.45);
+    --hud-grid: repeating-linear-gradient(0deg, rgba(125, 255, 161, 0.05) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(125, 255, 161, 0.05) 0 1px, transparent 1px 22px);
+    /* corner brackets drawn as four short gradients */
+    --hud-corners:
+        linear-gradient(var(--hud-green), var(--hud-green)) 0 0 / 18px 2px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 0 0 / 2px 18px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 100% 0 / 18px 2px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 100% 0 / 2px 18px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 0 100% / 18px 2px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 0 100% / 2px 18px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 100% 100% / 18px 2px no-repeat,
+        linear-gradient(var(--hud-green), var(--hud-green)) 100% 100% / 2px 18px no-repeat;
+}
+
+/* ---- Draft: one console at the bottom centre ---- */
+html[data-style="hud"] .pick-section {
+    overflow: visible;
+    background: var(--hud-corners), var(--hud-grid), var(--hud-panel);
+    background-origin: border-box;
+    left: 340px; width: 1240px; top: 720px; height: 350px;
+    border: 1px solid var(--hud-line);
+}
+html[data-style="hud"] .pick-front { display: none; }
+/* everything inside was placed against a 1920-wide bar at 650px; the console starts 340px in and 70px down */
+html[data-style="hud"] .match-center { left: 418px; top: 56px; }
+html[data-style="hud"] .tournament-name {
+    top: -86px; left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 3px 16px; white-space: nowrap;
+    background: var(--hud-panel); border: 1px solid var(--hud-line); color: var(--hud-green);
+    font-family: var(--st-display); font-size: 16px; letter-spacing: 0.2em;
+}
+html[data-style="hud"] .tournament-name::before { content: '// '; color: var(--hud-amber); }
+html[data-style="hud"] .rov-watermark.in-banner { left: auto; right: 12px; top: -48px; }
+
+html[data-style="hud"] .ban-left,
+html[data-style="hud"] .ban-right {
+    top: 268px; width: auto; height: 60px; padding: 0 10px; gap: 8px;
+    border: 1px dashed var(--hud-line);
+}
+html[data-style="hud"] .ban-left { left: 40px; }
+html[data-style="hud"] .ban-right { left: auto; right: 40px; }
+html[data-style="hud"] .ban-label { color: var(--hud-amber); font-family: var(--st-display); letter-spacing: 0.18em; }
+html[data-style="hud"] .ban-slot { border: 1px solid rgba(255, 122, 89, 0.7); border-radius: 0; background: #0d1210; overflow: hidden; }
+html[data-style="hud"] .ban-slot .ban-icon { filter: grayscale(1) brightness(0.6); }
+html[data-style="hud"] .ban-slot.filled::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(45deg, transparent 47%, #ff7a59 47% 53%, transparent 53%);
+}
+
+/* ---- Picks: two columns up the screen edges ---- */
+html[data-style="hud"] .team-picks {
+    flex-direction: column; gap: 10px; width: 300px; top: -680px; bottom: auto;
+}
+html[data-style="hud"] .blue-team { left: -324px; }
+html[data-style="hud"] .red-team { left: auto; right: -324px; }
+html[data-style="hud"] .pick-slot,
+html[data-style="hud"] .blue-team .pick-slot,
+html[data-style="hud"] .red-team .pick-slot {
+    width: 300px; height: 186px; overflow: hidden;
+    border: 1px solid var(--hud-line); border-radius: 0; background: var(--hud-panel);
+}
+html[data-style="hud"] .blue-team .pick-slot.filled { border-color: rgb(var(--ov-blue-rgb)); }
+html[data-style="hud"] .red-team .pick-slot.filled { border-color: rgb(var(--ov-red-rgb)); }
+html[data-style="hud"] .pick-slot:is(.active, .picking) {
+    border: 2px solid var(--hud-amber); box-shadow: 0 0 18px rgba(255, 194, 75, 0.45);
+}
+html[data-style="hud"] .pick-slot .hero-image { background-position: center 22%; }
+html[data-style="hud"] .pick-slot:not(.filled) .hero-image { background-color: transparent; background-image: var(--hud-grid); }
+html[data-style="hud"] .player-info {
+    height: auto; padding: 6px 12px; border: none;
+    background: linear-gradient(90deg, rgba(8, 12, 10, 0.95), rgba(8, 12, 10, 0.4));
+}
+html[data-style="hud"] .red-team .player-info { text-align: right; background: linear-gradient(270deg, rgba(8, 12, 10, 0.95), rgba(8, 12, 10, 0.4)); }
+html[data-style="hud"] .player-name { padding: 0; color: #ffffff; font-family: var(--st-name); font-size: 18px; letter-spacing: 0.1em; }
+html[data-style="hud"] .blue-team .player-name::before { content: '▸ '; color: rgb(var(--ov-blue-rgb)); }
+html[data-style="hud"] .red-team .player-name::after { content: ' ◂'; color: rgb(var(--ov-red-rgb)); }
+
+html[data-style="hud"] .score-number {
+    border: 1px solid currentColor !important; border-radius: 0; background: transparent;
+    font-family: var(--st-num); font-weight: 700;
+}
+html[data-style="hud"] .score-number:first-of-type { color: rgb(var(--ov-blue-rgb)); }
+html[data-style="hud"] .score-number:last-of-type { color: rgb(var(--ov-red-rgb)); }
+html[data-style="hud"] .score-separator { color: var(--hud-green); font-family: var(--st-display); }
+html[data-style="hud"] #draftLabel { color: var(--hud-green); opacity: 1; font-family: var(--st-display); letter-spacing: 0.2em; }
+html[data-style="hud"] .timer { color: var(--hud-amber); font-family: var(--st-num); font-weight: 700; }
+html[data-style="hud"] .timer.urgent { color: #ff7a59; }
+html[data-style="hud"] .match-title { background: none; color: #b9c7bd; font-family: var(--st-body); letter-spacing: 0.14em; }
+html[data-style="hud"] .team-name { color: #ffffff; font-family: var(--st-display); font-weight: 700; text-shadow: none; }
+
+/* ---- Scoreboard ---- */
+html[data-style="hud"] .bc-cut-l,
+html[data-style="hud"] .bc-cut-r,
+html[data-style="hud"] .bc-cut { clip-path: none; }
+html[data-style="hud"] .bc-board { gap: 6px; }
+html[data-style="hud"] .bc-panel { background: var(--hud-panel); border: 1px solid var(--hud-line); }
+html[data-style="hud"] .bc-team::after { display: none; }
+html[data-style="hud"] .bc-team.blue { border-color: var(--bc-blue); }
+html[data-style="hud"] .bc-team.red { border-color: var(--bc-red); }
+html[data-style="hud"] .bc-names .full { color: #b9c7bd; opacity: 1; }
+html[data-style="hud"] .bc-score { background: var(--hud-panel) !important; border: 1px solid currentColor; }
+html[data-style="hud"] .bc-team.blue + .bc-score { color: var(--bc-blue); }
+html[data-style="hud"] .bc-mid + .bc-score { color: var(--bc-red); }
+html[data-style="hud"] .bc-mid { background: var(--hud-corners), var(--hud-panel); border: none; }
+html[data-style="hud"] .bc-mid .stage { color: var(--hud-green); letter-spacing: 0.2em; }
+html[data-style="hud"] .bc-mid .game { color: var(--hud-amber); }
+html[data-style="hud"] .bc-event-tab { background: var(--hud-panel); color: var(--hud-green); border: 1px solid var(--hud-line); }
+
+/* ---- Lower third ---- */
+html[data-style="hud"] .bc-lt .stripe { width: 3px; background: var(--hud-amber); transform: none; }
+html[data-style="hud"] .bc-lt .body { background: var(--hud-corners), var(--hud-grid), var(--hud-panel); }
+html[data-style="hud"] .bc-lt .name { letter-spacing: 0.04em; }
+html[data-style="hud"] .bc-lt .title { background: none; color: var(--hud-green); border: 1px solid var(--hud-line); }
+html[data-style="hud"] .bc-lt .title::before { content: '// '; color: var(--hud-amber); }
+html[data-style="hud"] .bc-lt .handle { color: #b9c7bd; opacity: 1; }
+
+/* ---- Starting soon / BRB / Ending ---- */
+html[data-style="hud"] .bc-shade { background: var(--hud-grid), rgba(8, 12, 10, 0.72); }
+html[data-style="hud"] .bc-kicker { color: var(--hud-green); text-shadow: none; letter-spacing: 0.3em; }
+html[data-style="hud"] .bc-kicker::before,
+html[data-style="hud"] .bc-kicker::after { background: var(--hud-green); }
+html[data-style="hud"] .bc-headline { text-shadow: none; letter-spacing: 0.04em; }
+html[data-style="hud"] .bc-subline { color: #b9c7bd; }
+html[data-style="hud"] .bc-count { background: var(--hud-corners), var(--hud-panel); color: var(--hud-amber); border: none; }
+html[data-style="hud"] .bc-count-label { color: var(--hud-green); opacity: 1; }
+html[data-style="hud"] .bc-chip { background: var(--hud-panel); color: var(--hud-green); border: 1px solid var(--hud-line); }
+html[data-style="hud"] .bc-chip.accent { background: var(--hud-amber); color: #080c0a; border-color: var(--hud-amber); }
+
+/* ---- Team list ---- */
+html[data-style="hud"] .tl-title { color: #ffffff; font-family: var(--st-display); text-shadow: 0 2px 8px #000; }
+html[data-style="hud"] .tl-title::before { content: '// '; color: var(--hud-amber); }
+html[data-style="hud"] .tl-sub { color: var(--hud-green); }
+html[data-style="hud"] .tl-card {
+    background: var(--hud-corners), var(--hud-panel); border: 1px solid var(--hud-line); border-radius: 0;
+}
+html[data-style="hud"] .tl-name { font-family: var(--st-display); letter-spacing: 0.04em; }
+html[data-style="hud"] .tl-tag { background: none; color: var(--hud-amber); border: 1px solid var(--hud-amber); border-radius: 0; }
+html[data-style="hud"] .tl-player { color: #b9c7bd; }
+html[data-style="hud"] .tl-player.captain { color: var(--hud-green); }

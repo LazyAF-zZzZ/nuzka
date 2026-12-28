@@ -59,6 +59,8 @@
             const family = page[role] || all[role] || '';
             declare(family);
             root.style.setProperty('--ov-font-' + role, stack(family));
+            // the style sheets (css/styles) bring their own fonts, but a font the operator picked still wins
+            root.classList.toggle('ov-font-' + role + '-set', Boolean(family));
         });
     }
 

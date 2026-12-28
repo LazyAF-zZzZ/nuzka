@@ -1,0 +1,134 @@
+/* Lacquer & Gold: Thai lacquerware, calm and grand. Deep red-black lacquer, thin gold rules, picks in arch-topped
+ * frames, bans as diamonds, the timer in a round medallion. Built-in look "lacquer" (server/domain/look.ts). */
+@import url('base.css');
+
+html[data-style="lacquer"] {
+    --st-display: Georgia, 'Kanit', 'Times New Roman', serif;
+    --st-name: var(--st-display);
+    --st-num: Georgia, 'Kanit', serif;
+    --st-body: 'Kanit', 'Segoe UI', Arial, sans-serif;
+    --lq-gold: var(--ov-accent, #d8b46a);
+    --lq-cream: #f5e6c8;
+    --lq-lacquer: linear-gradient(180deg, #2a1010, #170b0b);
+    --lq-rule: linear-gradient(90deg, transparent, var(--lq-gold) 12%, var(--lq-gold) 88%, transparent);
+}
+
+/* ---- Draft bar ---- */
+html[data-style="lacquer"] .pick-section {
+    background: var(--lq-rule) 0 96px / 100% 1px no-repeat, var(--lq-rule) 0 102px / 100% 1px no-repeat,
+        linear-gradient(180deg, transparent 0 96px, rgba(23, 11, 11, 0.94) 96px);
+}
+html[data-style="lacquer"] .ban-label { color: var(--lq-gold); font-family: var(--st-display); letter-spacing: 0.2em; }
+html[data-style="lacquer"] .ban-slot {
+    width: 44px; height: 44px; margin: 0 6px; rotate: 45deg; overflow: hidden;
+    border: 1px solid var(--lq-gold); border-radius: 4px; background: #170b0b;
+}
+html[data-style="lacquer"] .ban-slot .ban-icon { rotate: -45deg; scale: 1.45; filter: grayscale(1) sepia(0.4) brightness(0.65); }
+html[data-style="lacquer"] .tournament-name {
+    left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 4px 30px; white-space: nowrap;
+    border-top: 1px solid var(--lq-gold); border-bottom: 1px solid var(--lq-gold); background: rgba(23, 11, 11, 0.9);
+    color: var(--lq-gold); font-family: var(--st-display); font-style: italic; letter-spacing: 0.12em; text-transform: none;
+}
+
+/* arch-topped frames with a gold edge */
+html[data-style="lacquer"] .team-picks { gap: 14px; bottom: 12px; }
+html[data-style="lacquer"] .blue-team { left: 26px; }
+html[data-style="lacquer"] .red-team { right: 26px; }
+html[data-style="lacquer"] .pick-slot,
+html[data-style="lacquer"] .blue-team .pick-slot,
+html[data-style="lacquer"] .red-team .pick-slot {
+    width: 132px; height: 296px; padding: 4px; overflow: hidden;
+    border: none; border-radius: 66px 66px 6px 6px; background: rgba(216, 180, 106, 0.28);
+}
+html[data-style="lacquer"] .pick-slot.filled,
+html[data-style="lacquer"] .pick-slot:is(.active, .picking) { background: linear-gradient(180deg, #f3d79a, #a8803e); }
+html[data-style="lacquer"] .pick-slot:is(.active, .picking) { box-shadow: 0 0 26px rgba(216, 180, 106, 0.6); }
+html[data-style="lacquer"] .pick-slot .hero-image { height: 100%; border-radius: 62px 62px 3px 3px; background-color: #200d0d; }
+html[data-style="lacquer"] .player-info {
+    left: 4px; right: 4px; bottom: 4px; height: auto; padding: 18px 0 8px;
+    border: none; border-radius: 0 0 3px 3px; text-align: center;
+    background: linear-gradient(180deg, transparent, rgba(23, 11, 11, 0.92) 45%);
+}
+html[data-style="lacquer"] .player-name { color: var(--lq-cream); font-family: var(--st-name); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; text-transform: none; }
+html[data-style="lacquer"] .blue-team .pick-slot.filled .player-info { border-bottom: 3px solid rgb(var(--ov-blue-rgb)); }
+html[data-style="lacquer"] .red-team .pick-slot.filled .player-info { border-bottom: 3px solid rgb(var(--ov-red-rgb)); }
+
+html[data-style="lacquer"] .score-number {
+    border: 1px solid var(--lq-gold) !important; border-radius: 0; background: #170b0b;
+    color: var(--lq-cream); font-family: var(--st-num); font-weight: 400;
+}
+html[data-style="lacquer"] .score-number:first-of-type { box-shadow: inset 0 -4px 0 rgb(var(--ov-blue-rgb)); }
+html[data-style="lacquer"] .score-number:last-of-type { box-shadow: inset 0 -4px 0 rgb(var(--ov-red-rgb)); }
+html[data-style="lacquer"] .score-separator { color: var(--lq-gold); font-family: var(--st-display); font-style: italic; }
+html[data-style="lacquer"] #draftLabel { color: var(--lq-gold); opacity: 1; font-family: var(--st-display); font-style: italic; text-transform: none; }
+html[data-style="lacquer"] .timer {
+    width: 118px; height: 118px; display: grid; place-items: center; margin: 0 auto;
+    border: 2px solid var(--lq-gold); border-radius: 50%; outline: 1px solid var(--lq-gold); outline-offset: 4px;
+    background: radial-gradient(circle, #3a1616, #170b0b); color: var(--lq-cream);
+    font-family: var(--st-num); font-weight: 400; font-size: 34px;
+}
+html[data-style="lacquer"] .timer.urgent { color: #ec6a4c; }
+html[data-style="lacquer"] .match-title { background: none; color: #c9b48a; font-family: var(--st-body); letter-spacing: 0.16em; }
+html[data-style="lacquer"] .team-name { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-shadow: 0 2px 6px #000; }
+
+/* ---- Scoreboard ---- */
+html[data-style="lacquer"] .bc-cut-l,
+html[data-style="lacquer"] .bc-cut-r,
+html[data-style="lacquer"] .bc-cut { clip-path: none; }
+html[data-style="lacquer"] .bc-board {
+    padding: 4px 0; background: var(--lq-lacquer);
+    border-top: 1px solid var(--lq-gold); border-bottom: 1px solid var(--lq-gold);
+    box-shadow: 0 -5px 0 -4px var(--lq-gold), 0 5px 0 -4px var(--lq-gold), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+html[data-style="lacquer"] .bc-panel { background: transparent; }
+html[data-style="lacquer"] .bc-team::after { height: 2px; }
+html[data-style="lacquer"] .bc-names .tag { color: var(--lq-cream); font-weight: 400; }
+html[data-style="lacquer"] .bc-names .full { color: #c9b48a; opacity: 1; font-family: var(--st-body); }
+html[data-style="lacquer"] .bc-score {
+    background: none !important; color: var(--lq-cream); font-weight: 400;
+    border-left: 1px solid rgba(216, 180, 106, 0.5); border-right: 1px solid rgba(216, 180, 106, 0.5);
+}
+html[data-style="lacquer"] .bc-mid { background: none; }
+html[data-style="lacquer"] .bc-mid .stage { color: var(--lq-gold); font-style: italic; text-transform: none; }
+html[data-style="lacquer"] .bc-mid .game { color: var(--lq-cream); font-weight: 400; }
+html[data-style="lacquer"] .bc-event-tab {
+    background: #170b0b; color: var(--lq-gold); border: 1px solid var(--lq-gold); border-top: none;
+    font-family: var(--st-display); font-style: italic; text-transform: none; letter-spacing: 0.1em;
+}
+
+/* ---- Lower third ---- */
+html[data-style="lacquer"] .bc-lt .stripe { width: 2px; margin-right: 6px; background: var(--lq-gold); transform: none; box-shadow: 6px 0 0 -0.5px var(--lq-gold); }
+html[data-style="lacquer"] .bc-lt .body { background: var(--lq-lacquer); border-top: 1px solid var(--lq-gold); border-bottom: 1px solid var(--lq-gold); }
+html[data-style="lacquer"] .bc-lt .name { color: var(--lq-cream); font-weight: 400; text-transform: none; }
+html[data-style="lacquer"] .bc-lt .title { background: none; color: var(--lq-gold); border: 1px solid var(--lq-gold); font-family: var(--st-body); }
+html[data-style="lacquer"] .bc-lt .handle { color: #c9b48a; opacity: 1; }
+
+/* ---- Starting soon / BRB / Ending ---- */
+html[data-style="lacquer"] .bc-shade { background: radial-gradient(ellipse at center, rgba(42, 16, 16, 0.55), rgba(10, 4, 4, 0.92)); }
+html[data-style="lacquer"] .bc-kicker { color: var(--lq-gold); font-family: var(--st-display); font-style: italic; text-transform: none; letter-spacing: 0.14em; }
+html[data-style="lacquer"] .bc-kicker::before,
+html[data-style="lacquer"] .bc-kicker::after { background: var(--lq-gold); }
+html[data-style="lacquer"] .bc-headline { color: var(--lq-cream); font-weight: 400; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6); }
+html[data-style="lacquer"] .bc-subline { color: #c9b48a; }
+html[data-style="lacquer"] .bc-count {
+    background: rgba(23, 11, 11, 0.85); color: var(--lq-cream); font-weight: 400;
+    border-top: 1px solid var(--lq-gold); border-bottom: 1px solid var(--lq-gold);
+}
+html[data-style="lacquer"] .bc-count-label { color: var(--lq-gold); opacity: 1; }
+html[data-style="lacquer"] .bc-winner .team { color: var(--lq-cream); }
+html[data-style="lacquer"] .bc-chip { background: rgba(23, 11, 11, 0.85); color: var(--lq-gold); border: 1px solid var(--lq-gold); }
+html[data-style="lacquer"] .bc-chip.accent { background: var(--lq-gold); color: #170b0b; }
+
+/* ---- Team list ---- */
+html[data-style="lacquer"] .tl-title { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-transform: none; }
+html[data-style="lacquer"] .tl-sub { color: var(--lq-gold); font-style: italic; }
+html[data-style="lacquer"] .tl-card {
+    background: var(--lq-lacquer); border: 1px solid rgba(216, 180, 106, 0.55); border-radius: 4px;
+    outline: 1px solid rgba(216, 180, 106, 0.3); outline-offset: -6px;
+}
+html[data-style="lacquer"] .tl-logo { border: 1px solid var(--lq-gold); }
+html[data-style="lacquer"] .tl-name { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-transform: none; }
+html[data-style="lacquer"] .tl-tag { background: none; color: var(--lq-gold); border: 1px solid var(--lq-gold); }
+html[data-style="lacquer"] .tl-player { color: #c9b48a; }
+html[data-style="lacquer"] .tl-player.captain { color: var(--lq-gold); }
+html[data-style="lacquer"] .tl-title { text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85); }
