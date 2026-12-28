@@ -17,9 +17,16 @@ public partial class App : Application
     private Mutex? _singleInstance;
     private AppServices? _services;
 
+    // WPF animates at 60 fps unless told otherwise, which steps visibly on a 144-240 Hz monitor. A higher cap lets
+    // each monitor run at its own rate (rendering still waits for the monitor). Static: before any Timeline is used.
+    static App() =>
+        System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(
+            typeof(System.Windows.Media.Animation.Timeline), new FrameworkPropertyMetadata { DefaultValue = 240 });
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Core.Ui.WatchKeyboardCues();
         var args = StartupArgs.Parse(e.Args);
 
         // One operator app per machine: two would fight over the same backend and port.

@@ -332,26 +332,24 @@
                                   Visibility="{Binding DataContext.ShowOnAirPanel, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- A screen fades up as it arrives, so switching reads as a change of place
-                     rather than a redraw. 140ms: long enough to see, too short to wait for. -->
-                <ContentControl Grid.Column="1" Content="{Binding CurrentPage, NotifyOnTargetUpdated=True}" Focusable="False">
+                     rather than a redraw. 140ms: long enough to see, too short to wait for.
+                     Started from code once the screen is built (PageHost_TargetUpdated). -->
+                <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding CurrentPage, NotifyOnTargetUpdated=True}" Focusable="False"
+                                TargetUpdated="PageHost_TargetUpdated">
                     <ContentControl.RenderTransform>
                         <TranslateTransform/>
                     </ContentControl.RenderTransform>
-                    <ContentControl.Triggers>
-                        <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                            <BeginStoryboard>
-                                <Storyboard>
-                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.14"/>
-                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)"
-                                                     From="10" To="0" Duration="0:0:0.18">
-                                        <DoubleAnimation.EasingFunction>
-                                            <CubicEase EasingMode="EaseOut"/>
-                                        </DoubleAnimation.EasingFunction>
-                                    </DoubleAnimation>
-                                </Storyboard>
-                            </BeginStoryboard>
-                        </EventTrigger>
-                    </ContentControl.Triggers>
+                    <ContentControl.Resources>
+                        <Storyboard x:Key="PageIn">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.14"/>
+                            <DoubleAnimation Storyboard.TargetProperty="RenderTransform.(TranslateTransform.Y)"
+                                             From="10" To="0" Duration="0:0:0.18">
+                                <DoubleAnimation.EasingFunction>
+                                    <CubicEase EasingMode="EaseOut"/>
+                                </DoubleAnimation.EasingFunction>
+                            </DoubleAnimation>
+                        </Storyboard>
+                    </ContentControl.Resources>
                 </ContentControl>
 
                 <!-- Starting, or the server is down: nothing else on screen can work. -->

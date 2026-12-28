@@ -185,7 +185,8 @@
     </Style>
 
     <!-- The focus ring every focusable control shows (design system 2.7): put it first in a template's root Grid
-         with a FocusGap inside, and make it Visible on IsKeyboardFocused. Negative margin: it sits outside the control. -->
+         with a FocusGap inside, and make it Visible on IsKeyboardFocused. Negative margin: it sits outside the control.
+         It stays invisible until the keyboard is used (Ui.KeyboardCues): a click also gives keyboard focus. -->
     <Style x:Key="FocusRing" TargetType="Border">
         <Setter Property="Margin" Value="-4"/>
         <Setter Property="BorderThickness" Value="2"/>
@@ -193,6 +194,11 @@
         <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Visibility" Value="Collapsed"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
+        <Style.Triggers>
+            <Trigger Property="core:Ui.KeyboardCues" Value="False">
+                <Setter Property="Opacity" Value="0"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="FocusGap" TargetType="Border">
         <Setter Property="BorderThickness" Value="2"/>
