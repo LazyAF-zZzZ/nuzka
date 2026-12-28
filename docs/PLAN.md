@@ -2651,7 +2651,9 @@ when OBS is not connected. Built on branch `p5-live-obs`.
   (a partial of `ControlViewModel`), `Services/Loc.Live.cs`. `--open control` opens the Control panel tab.
 - Easy Control panel: per player a chip with the hero ("· Not confirmed" while pending, "Picking…" on the active slot),
   one hero box in the middle for the active slot, **Confirm hero** while it is pending. Enter in the hero box puts the
-  highlighted hero in, a second Enter confirms it (Pro's hero boxes too). Tap a chip, then another chip on the same side,
+  highlighted hero in, a second Enter confirms it (Pro's hero boxes too). In a two-pick turn ("Pick 1+2") the box
+  moves on to the empty pick while the first waits, and Easy's Confirm (or Enter twice) locks every waiting pick of the
+  turn at once (`ConfirmTurn`; fixed 2026-12-28 after beta.2, when the box stayed on the first pick until it was confirmed). Tap a chip, then another chip on the same side,
   to swap picks; Move does the same for players; a hint bar says what is armed and has Cancel. "Start the match again"
   is the existing reset. The shell's On air panel is hidden on the On air tab (the tab shows the same things), so the
   tab has its own Put on air beside the next match.

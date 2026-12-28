@@ -152,7 +152,8 @@ public sealed partial class ControlViewModel
     public string RedKeyHint => Binding("redPlus")?.Label() ?? "";
     public string GameText => Loc.F("Live.Game", _state?.Round ?? 1);
 
-    // The one hero box (Easy): the slot the draft waits on, the empty one first. Null before and after the draft.
+    // The one hero box (Easy): the slot the draft waits on, an empty one first, so in "Pick 1+2" the box moves on to the
+    // second pick while the first waits for Confirm. Null before and after the draft.
     public HeroSlot? ActiveSlot
     {
         get => _activeSlot;
@@ -165,12 +166,26 @@ public sealed partial class ControlViewModel
 
     public bool HasActiveSlot => ActiveSlot is not null;
 
+    // Easy's Confirm shows while any pick of this turn waits, even when the box has moved on to an empty one.
+    public bool HasPendingTurn => AllSlots().Any(s => s.IsActive && s.IsPending);
+
+    private ICommand? _confirmTurn;
+    public ICommand ConfirmTurnCommand => _confirmTurn ??= new RelayCommand(ConfirmTurn);
+
+    // Locks in every waiting pick of this turn at once; the draft moves on when the last one is in (draft-engine).
+    private void ConfirmTurn()
+    {
+        foreach (var s in AllSlots().Where(s => s.IsActive && s.IsPending).ToList())
+            Emit("confirmPick", new { team = s.Team, index = s.Index });
+    }
+
     private void ApplyLive(ControlState state)
     {
         var active = AllSlots().Where(s => state.ActiveSlots.Contains(s.SlotId)).ToList();
-        ActiveSlot = active.FirstOrDefault(s => s.Hero is null || s.IsPending) ?? active.FirstOrDefault();
+        ActiveSlot = active.FirstOrDefault(s => s.Hero is null) ?? active.FirstOrDefault(s => s.IsPending) ?? active.FirstOrDefault();
         foreach (var name in new[]
                  {
+                     nameof(HasPendingTurn),
                      nameof(DraftIdle), nameof(DraftDone), nameof(StartPauseText), nameof(DraftLine), nameof(DraftProgress),
                      nameof(OnAirTitle), nameof(OnAirButtonText), nameof(BannerVisible), nameof(BlueKeyHint), nameof(RedKeyHint), nameof(GameText)
                  })

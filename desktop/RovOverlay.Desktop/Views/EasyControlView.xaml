@@ -227,8 +227,8 @@
                                            TextAlignment="Center" TextTrimming="None" Foreground="{StaticResource Muted2Brush}" Margin="{DynamicResource GapTopSmall}"
                                            Visibility="{Binding HasActiveSlot, Converter={StaticResource BoolToVisInv}}"/>
                                 <Button Style="{StaticResource ShellPrimaryButton}" Height="{DynamicResource ButtonHeightMain}" Margin="{DynamicResource GapTopSmall}"
-                                        Content="{svc:T Live.Confirm}" ToolTip="{svc:T Live.ConfirmTip}" Command="{Binding ActiveSlot.ConfirmCommand}"
-                                        Visibility="{Binding ActiveSlot.IsPending, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+                                        Content="{svc:T Live.Confirm}" ToolTip="{svc:T Live.ConfirmTip}" Command="{Binding ConfirmTurnCommand}"
+                                        Visibility="{Binding HasPendingTurn, Converter={StaticResource BoolToVis}}"/>
 
                                 <UniformGrid Columns="2" Margin="{DynamicResource GapTopSmall}">
                                     <Button Style="{StaticResource ShellButton}" Content="{svc:T Live.Back}" Command="{Binding PrevCommand}" Margin="0,0,5,8"/>
