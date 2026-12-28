@@ -13,7 +13,7 @@
          from App.xaml, and this is what picks ours over it. -->
     <StartupObject>RovOverlay.Desktop.Program</StartupObject>
     <Product>Nuzka 4</Product>
-    <Version>3.4.1</Version>
+    <Version>4.0.0-beta.2</Version>
     <ApplicationIcon>..\..\backend\public\images\app-icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

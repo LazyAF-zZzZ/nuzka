@@ -442,10 +442,10 @@ docs/v2/            v2's plan, guide and notes, for reference
   Up/Down on the rail and the real window were not clicked through; Pro's swap-sides button on the On air panel is not
   there yet. "Overlay 1080p" keeps its name until the guide and the web list change with it.
 
-- **Nuzka 4's release repo does not exist yet** (2026-12-27). `UpdateService.RepoUrl` names `LazyAF-zZzZ/nuzka4`
-  (proposed, not confirmed by the user). Creating it, uploading a beta and the update checks in both apps wait for
-  the user's yes. See "Nuzka 4: its own app, and the Nuzka 3 import" at the end. `release.ps1` refuses until the repo
-  can be read, and refuses Nuzka 3 releases until `nuzka-3` is on origin (see "Release pipeline and update QoL").
+- **Nuzka 4's release repo exists** (created with the user's yes, 2026-12-28): public `LazyAF-zZzZ/nuzka4`, a README
+  only, as `UpdateService.RepoUrl` names it. Uploading a beta and the update checks in both apps still wait for the
+  user's yes (see "Release Nuzka 4.0" at the end). `release.ps1` refuses Nuzka 3 releases until `nuzka-3` is on origin
+  (see "Release pipeline and update QoL").
 
 - **Image parts and groups need the user's eyes in OBS** (2026-12-07). Checked in the Browser pane only. Not built
   on purpose: one picture repeated on every pick card (card frames stay in the front plate), entrance/loop effects
@@ -539,7 +539,8 @@ docs/v2/            v2's plan, guide and notes, for reference
 - **Sound effects.** In v2 the Electron menu opened the overlay in a window so its
   `?sfx=1` audio played. v3 has no such window. Decide in M3: an OBS browser source
   with "Control audio via OBS", or a hidden WebView2 player.
-- **Code signing.** An unsigned installer gets a SmartScreen warning.
+- **Code signing.** An unsigned installer gets a SmartScreen warning. Asked again before Nuzka 4.0 (2026-12-28): the
+  user chose to stay unsigned for 4.0, so the landing page carries the More info → Run anyway help.
 - **`CONTROL_TOKEN`** is not used by v3 (the server binds 127.0.0.1 only). Revisit if
   the server is ever exposed on the LAN.
 - **Logo size hint visible again** (user noticed it was gone, 2026-09-28). v2 showed it under the
@@ -2129,7 +2130,7 @@ Written so a loss like 2026-09-28 (§8 "Automatic backups") always ends restorab
 | Port | 3000 | 3100 (`AppSettings.DefaultPort`, `PORT` in `config.ts`, the sounds README built from `PORT`, guide, skins README, `backend/.claude/launch.json`) |
 | Backend id | `rov-overlay-v3` | `nuzka-4`; the app attaches only to its own id **and** its own data folder (`BackendHost.SameFolder`; `--port` skips the folder check, it attaches to throwaway folders on purpose) |
 | Mutexes | `RovOverlayTool3.Desktop`, `.Snapshot` | `Nuzka4.Desktop`, `Nuzka4.Snapshot` |
-| Release repo | `LazyAF-zZzZ/nuzka` | `UpdateService.RepoUrl` = `LazyAF-zZzZ/nuzka4` (proposed, **not created**; `pack.ps1` reads the name from there) |
+| Release repo | `LazyAF-zZzZ/nuzka` | `UpdateService.RepoUrl` = `LazyAF-zZzZ/nuzka4` (created 2026-12-28; `pack.ps1` reads the name from there) |
 | Channels | `win`, `beta` | `nuzka4-win`, `nuzka4-beta`; pre-releases always read and `UpdateChannel` defaults to beta until 4.0 (both marked `shortcut:` in code) |
 | Output folder | `releases/` | `releases-4/` (vpk builds deltas from whatever sits in its folder) |
 | Setup | `Nuzka-win-Setup.exe` | `Nuzka4-win-Setup.exe`, `Nuzka4-beta-Setup.exe`; the wizard gets pack id, exe and name from `build-setup.ps1` (an `identity` resource), defaults to `%LOCALAPPDATA%\Nuzka4` and refuses a folder holding another app's `Update.exe` |
@@ -2755,4 +2756,18 @@ Built on branch `p7-release`.
 - Picking **Nuzka classic** sets the colours only, by design (`domain/look.ts`: a look is about colour). A Nuzka 3 draft
   theme also moves the draft bar's parts and changes its fonts, and those stay. The guide (`USER_GUIDE.md`, `guide.html`)
   now says so and points at **Reset this part** in the Draft graphic's editor.
+
+**Decisions (the user, 2026-12-28)**
+- Code signing: stay unsigned for 4.0 (options put to the user: Azure Trusted Signing about US$10 a month, a bought
+  certificate about US$200–400 a year, SignPath's free open-source signing). Revisit after 4.0.
+- The release repo: created by Claude with the user's yes, public `LazyAF-zZzZ/nuzka4`, a README only.
+
+**Beta:** version stamped `4.0.0-beta.2` (csproj, `package.json`, lock) with `docs/release-notes/4.0.0-beta.2.md`.
+Not `beta.1`: a local 4.0.0-beta.1 from N1 was packed but never uploaded, and someone who installed it would never be
+offered a rebuilt beta.1. That old package must leave `releases-4\` before the run (release.ps1 refuses a never-uploaded
+package there, since the delta would be built on it). release.ps1 runs only on `main`, so this branch is merged and
+pushed first.
+
+**Before stable:** the two `shortcut:` lines from N1 (pre-releases always read, `UpdateChannel` defaults to beta until
+4.0) must switch to stable for 4.0.0.
 
