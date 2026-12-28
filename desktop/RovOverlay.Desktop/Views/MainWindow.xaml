@@ -188,7 +188,10 @@
                     <StackPanel TextElement.Foreground="{StaticResource TextBrush}">
                         <TextBlock Text="{svc:T Obs.Title}" FontWeight="SemiBold" FontSize="13"/>
                         <TextBlock Text="{svc:T Obs.Hint}" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,3,0,10"/>
-                        <ItemsControl ItemsSource="{Binding ObsSources}" ItemTemplate="{StaticResource ObsSourceRowTemplate}"/>
+                        <!-- 17 graphics are taller than a 1080p screen in Easy: scroll, so the last ones and the tips below stay reachable -->
+                        <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl ItemsSource="{Binding ObsSources}" ItemTemplate="{StaticResource ObsSourceRowTemplate}"/>
+                        </ScrollViewer>
 
                         <!-- The two things that make sound look broken when it is not -->
                         <Border Background="{StaticResource Surface1Brush}" BorderBrush="{StaticResource BorderBrush}"

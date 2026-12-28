@@ -31,5 +31,10 @@ public static class Ui
         }), true);
         EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewMouseDownEvent,
             new System.Windows.Input.MouseButtonEventHandler((s, _) => SetKeyboardCues((Window)s, false)), true);
+        // A dialog opened from the keyboard keeps showing where focus is: it starts with its owner's cue.
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) =>
+        {
+            if (s is Window { Owner: { } owner } dialog) SetKeyboardCues(dialog, GetKeyboardCues(owner));
+        }));
     }
 }

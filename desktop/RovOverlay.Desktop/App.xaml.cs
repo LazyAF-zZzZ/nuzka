@@ -32,8 +32,8 @@ public partial class App : Application
         // One operator app per machine: two would fight over the same backend and port.
         // Snapshot runs (a development aid, see StartupArgs) use their own name so they
         // can run beside an open app.
-        // One per test port, so snapshot runs against different throwaway backends don't block each other.
-        _singleInstance = new Mutex(true, args.SnapshotPath is null ? "Nuzka4.Desktop" : $"Nuzka4.Snapshot.{args.Port}", out var first);
+        // One per test port, so runs against different throwaway backends don't block each other or the real app.
+        _singleInstance = new Mutex(true, TestRun.InstanceName(args.Port, args.SnapshotPath is not null), out var first);
         if (!first)
         {
             MessageBox.Show(Loc.T("App.AlreadyOpen"), "Nuzka 4", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -59,6 +59,12 @@ public partial class App : Application
         };
 
 
+        // A test run keeps its settings (licence, mode, language) in a throwaway folder and never sees Nuzka 3's data.
+        if (args.Port is { } port)
+        {
+            AppSettings.UseTestRoot(port);
+            Nuzka3Import.Root = Path.Combine(AppSettings.Root, "no-nuzka3");
+        }
         var settings = AppSettings.Load();
         Loc.Instance.Language = args.Language ?? settings.Language;
         Loc.Instance.Changed += () =>

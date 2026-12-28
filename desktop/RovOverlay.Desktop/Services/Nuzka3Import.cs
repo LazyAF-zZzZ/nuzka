@@ -13,7 +13,7 @@ namespace RovOverlay.Desktop.Services;
 // Nuzka 3 is never closed or killed from here: a kill skips its shutdown backup.
 public static class Nuzka3Import
 {
-    public static string Root { get; } = Path.Combine(
+    public static string Root { get; set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RovOverlayTool3");
 
     // Nuzka 3's single-instance mutex (its App.xaml.cs). Opening it changes nothing for Nuzka 3.

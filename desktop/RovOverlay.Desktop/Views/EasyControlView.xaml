@@ -108,7 +108,7 @@
                                     <DockPanel>
                                         <Button DockPanel.Dock="Left" Style="{StaticResource MoveButton}" Margin="0,0,10,0" VerticalAlignment="Center"
                                                 Command="{Binding DataContext.TapMoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding Player}" AutomationProperties.Name="{Binding Player.DisplayName, StringFormat=Move {0}}"/>
+                                                CommandParameter="{Binding Player}" AutomationProperties.Name="{Binding Player.MoveName}"/>
                                         <Button DockPanel.Dock="Right" Style="{StaticResource HeroChip}" VerticalAlignment="Center"
                                                 Command="{Binding DataContext.TapHeroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Pick}"/>
@@ -219,8 +219,7 @@
                         <Border Style="{StaticResource ShellCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Live.Draft}" HorizontalAlignment="Center" Foreground="{StaticResource Muted2Brush}"/>
-                                <TextBlock Text="{Binding TimerText}" FontFamily="{StaticResource HeadingFont}" FontSize="52" FontWeight="Bold"
-                                           HorizontalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock Text="{Binding TimerText}" Style="{StaticResource ShellTimer}" FontSize="52"/>
                                 <TextBlock Style="{StaticResource ShellText}" Text="{Binding DraftLine}" HorizontalAlignment="Center" FontWeight="SemiBold"
                                            TextWrapping="Wrap" TextAlignment="Center" TextTrimming="None"/>
                                 <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding PhaseIndexText}" HorizontalAlignment="Center" Foreground="{StaticResource Muted2Brush}"/>
