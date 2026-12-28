@@ -1163,6 +1163,14 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   never bumped that file, so 3.4.0-beta.1 to beta.4 all said 3.3.1 and OBS kept the old overlay code after
   every beta update. `pack.ps1` now runs `npm pkg set version=$Version` in the staged backend; the repo's
   `package.json` and the csproj `<Version>` are only what a dev run reports.
+- **A click gives keyboard focus too** (found in 4.0.0-beta.2, 2026-12-28). A focus ring shown on `IsKeyboardFocused`
+  alone stayed as a white edge on whatever was last clicked (the rail button of the open screen). `FocusRing` now
+  also needs `Ui.KeyboardCues`, set on Tab or an arrow key and cleared by any mouse press, for every window
+  (`Ui.WatchKeyboardCues` in `App.OnStartup`).
+- **WPF animates at 60 fps by default** (found 2026-12-28 on a 180 Hz monitor, where every animation looked choppy).
+  `App`'s static constructor raises `Timeline.DesiredFrameRate` to 240, so each monitor runs at its own rate. The
+  screen fade also starts only after the new screen is built and drawn (`PageHost_TargetUpdated`); started at once,
+  building a big screen ate most of its 140 ms.
 - **Button corners never rounded** (found 2026-12-28). The button templates read their radius with
   `{Binding (core:Ui.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}`, which never applied, so every
   button was square whatever the style said. `{TemplateBinding core:Ui.CornerRadius}` works.

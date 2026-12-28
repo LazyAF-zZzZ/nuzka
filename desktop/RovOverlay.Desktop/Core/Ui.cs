@@ -11,4 +11,25 @@ public static class Ui
 
     public static CornerRadius GetCornerRadius(DependencyObject element) => (CornerRadius)element.GetValue(CornerRadiusProperty);
     public static void SetCornerRadius(DependencyObject element, CornerRadius value) => element.SetValue(CornerRadiusProperty, value);
+
+    // True once the keyboard moves focus (Tab, arrows), false again on any mouse press. The focus ring reads it:
+    // WPF gives keyboard focus on a click too, so IsKeyboardFocused alone left a white ring on whatever was clicked.
+    public static readonly DependencyProperty KeyboardCuesProperty = DependencyProperty.RegisterAttached(
+        "KeyboardCues", typeof(bool), typeof(Ui), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static bool GetKeyboardCues(DependencyObject element) => (bool)element.GetValue(KeyboardCuesProperty);
+    public static void SetKeyboardCues(DependencyObject element, bool value) => element.SetValue(KeyboardCuesProperty, value);
+
+    // Every window, dialogs included; handledEventsToo so a control that eats the key still counts.
+    public static void WatchKeyboardCues()
+    {
+        EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewKeyDownEvent, new System.Windows.Input.KeyEventHandler((s, e) =>
+        {
+            if (e.Key is System.Windows.Input.Key.Tab or System.Windows.Input.Key.Left or System.Windows.Input.Key.Right
+                or System.Windows.Input.Key.Up or System.Windows.Input.Key.Down)
+                SetKeyboardCues((Window)s, true);
+        }), true);
+        EventManager.RegisterClassHandler(typeof(Window), UIElement.PreviewMouseDownEvent,
+            new System.Windows.Input.MouseButtonEventHandler((s, _) => SetKeyboardCues((Window)s, false)), true);
+    }
 }

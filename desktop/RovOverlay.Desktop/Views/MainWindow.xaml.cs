@@ -49,6 +49,17 @@ public partial class MainWindow : Window
         }
     }
 
+    // Hold the new screen hidden at the fade's first frame, and run the fade only after the screen has been laid out
+    // and drawn: started at once, building a big screen (a grid of 78 teams) ate most of the 140ms and it jumped.
+    private void PageHost_TargetUpdated(object? sender, System.Windows.Data.DataTransferEventArgs e)
+    {
+        var fade = (System.Windows.Media.Animation.Storyboard)PageHost.Resources["PageIn"];
+        fade.Begin(PageHost, true);
+        fade.Pause(PageHost);
+        fade.Seek(PageHost, TimeSpan.Zero, System.Windows.Media.Animation.TimeSeekOrigin.BeginTime);
+        Dispatcher.BeginInvoke(() => fade.Resume(PageHost), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     private void Maximize_Click(object sender, RoutedEventArgs e) =>
