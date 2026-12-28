@@ -100,7 +100,7 @@
                                 ToolTip="{svc:T Flow.RemovePointTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding RemovePointName}"/>
                     </Grid>
 
-                    <!-- Players: Move · name and lane · pick chip -->
+                    <!-- Players: Move · name over its lane box · pick chip -->
                     <ItemsControl ItemsSource="{Binding Rows}" Margin="{DynamicResource GapTopSmall}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -112,9 +112,14 @@
                                         <Button DockPanel.Dock="Right" Style="{StaticResource HeroChip}" VerticalAlignment="Center"
                                                 Command="{Binding DataContext.TapHeroCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 CommandParameter="{Binding Pick}"/>
-                                        <StackPanel VerticalAlignment="Center">
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
                                             <TextBlock Style="{StaticResource ShellText}" Text="{Binding Player.DisplayName}" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Style="{StaticResource ShellCaption}" Text="{Binding Player.PositionLabel}" Foreground="{StaticResource Muted2Brush}"/>
+                                            <!-- Under the name, so a narrow side never squeezes the name away. The lane stays with the row
+                                                 (Move swaps names only); "Position" shows until one is chosen. -->
+                                            <ComboBox Height="{DynamicResource ButtonHeightSmall}" Margin="0,4,0,0"
+                                                      DataContext="{Binding Player}" ItemsSource="{Binding Positions}"
+                                                      DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Position}"
+                                                      ToolTip="{svc:T Control.Lane}" AutomationProperties.Name="{Binding PositionName}"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

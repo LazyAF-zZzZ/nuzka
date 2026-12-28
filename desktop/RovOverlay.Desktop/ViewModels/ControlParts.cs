@@ -240,6 +240,7 @@ public sealed class PlayerSlot : ObservableObject
         {
             if (!Set(ref _name, value ?? "")) return;
             OnPropertyChanged(nameof(DisplayName));
+            OnPropertyChanged(nameof(PositionName));
             _save.Run(() => _side.Owner.Emit("updatePlayerName", new { team = _side.Key, index = Index, name = Name }));
             _side.FlashSaved();
         }
@@ -251,7 +252,6 @@ public sealed class PlayerSlot : ObservableObject
         set
         {
             if (!Set(ref _position, value ?? "")) return;
-            OnPropertyChanged(nameof(PositionLabel));
             _side.Owner.Emit("updatePlayerPosition", new { team = _side.Key, index = Index, position = Position });
         }
     }
@@ -267,8 +267,8 @@ public sealed class PlayerSlot : ObservableObject
 
     public string SwapLabel => Loc.T(IsSwapping ? "Control.Cancel" : "Control.Swap");
 
-    // The lane in words, for Easy's player rows (empty when none is set).
-    public string PositionLabel => Positions.FirstOrDefault(p => p.Value == _position && p.Value.Length > 0) is { } lane ? Loc.T(lane.LabelKey) : "";
+    // What a screen reader says for the row's lane box ("Position of Player 1").
+    public string PositionName => Loc.F("Control.PositionOf", DisplayName);
     public string DisplayName => _name.Length > 0 ? _name : Placeholder;
 
     public void Apply(string name, string position, bool editingName, bool editingPosition)
@@ -278,12 +278,12 @@ public sealed class PlayerSlot : ObservableObject
             _name = name;
             OnPropertyChanged(nameof(Name));
             OnPropertyChanged(nameof(DisplayName));
+            OnPropertyChanged(nameof(PositionName));
         }
         if (!editingPosition && position != _position)
         {
             _position = position;
             OnPropertyChanged(nameof(Position));
-            OnPropertyChanged(nameof(PositionLabel));
         }
     }
 
@@ -297,7 +297,7 @@ public sealed class PlayerSlot : ObservableObject
     {
         OnPropertyChanged(nameof(Placeholder));
         OnPropertyChanged(nameof(SwapLabel));
-        OnPropertyChanged(nameof(PositionLabel));
+        OnPropertyChanged(nameof(PositionName));
         OnPropertyChanged(nameof(DisplayName));
     }
 }

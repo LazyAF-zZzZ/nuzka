@@ -2657,6 +2657,12 @@ when OBS is not connected. Built on branch `p5-live-obs`.
   to swap picks; Move does the same for players; a hint bar says what is armed and has Cancel. "Start the match again"
   is the existing reset. The shell's On air panel is hidden on the On air tab (the tab shows the same things), so the
   tab has its own Put on air beside the next match.
+- **Lane per player row** (fixed 2026-12-28 after beta.2: neither mode could change a lane during the draft). Easy's
+  rows have a lane box under the player's name ("Position" until one is chosen; under, so a narrow side keeps the name); Pro's lane box, before only
+  under Team setup (which folds itself when the draft starts), now shows in the draft rows too. Both emit
+  `updatePlayerPosition` (live board only, the registry is untouched) and are spoken as "Position of <name>"
+  (`Control.PositionOf`). The lane stays with the row: Move and tap-to-swap swap names or picks, not lanes, so the
+  overlays' per-row lane icon and the lane stored with each pick (Data QoL) follow the row.
 - `HeroSlot.Apply` now replaces the box's text when a pick arrives while the box is focused but untouched. Before, a pick
   that arrived while the operator's focus sat in an empty hero box was wiped when focus left the box (Confirm hero
   cleared the pick).

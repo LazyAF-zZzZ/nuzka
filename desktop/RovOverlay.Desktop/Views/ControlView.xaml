@@ -163,7 +163,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="#"/>
                         <TextBlock Grid.Column="1" Text="{svc:T Control.Nickname}" Margin="4,0"/>
-                        <TextBlock Grid.Column="2" Text="{svc:T Control.Lane}" Width="116" Margin="4,0" Style="{StaticResource SetupOnly}"/>
+                        <TextBlock Grid.Column="2" Text="{svc:T Control.Lane}" Width="116" Margin="4,0"/>
                         <Border Grid.Column="3" Width="38" Style="{StaticResource SetupOnly}"/>
                         <TextBlock Grid.Column="4" Text="{svc:T Control.HeroPick}" Margin="4,0"/>
                     </Grid>
@@ -194,14 +194,10 @@
                                     </TextBox>
                                     <TextBlock Grid.Column="1" Margin="8,0,4,0" VerticalAlignment="Center" Text="{Binding Player.Name}"
                                                TextTrimming="CharacterEllipsis" Style="{StaticResource DraftOnly}"/>
+                                    <!-- Lane in both layouts: players swap lanes right before a game, after Team setup has folded away. -->
                                     <ComboBox Grid.Column="2" Margin="4,0" Width="116" DataContext="{Binding Player}" ItemsSource="{Binding Positions}"
-                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Position}">
-                                        <ComboBox.Style>
-                                            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                                <Setter Property="Visibility" Value="{Binding DataContext.ShowSetup, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"/>
-                                            </Style>
-                                        </ComboBox.Style>
-                                    </ComboBox>
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Position}"
+                                              ToolTip="{svc:T Control.Lane}" AutomationProperties.Name="{Binding PositionName}"/>
                                     <Button Grid.Column="3" Width="38" DataContext="{Binding Player}"
                                             Command="{Binding SwapCommand}" Padding="0" ToolTip="{svc:T Control.SwapPlayerTip}">
                                         <Button.Style>
