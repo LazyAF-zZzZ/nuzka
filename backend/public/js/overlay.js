@@ -152,6 +152,10 @@ function markNoLogo(el, missing) {
     holder.toggleAttribute('data-nologo', missing);
     if (missing && window.RovFitText) window.RovFitText(holder.querySelector('.team-name'), 0.5);
 }
+// A style look (css/styles) or a font arriving after the names were fitted changes their width: fit them again
+window.addEventListener('rov-fonts', () => document.fonts.ready.then(() => {
+    document.querySelectorAll('.team-logo-score[data-nologo] .team-name').forEach((el) => window.RovFitText && window.RovFitText(/** @type {HTMLElement} */ (el), 0.5));
+}));
 
 function renderTeamLogo(el, team, logo) {
     if (!el) return;

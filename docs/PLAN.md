@@ -446,6 +446,11 @@ docs/v2/            v2's plan, guide and notes, for reference
   spoken name; Team profile cuts "WEBP" off the logo hint; Pro's Match title box runs under the SIZE group at 1400 px
   with the On air panel open.
 
+- **Style looks draft bar fixes, still to do** (2026-12-28, branch `fix-style-looks`): only the user can judge them in
+  OBS. The HUD watermark sits just right of the event name in the console's top row (the placement rule picks the
+  nearest free spot); team names without a logo wrap to two lines in the 138px box in the four banner looks, as in the
+  standard look; Riso's ban plates are paper on paper.
+
 - **Style looks, still to do** (2026-12-28): only the user can judge them in OBS (the browser checks were at 1920x1080
   and 2560x1440 with demo data). The fonts are stand-ins that ship with Windows or with Nuzka (Segoe UI, Oxanium,
   Impact, Georgia, Cascadia Mono / Consolas, Kanit for Thai), not the faces in the mockups, so nothing is downloaded.
@@ -1215,6 +1220,13 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   A fresh port shows the licence once. Driving a real window: UI Automation `Select()` on a rail button does not run
   its Command (a click on the already-open section), posted `WM_LBUTTON*` messages do not click WPF buttons (posted
   `WM_MOUSEMOVE` does hover), and popups are their own windows, so capture them by their own handle.
+- **A style sheet cannot simply reuse the draft bar's `::before`/`::after`** (found 2026-12-28). overlay.css sizes them
+  as sweep lights with `!important` (left, width, top, height, z-index, animation), and overlay-layout.js adds
+  `visibility: hidden !important` whenever a part sits outside the bar (`[data-layout-overflow]`, which a top-centre
+  event name triggers). Riso's paper needs `!important` on its own geometry and `visibility: visible !important`.
+  Screenshot style checks over a grey backdrop: a cream bar on a white page looks missing.
+- **No-logo team names outrank style sheets** (found 2026-12-28): `.team-logo-score[data-nologo] .team-name` (0,3,0)
+  beats `html[data-style="x"] .team-name` (0,2,1); a sheet must write `.team-logo-score .team-name`.
 
 ---
 
@@ -2862,10 +2874,27 @@ first. The mockups were a private canvas; the user then said "Build all five".
   `styles/base.css` (imported by each) removes the standard light sweeps and glows and maps the scene pages' fonts.
 - **What each sheet styles**: the draft bar (1080p and 1440p, which is the same layout scaled), scoreboard, lower third,
   team list and break scenes. Tactical HUD is the one new layout: the picks become two columns down the screen edges
-  and the bans, score and timer sit in one console at the bottom centre.
+  and the event name, bans, team plates, score and timer sit in one console at the top centre (860 wide, from y 24);
+  off air the console and columns fade out instead of sliding down.
 - **Fonts**: a font the operator picks still wins (`ov-font-<role>-set`, `bc-font-*`), see §9.
 - Tests: `tests/looks.test.ts` (built-in look count now 3 to 10, every style has a sheet with only prefixed selectors
   and the page knows the same names, sanitising, older saved looks, the API switching styles).
+- **Draft bar fixes after beta.3** (2026-12-28, branch `fix-style-looks`): the user's screenshots showed Neon Arcade and
+  Tactical HUD draft bars broken. Fixed in every look, checked at 1920x1080 and 2560x1440 against the mockups:
+  - All but HUD: the event name moves to a plate at the top centre of the screen, as in the mockups (`base.css`), and
+    fades out off air. Before, it sat on top of the bar and clipped into the team plates.
+  - Team names without a logo were unreadable (white on the light Studio and Riso bars) or cut off (Lacquer): the
+    standard rule `.team-logo-score[data-nologo] .team-name` outranked the sheets' selectors. They are fitted again
+    when a style sheet or font arrives (`overlay.js`, on `rov-fonts`), because they were fitted in the old font.
+  - Neon Arcade, Lacquer and Studio: the bar background now covers the whole bar (it started below the bans); Neon's
+    lane icons and player names no longer overlap the hero art.
+  - Riso: the paper and torn edge were drawn on the bar's `::before`/`::after`, which overlay.css sizes with
+    `!important` and overlay-layout.js hides when a part sits outside the bar; the sheet now overrides both (§9).
+  - Studio and Riso: the watermark is dark ink on the light bar (same place and size), the empty-slot fade and the
+    white lane icons are toned for a light bar.
+  - Tactical HUD: rebuilt to the mockup's top console; before, it was off centre (the sheet moved `left` while the
+    centre block kept its `translateX(-50%)`) and the columns ran off screen.
+  - The ~900px preview in the app is a scaled copy; its white strip at the right is the preview frame, not the bar.
 
 ## App audit (2026-12-28, UNRELEASED)
 

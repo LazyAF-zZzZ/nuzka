@@ -25,6 +25,18 @@ html[data-style] .pick-slot::before { display: none; }
 html[data-style] .pick-section { border: none; box-shadow: none; }
 html[data-style] .blue-team .pick-slot,
 html[data-style] .red-team .pick-slot { box-shadow: none; }
+html[data-style] .match-title { text-shadow: none; }
+
+/* As in every mockup, the event name sits at the top centre of the screen and the band below holds the bans, so the
+   band's top strip is left to the bans and the watermark. 1006px = the centre block's bottom edge (y 1072) minus
+   y 66. It leaves with the band when the draft bar is taken off air: the band slides down, this fades.
+   Tactical HUD keeps it in its console (hud.css). */
+html[data-style]:not([data-style="hud"]) .tournament-name {
+    /* left/right reach 400px past the 404px centre block, so a plate wider than it (width: fit-content, margin auto
+       in each sheet) still centres on the screen instead of hanging off to the right */
+    bottom: 1006px; left: -400px; right: -400px; transition: opacity 0.3s ease;
+}
+html[data-style] body.overlay-hidden .tournament-name { opacity: 0; }
 html[data-style] .tournament-name,
 html[data-style] .timer,
 html[data-style] .player-name,

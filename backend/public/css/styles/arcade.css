@@ -15,9 +15,11 @@ html[data-style="arcade"] {
 
 /* ---- Draft bar ---- */
 html[data-style="arcade"] .pick-section {
-    /* scanlines over a dark band that starts under the ban row, with a lime rule along its top */
+    /* scanlines over one dark band from the top of the bar, bans included (as in the mockup), with a lime rule
+       along its top. Starting it under the ban row left the bans floating on the game feed. */
     background: var(--arc-lines),
-        linear-gradient(180deg, transparent 0 94px, var(--ov-accent, #b6ff3b) 94px 96px, var(--arc-bg) 96px);
+        linear-gradient(180deg, var(--ov-accent, #b6ff3b) 0 2px, var(--arc-bg) 2px);
+    box-shadow: 0 -6px 30px rgba(182, 255, 59, 0.25);
 }
 html[data-style="arcade"] .ban-label { color: var(--ov-accent, #b6ff3b); font-family: var(--st-display); }
 html[data-style="arcade"] .ban-slot {
@@ -56,12 +58,17 @@ html[data-style="arcade"] .blue-team .pick-slot.filled .hero-image { border: 3px
 html[data-style="arcade"] .red-team .pick-slot.filled .hero-image { border: 3px solid var(--arc-red); box-shadow: 0 0 20px var(--arc-red); }
 html[data-style="arcade"] .blue-team .pick-slot:is(.active, .picking) .hero-image { border: 3px solid var(--arc-blue); box-shadow: 0 0 34px var(--arc-blue), inset 0 0 22px var(--arc-blue); }
 html[data-style="arcade"] .red-team .pick-slot:is(.active, .picking) .hero-image { border: 3px solid var(--arc-red); box-shadow: 0 0 34px var(--arc-red), inset 0 0 22px var(--arc-red); }
+/* the standard art fade is a square box: under a round token it drew a dark block below the circle */
+html[data-style="arcade"] .pick-slot .hero-image::before { display: none; }
+/* the lane icon of an empty slot belongs inside the token, not centred on the whole 182px slot */
+html[data-style="arcade"] .position-icon { inset: 0 2px auto; height: 118px; background-position: center; background-size: 50% auto; }
+/* the name may run 10px past the 122px token each side (the gap between tokens is 22px): KRK.FRAME fits whole */
 html[data-style="arcade"] .player-info {
-    position: static; margin-top: 10px; background: none; border: none; text-align: center;
+    position: static; margin: 10px -10px 0; padding: 0; background: none; border: none; text-align: center;
 }
 html[data-style="arcade"] .player-name {
-    padding: 0; color: #ffffff; font-family: var(--st-name); font-weight: 700; font-size: 20px;
-    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0; color: #ffffff; font-family: var(--st-name); font-weight: 700; font-size: 18px;
+    letter-spacing: 0.02em; text-transform: uppercase;
 }
 
 html[data-style="arcade"] .score-number {
@@ -81,7 +88,8 @@ html[data-style="arcade"] .timer.urgent { background: var(--arc-red); }
 html[data-style="arcade"] .match-title {
     background: none; color: #b8c0e6; font-family: var(--st-body); font-weight: 700; letter-spacing: 0.14em;
 }
-html[data-style="arcade"] .team-name { color: #ffffff; text-shadow: 0 0 12px rgba(var(--ov-blue-rgb), 0.7); font-family: var(--st-display); }
+/* .team-logo-score in the selector: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="arcade"] .team-logo-score .team-name { color: #ffffff; text-shadow: 0 0 12px rgba(var(--ov-blue-rgb), 0.7); font-family: var(--st-display); }
 
 /* ---- Scoreboard (keeps the standard slanted cuts; they suit it) ---- */
 html[data-style="arcade"] .bc-panel { background: var(--arc-lines), var(--arc-bg); }

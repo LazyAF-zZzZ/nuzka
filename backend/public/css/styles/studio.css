@@ -15,8 +15,9 @@ html[data-style="studio"] {
 
 /* ---- Draft bar ---- */
 html[data-style="studio"] .pick-section {
-    /* the desk starts under the ban row; the bans and the event name float above it on their own white pills */
-    background: linear-gradient(180deg, transparent 0 90px, rgba(255, 255, 255, 0.97) 90px);
+    /* one white desk from the top of the bar, bans included, as in the mockup; the event name floats at the top */
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--studio-line);
     filter: drop-shadow(0 -10px 24px rgba(0, 0, 0, 0.22));
 }
 html[data-style="studio"] .ban-left,
@@ -38,8 +39,7 @@ html[data-style="studio"] .ban-slot.filled::after {
     background: #e5484d; transform: rotate(-45deg);
 }
 html[data-style="studio"] .tournament-name {
-    left: 50%; right: auto; transform: translateX(-50%);
-    padding: 6px 22px; border-radius: 999px; white-space: nowrap;
+    width: fit-content; margin: 0 auto; padding: 6px 22px; border-radius: 999px; white-space: nowrap;
     background: rgba(255, 255, 255, 0.96); color: var(--studio-ink);
     font-family: var(--st-display); font-weight: 700; letter-spacing: 0.04em;
 }
@@ -81,7 +81,15 @@ html[data-style="studio"] .timer.urgent { color: #e5484d; }
 html[data-style="studio"] .match-title { background: none; color: var(--studio-soft); font-family: var(--st-body); font-weight: 600; }
 html[data-style="studio"] .pick-slot:not(.filled) .hero-image { background: #f1f4f8; }
 /* team names stand in for a missing logo; on the white desk they need ink, not the standard white glow */
-html[data-style="studio"] .team-name { color: var(--studio-ink); text-shadow: none; font-family: var(--st-display); }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="studio"] .team-logo-score .team-name { color: var(--studio-ink); text-shadow: none; font-family: var(--st-display); }
+
+/* On the light desk the white watermark with its dark halo reads poorly: ink, no halo. Same place, same size. */
+html[data-style="studio"] .rov-watermark.in-banner { color: var(--studio-ink); text-shadow: none; }
+/* the standard art fade is for dark cards: on an empty light card it is a grey smudge */
+html[data-style="studio"] .pick-slot:not(.filled) .hero-image::before { display: none; }
+/* the lane icons are drawn light for dark cards: on a light card they need ink */
+html[data-style="studio"] .position-icon { filter: brightness(0); opacity: 0.22; }
 
 /* ---- Scoreboard ---- */
 html[data-style="studio"] .bc-board {

@@ -19,15 +19,21 @@ html[data-style="riso"] {
 
 /* ---- Draft bar ---- */
 html[data-style="riso"] .pick-section { background: none; }
-/* paper from under the ban row down, with a torn top edge drawn by the ::after teeth */
+/* paper from the top of the bar, bans included (as in the mockup), its torn top edge drawn by the ::after teeth.
+   The standard sweep lights on these two pseudo-elements set their box with !important (overlay.css), so the paper
+   has to as well, or it shrinks to their 3px line across a third of the bar. z-index -1 keeps it under the cards
+   (the bar isolates). visible !important too: overlay-layout.js hides both while a part sits outside the bar (the
+   event name does, at the top of the screen), meaning the standard light sweep, not this paper. */
 html[data-style="riso"] .pick-section::before {
-    display: block; content: ''; position: absolute; left: 0; right: 0; top: 96px; bottom: 0;
-    inset-inline: 0; width: auto; height: auto; border: none; animation: none; opacity: 1; transform: none;
+    display: block !important; content: ''; position: absolute; inset: 11px 0 0 !important;
+    width: auto !important; height: auto !important; z-index: -1 !important; visibility: visible !important;
+    border: none; animation: none !important; opacity: 1; transform: none;
     background: var(--riso-dots), var(--riso-paper);
 }
 html[data-style="riso"] .pick-section::after {
-    display: block; content: ''; position: absolute; left: 0; right: 0; top: 86px; height: 11px; bottom: auto;
-    width: auto; border: none; animation: none; opacity: 1; transform: none; box-shadow: none;
+    display: block !important; content: ''; position: absolute; inset: 0 0 auto !important;
+    width: auto !important; height: 11px !important; z-index: -1 !important; visibility: visible !important;
+    border: none; animation: none !important; opacity: 1; transform: none; box-shadow: none;
     background:
         linear-gradient(-45deg, var(--riso-paper) 7px, transparent 0) 0 100% / 22px 11px repeat-x,
         linear-gradient(45deg, var(--riso-paper) 7px, transparent 0) 0 100% / 22px 11px repeat-x;
@@ -53,6 +59,13 @@ html[data-style="riso"] .tournament-name {
     background: var(--riso-tape); color: var(--riso-ink); rotate: -1.5deg;
     font-family: var(--st-body); font-weight: 500; letter-spacing: 0.06em;
 }
+
+/* On the light desk the white watermark with its dark halo reads poorly: ink, no halo. Same place, same size. */
+html[data-style="riso"] .rov-watermark.in-banner { color: var(--riso-ink); text-shadow: none; }
+/* the standard art fade is for dark cards: on an empty light card it is a grey smudge */
+html[data-style="riso"] .pick-slot:not(.filled) .hero-image::before { display: none; }
+/* the lane icons are drawn light for dark cards: on a light card they need ink */
+html[data-style="riso"] .position-icon { filter: brightness(0); opacity: 0.22; }
 
 /* photo stickers */
 html[data-style="riso"] .team-picks { gap: 16px; bottom: 16px; }
@@ -102,7 +115,8 @@ html[data-style="riso"] .match-title {
     background: var(--riso-blue); color: #ffffff; border-radius: 0; rotate: 1deg;
     font-family: var(--st-body); font-weight: 500;
 }
-html[data-style="riso"] .team-name { color: var(--riso-ink); font-family: var(--st-display); font-weight: 400; text-shadow: 2px 2px 0 var(--riso-red); }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="riso"] .team-logo-score .team-name { color: var(--riso-ink); font-family: var(--st-display); font-weight: 400; text-shadow: 2px 2px 0 var(--riso-red); }
 
 /* ---- Scoreboard: a paper tab hanging from the top, torn along the bottom ---- */
 html[data-style="riso"] .bc-board {

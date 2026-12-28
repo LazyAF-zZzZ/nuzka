@@ -15,8 +15,9 @@ html[data-style="lacquer"] {
 
 /* ---- Draft bar ---- */
 html[data-style="lacquer"] .pick-section {
-    background: var(--lq-rule) 0 96px / 100% 1px no-repeat, var(--lq-rule) 0 102px / 100% 1px no-repeat,
-        linear-gradient(180deg, transparent 0 96px, rgba(23, 11, 11, 0.94) 96px);
+    /* lacquer from the top of the bar, bans included, as in the mockup, under a double gold rule */
+    background: linear-gradient(var(--lq-gold), var(--lq-gold)) 0 0 / 100% 2px no-repeat,
+        var(--lq-rule) 0 7px / 100% 1px no-repeat, rgba(23, 11, 11, 0.94);
 }
 html[data-style="lacquer"] .ban-label { color: var(--lq-gold); font-family: var(--st-display); letter-spacing: 0.2em; }
 html[data-style="lacquer"] .ban-slot {
@@ -49,7 +50,7 @@ html[data-style="lacquer"] .player-info {
     border: none; border-radius: 0 0 3px 3px; text-align: center;
     background: linear-gradient(180deg, transparent, rgba(23, 11, 11, 0.92) 45%);
 }
-html[data-style="lacquer"] .player-name { color: var(--lq-cream); font-family: var(--st-name); font-weight: 400; font-size: 20px; letter-spacing: 0.04em; text-transform: none; }
+html[data-style="lacquer"] .player-name { color: var(--lq-cream); font-family: var(--st-name); font-weight: 400; font-size: 18px; letter-spacing: 0; text-transform: none; }
 html[data-style="lacquer"] .blue-team .pick-slot.filled .player-info { border-bottom: 3px solid rgb(var(--ov-blue-rgb)); }
 html[data-style="lacquer"] .red-team .pick-slot.filled .player-info { border-bottom: 3px solid rgb(var(--ov-red-rgb)); }
 
@@ -69,7 +70,8 @@ html[data-style="lacquer"] .timer {
 }
 html[data-style="lacquer"] .timer.urgent { color: #ec6a4c; }
 html[data-style="lacquer"] .match-title { background: none; color: #c9b48a; font-family: var(--st-body); letter-spacing: 0.16em; }
-html[data-style="lacquer"] .team-name { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-shadow: 0 2px 6px #000; }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="lacquer"] .team-logo-score .team-name { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-shadow: 0 2px 6px #000; }
 
 /* ---- Scoreboard ---- */
 html[data-style="lacquer"] .bc-cut-l,
