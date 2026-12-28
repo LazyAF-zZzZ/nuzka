@@ -443,7 +443,9 @@ docs/v2/            v2's plan, guide and notes, for reference
   The other eight graphics (VS, standings, stats board, head to head, team picks, team card, previous rounds and the
   result screen) keep the standard shapes under a style, in the look's colours (VS also takes the style's fonts). Tactical HUD
   moves the picks into columns down both screen edges, so parts placed by hand in the draft layout editor may land in
-  odd places under it. Long team names on Riso and Lacquer were not tried.
+  odd places under it. Long team names on Riso and Lacquer were not tried. The new Scene wording boxes were built and
+  compiled but not clicked through in a real window; the page side was checked by sending the same socket event.
+  On Studio's light break scene the white watermark is faint (the watermark is left as it is on purpose).
 
 - **Nuzka 4 shell, still to do** (2026-12-27): the setup ring on Home is drawn but empty (the steps come next);
   OBS status reads "Not checked" until obs-websocket is built; old screens use the new colours but not the Easy/Pro
@@ -984,6 +986,10 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
 `rov_overlay_v3` (tests in import-v2 rely on that basename).
 
 ## 9. Traps already paid for
+
+- **Broadcast CSS class names are shared by every broadcast page** (2026-12-28). A new `.bc-footer` on the scene page
+  collided with the VS graphic's own `.bc-footer`, and the "hidden unless a style shows it" rule hid VS's footer in
+  the standard look. Grep `css/overlay-broadcast.css` and every `overlay-*.html` before naming a new `.bc-` class.
 
 - **`overlay-size.js` returns early on a page locked to one size** (2026-12-28). `/overlay-1440` is locked, and the
   locked branch has its own `stateUpdate` handler and a `return`, so anything added at the end of the file never runs
@@ -2838,5 +2844,18 @@ first. The mockups were a private canvas; the user then said "Build all five".
   team list and break scenes. Tactical HUD is the one new layout: the picks become two columns down the screen edges
   and the bans, score and timer sit in one console at the bottom centre.
 - **Fonts**: a font the operator picks still wins (`ov-font-<role>-set`, `bc-font-*`), see §9.
-- Tests: `tests/looks.test.ts` (built-in look count now 3 to 10, every style has a sheet with only prefixed selectors
+- **Break scenes follow each look's mockup** (the user, the same day: the first build only recoloured the standard
+  centred layout). Studio: title and clock on the left, an up-next card and a later-today list on the right, a white
+  footer bar. Neon Arcade: glowing title over a neon floor and ring, the clock in a lime hexagon, the teams as glowing
+  rings, a lime strip with the footer and later today. Riso Zine: huge type, a taped line, a stamped clock beside
+  today's list, the teams as tilted photos on a pink dot circle. Lacquer & Gold: a gold double frame, the clock in a
+  medallion, the teams on one line. Tactical HUD: a radar backdrop, a start-up log, a big T-minus clock, the next match
+  and the queue in the bottom corners. Each style draws its backdrop on `.bc-shade` and hides the scene's animated
+  background, so the background's off switch still clears the page.
+- **New scene words** (the user chose typed fields, since Nuzka keeps no match times or social links):
+  `broadcast.text.startingSubtitle`, `later1`..`later3` ("16:30 Korat Kings vs Phuket Waves"; a leading time is split
+  off so a style can put it on either side) and `footer`, edited in the Control screen's Scene wording. Empty
+  Starting soon words use the style's own pair (for example Studio: เริ่มเร็วๆ นี้ / Starting soon); the standard look
+  shows none of the extras and is unchanged. The up-next block reads the live match's teams (logo, else tag).
+- Tests: `tests/broadcast.test.ts` (the new scene words are capped and typed); `tests/looks.test.ts` (built-in look count now 3 to 10, every style has a sheet with only prefixed selectors
   and the page knows the same names, sanitising, older saved looks, the API switching styles).

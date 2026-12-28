@@ -102,14 +102,72 @@ html[data-style="arcade"] .bc-lt .name { text-shadow: 0 0 16px var(--bc-blue); }
 html[data-style="arcade"] .bc-lt .title { background: var(--bc-red); color: #07070f; }
 html[data-style="arcade"] .bc-lt .handle { color: #b8c0e6; opacity: 1; }
 
-/* ---- Starting soon / BRB / Ending ---- */
-html[data-style="arcade"] .bc-headline { text-shadow: 0 0 30px var(--bc-blue), 0 0 60px rgba(0, 229, 255, 0.5); }
-html[data-style="arcade"] .bc-subline { color: var(--bc-red); opacity: 1; text-shadow: 0 0 18px var(--bc-red); }
-html[data-style="arcade"] .bc-count {
-    background: #07070f; box-shadow: inset 0 0 0 3px var(--bc-accent);
-    clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%); padding: 16px 80px;
+/* ---- Starting soon / BRB / Ending: a glowing title over a neon floor, the clock in a lime hexagon ---- */
+html[data-style="arcade"] .bc-shade { background: #07070f; overflow: hidden; }
+html[data-style="arcade"] .bc-shade::before {
+    content: ''; position: absolute; left: -400px; right: -400px; bottom: -200px; height: 600px;
+    transform: perspective(600px) rotateX(62deg);
+    background-image: repeating-linear-gradient(90deg, rgba(255, 43, 214, 0.35) 0 2px, transparent 2px 90px),
+        repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.3) 0 2px, transparent 2px 70px);
 }
-html[data-style="arcade"] .bc-chip { box-shadow: inset 0 0 0 2px var(--bc-blue); }
+html[data-style="arcade"] .bc-shade::after {
+    content: ''; position: absolute; left: 50%; top: 380px; width: 900px; height: 900px; margin-left: -450px;
+    border-radius: 50%; border: 3px solid rgba(255, 43, 214, 0.5); box-shadow: 0 0 60px rgba(255, 43, 214, 0.35);
+}
+html[data-style="arcade"] .bc-content {
+    position: absolute; inset: 0; max-width: none; display: flex; flex-direction: column; align-items: center; padding-top: 120px;
+}
+html[data-style="arcade"] .bc-kicker { font: 600 22px/1.2 var(--st-body); letter-spacing: 0.34em; color: #b6ff3b; }
+html[data-style="arcade"] .bc-headline {
+    --fit-width: 1700px; margin: 10px 0 0; font: 700 150px/1 var(--st-display); color: #ffffff; letter-spacing: 0;
+    text-shadow: 0 0 30px var(--bc-blue), 0 0 60px rgba(0, 229, 255, 0.6);
+}
+html[data-style="arcade"] .bc-subline {
+    margin-top: 14px; font: 600 52px/1.2 var(--st-body); color: var(--bc-red); opacity: 1; letter-spacing: 0;
+    text-shadow: 0 0 18px rgba(255, 43, 214, 0.7);
+}
+html[data-style="arcade"] #extra { margin-top: 44px; }
+html[data-style="arcade"] .bc-count {
+    display: inline-flex; margin: 0; padding: 6px; background: #b6ff3b; border-radius: 0;
+    clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
+    font: 700 76px/1 var(--st-num); color: #b6ff3b; letter-spacing: 0.02em;
+}
+html[data-style="arcade"] #clock {
+    display: flex; align-items: center; justify-content: center; min-width: 228px; height: 108px; padding: 0 40px;
+    background: #07070f; clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%);
+}
+html[data-style="arcade"] .bc-next {
+    display: flex; position: absolute; left: 0; right: 0; top: 610px; justify-content: center; font-family: var(--st-body);
+}
+html[data-style="arcade"] .bc-next[hidden] { display: none; }
+html[data-style="arcade"] .bc-next-label,
+html[data-style="arcade"] .bc-next-info { display: none; }
+html[data-style="arcade"] .bc-next-teams { display: flex; align-items: center; gap: 40px; }
+html[data-style="arcade"] .bc-next-team { display: flex; align-items: center; gap: 16px; }
+html[data-style="arcade"] .bc-next-team.red { flex-direction: row-reverse; }
+html[data-style="arcade"] .bc-next-team .badge {
+    display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; box-sizing: border-box;
+    border-radius: 50%; background: #10101f; font: 700 26px/1 var(--st-display);
+}
+html[data-style="arcade"] .bc-next-team.blue .badge { border: 3px solid var(--bc-blue); box-shadow: 0 0 22px var(--bc-blue); color: var(--bc-blue); }
+html[data-style="arcade"] .bc-next-team.red .badge { border: 3px solid var(--bc-red); box-shadow: 0 0 22px var(--bc-red); color: var(--bc-red); }
+html[data-style="arcade"] .bc-next-team .name { font-size: 28px; color: #ffffff; }
+html[data-style="arcade"] .bc-next-vs { font: 700 30px/1 var(--st-display); color: #b8c0e6; }
+/* the lime strip along the bottom: the footer on the left, later today on the right */
+html[data-style="arcade"] .bc-scene-foot,
+html[data-style="arcade"] .bc-later {
+    display: flex; align-items: center; position: absolute; bottom: 0; height: 64px; background: #b6ff3b;
+    font: 700 22px/1 var(--st-display); letter-spacing: 0.1em; text-transform: uppercase; color: #07070f;
+}
+html[data-style="arcade"] .bc-scene-foot { left: 0; right: 0; padding: 0 90px; }
+html[data-style="arcade"] .bc-scene-foot .note { display: none; }
+html[data-style="arcade"] .bc-later { right: 0; padding: 0 90px 0 0; gap: 0; z-index: 1; }
+html[data-style="arcade"] .bc-later:not(:has(~ .bc-scene-foot:not([hidden]))) { left: 0; justify-content: center; padding: 0 90px; }
+html[data-style="arcade"] .bc-scene-foot[hidden],
+html[data-style="arcade"] .bc-later[hidden] { display: none; }
+html[data-style="arcade"] .bc-later .row { display: flex; gap: 0.5em; }
+html[data-style="arcade"] .bc-later .row::before { content: '//'; margin: 0 1.2em; }
+html[data-style="arcade"] .bc-score-line .mid { background: #07070f; box-shadow: inset 0 0 0 2px #b6ff3b; }
 
 /* ---- Team list ---- */
 html[data-style="arcade"] .tl-title { font-family: var(--st-display); }
@@ -122,6 +180,4 @@ html[data-style="arcade"] .tl-card {
 html[data-style="arcade"] .tl-name { font-family: var(--st-display); }
 html[data-style="arcade"] .tl-tag { background: var(--ov-accent, #b6ff3b); color: #07070f; }
 html[data-style="arcade"] .tl-player { color: #b8c0e6; }
-/* the kicker sits over the synthgrid sun, which is lime too: white with a dark edge reads on both */
-html[data-style="arcade"] .bc-kicker { color: #ffffff; text-shadow: 0 0 8px #07070f, 0 2px 0 #07070f; }
 html[data-style="arcade"] .tl-title { text-shadow: 0 0 12px rgba(0, 229, 255, 0.55), 0 3px 0 #07070f; }

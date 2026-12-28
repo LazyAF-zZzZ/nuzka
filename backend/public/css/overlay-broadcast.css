@@ -110,6 +110,8 @@ body.nz-bg-off .bc-shade { display: none; }
     display: inline-block; margin-top: 18px; padding: 16px 60px;
     font: 700 96px/1 var(--bc-display); letter-spacing: 0.06em; color: var(--bc-accent);
 }
+/* the style looks' extras: the standard look has never shown them */
+.bc-count-unit, .bc-next, .bc-later, .bc-scene-foot { display: none; }
 .bc-count-label { display: block; font: 600 26px/1 var(--bc-body); letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8; margin-bottom: 8px; }
 
 .bc-score-line { margin-top: 44px; display: inline-flex; align-items: center; }

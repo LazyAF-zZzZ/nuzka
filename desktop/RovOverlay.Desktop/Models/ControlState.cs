@@ -99,6 +99,11 @@ public sealed class BroadcastState
     // The lower third cards, first one at the bottom of the stack. Always at least one.
     public IReadOnlyList<LowerThirdState> LowerThirds { get; private init; } = [new LowerThirdState(false, "", "", "")];
     public string StartingTitle { get; private init; } = "";
+    public string StartingSubtitle { get; private init; } = "";
+    public string Later1 { get; private init; } = "";
+    public string Later2 { get; private init; } = "";
+    public string Later3 { get; private init; } = "";
+    public string Footer { get; private init; } = "";
     public string BrbTitle { get; private init; } = "";
     public string BrbSubtitle { get; private init; } = "";
     public string EndingTitle { get; private init; } = "";
@@ -168,6 +173,11 @@ public sealed class BroadcastState
             CountdownLabel = J.Str(countdown?["label"]) ?? "",
             LowerThirds = lowerThirds,
             StartingTitle = J.Str(text?["startingTitle"]) ?? "",
+            StartingSubtitle = J.Str(text?["startingSubtitle"]) ?? "",
+            Later1 = J.Str(text?["later1"]) ?? "",
+            Later2 = J.Str(text?["later2"]) ?? "",
+            Later3 = J.Str(text?["later3"]) ?? "",
+            Footer = J.Str(text?["footer"]) ?? "",
             BrbTitle = J.Str(text?["brbTitle"]) ?? "",
             BrbSubtitle = J.Str(text?["brbSubtitle"]) ?? "",
             EndingTitle = J.Str(text?["endingTitle"]) ?? "",
