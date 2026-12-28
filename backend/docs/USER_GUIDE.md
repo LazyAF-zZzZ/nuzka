@@ -301,7 +301,7 @@ Import a look (a .json file someone shared, or a draft theme from Nuzka 3):
 1. **Overlay → Import a look**
 2. Pick the file.
 3. Done: the look is in the list and on every graphic.
-4. Back to Nuzka's own colours: pick **Nuzka classic**.
+4. Back to Nuzka's own colours: pick **Nuzka classic**. It brings back the colours only. A draft theme from Nuzka 3 also moves the draft bar's parts and changes its fonts, and those stay. To put a part back, click the Draft graphic, click the part and press **Reset this part**.
 
 **TH**
 
@@ -317,7 +317,7 @@ Import a look (a .json file someone shared, or a draft theme from Nuzka 3):
 1. **Overlay → นำเข้าหน้าตา**
 2. เลือกไฟล์
 3. เสร็จ หน้าตาอยู่ในรายการ และกราฟิกทุกอันเปลี่ยนตาม
-4. กลับไปใช้สีเดิมของ Nuzka: เลือก **Nuzka คลาสสิก**
+4. กลับไปใช้สีเดิมของ Nuzka: เลือก **Nuzka คลาสสิก** ปุ่มนี้คืนเฉพาะสี ธีมแถบดราฟต์จาก Nuzka 3 ยังย้ายชิ้นต่าง ๆ ของแถบดราฟต์และเปลี่ยนฟอนต์ด้วย ซึ่งจะยังอยู่ ถ้าจะคืนชิ้นไหน ให้คลิกกราฟิกดราฟต์ คลิกชิ้นนั้น แล้วกด **คืนค่าชิ้นนี้**
 
 ---
 
