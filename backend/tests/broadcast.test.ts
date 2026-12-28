@@ -93,6 +93,13 @@ test('scene text is capped', () => {
   const text = sanitizeSceneText({ brbSubtitle: 'y'.repeat(200), startingTitle: 7 });
   assert.equal(text.brbSubtitle.length, 60);
   assert.equal(text.startingTitle, '');
+  // the style looks' extras: a second Starting soon line, three "later today" lines and a footer, all plain text
+  const extras = sanitizeSceneText({ startingSubtitle: 'z'.repeat(99), later1: '16:30 A vs B', later2: ['x'], footer: 'facebook.com/x' });
+  assert.equal(extras.startingSubtitle.length, 60);
+  assert.equal(extras.later1, '16:30 A vs B');
+  assert.equal(extras.later2, '', 'a non-string is empty');
+  assert.equal(extras.later3, '');
+  assert.equal(extras.footer, 'facebook.com/x');
 });
 
 test('broadcast settings survive switching the match on air', () => {

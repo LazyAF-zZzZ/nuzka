@@ -41,3 +41,24 @@ html[data-style] .tournament-name,
 html[data-style] .timer,
 html[data-style] .player-name,
 html[data-style] .ban-label { text-shadow: none; }
+
+/* Break scenes: every style draws its own backdrop on the shade (so the background's off switch, which hides the
+   shade, still leaves the page clear) and lays the page out itself; the standard chips are not part of any design. */
+html[data-style] .bc-scene { display: block; }
+html[data-style] .bc-scene > .bc-bg { display: none; }
+html[data-style] .bc-bar-bottom { display: none; }
+html[data-style] .bc-kicker::before,
+html[data-style] .bc-kicker::after { display: none; }
+html[data-style] .bc-headline,
+html[data-style] .bc-kicker,
+html[data-style] .bc-subline { text-shadow: none; }
+html[data-style] .bc-count { box-shadow: none; clip-path: none; }
+html[data-style] .bc-count-label { display: none; }
+/* "LIVE NOW" is wider than a clock: the designs size the box for 00:00 */
+html[data-style] .bc-count:has(#countUnit[hidden]) #clock { font-size: 0.6em; }
+html[data-style] .bc-next-team .badge { position: relative; overflow: hidden; }
+html[data-style] .bc-next-team .badge img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #ffffff; }
+/* the scene's own text is uppercase with wide spacing; the extras set their own */
+html[data-style] .bc-next,
+html[data-style] .bc-later,
+html[data-style] .bc-scene-foot { text-transform: none; letter-spacing: 0; }

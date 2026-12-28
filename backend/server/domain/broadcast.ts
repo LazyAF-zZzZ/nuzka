@@ -77,6 +77,14 @@ export const LOWER_THIRD_MAX = 4;
 export interface SceneText {
   // ว่าง = overlay ใช้ข้อความมาตรฐานของตัวเอง
   startingTitle: string;
+  // Style looks (2026-12-28): the line under the Starting soon headline, up to three "later today" lines such as
+  // "16:30 Korat Kings vs Phuket Waves" (a leading time is split off on the page), and a footer such as a page link.
+  // Nuzka keeps no match times or social links of its own, so the operator types them. Only the style looks show them.
+  startingSubtitle: string;
+  later1: string;
+  later2: string;
+  later3: string;
+  footer: string;
   brbTitle: string;
   brbSubtitle: string;
   endingTitle: string;
@@ -124,7 +132,7 @@ export function defaultBroadcast(): Broadcast {
     colours: {},
     countdown: { endsAt: null, label: '' },
     lowerThirds: [emptyLowerThird()],
-    text: { startingTitle: '', brbTitle: '', brbSubtitle: '', endingTitle: '', endingSubtitle: '' }
+    text: { startingTitle: '', startingSubtitle: '', later1: '', later2: '', later3: '', footer: '', brbTitle: '', brbSubtitle: '', endingTitle: '', endingSubtitle: '' }
   };
 }
 
@@ -295,6 +303,11 @@ export function sanitizeSceneText(value: unknown): SceneText {
   const source = asObject(value);
   return {
     startingTitle: sanitizeText(source.startingTitle, 40),
+    startingSubtitle: sanitizeText(source.startingSubtitle, 60),
+    later1: sanitizeText(source.later1, 60),
+    later2: sanitizeText(source.later2, 60),
+    later3: sanitizeText(source.later3, 60),
+    footer: sanitizeText(source.footer, 60),
     brbTitle: sanitizeText(source.brbTitle, 40),
     brbSubtitle: sanitizeText(source.brbSubtitle, 60),
     endingTitle: sanitizeText(source.endingTitle, 40),

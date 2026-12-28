@@ -154,26 +154,71 @@ html[data-style="riso"] .bc-lt .name { font-weight: 400; font-size: 72px; text-s
 html[data-style="riso"] .bc-lt .title { background: var(--riso-blue); color: #ffffff; font-family: var(--st-body); font-weight: 500; }
 html[data-style="riso"] .bc-lt .handle { color: #3a3632; opacity: 1; font-family: var(--st-body); }
 
-/* ---- Starting soon / BRB / Ending: a poster on paper ---- */
-html[data-style="riso"] .bc-shade { background: var(--riso-dots), var(--riso-paper); }
+/* ---- Starting soon / BRB / Ending: a poster: huge type, a taped line, a stamped clock, team photos on the right ---- */
+html[data-style="riso"] .bc-shade { background: var(--riso-dots), var(--riso-paper); overflow: hidden; }
+html[data-style="riso"] .bc-shade::after {
+    content: ''; position: absolute; right: -120px; top: 120px; width: 700px; height: 700px; border-radius: 50%; opacity: 0.85;
+    background: radial-gradient(rgba(255, 255, 255, 0.3) 3px, transparent 3.5px) 0 0 / 14px 14px, #ff4f8b;
+}
 html[data-style="riso"] .bc-scene { color: var(--riso-ink); }
+html[data-style="riso"] .bc-content {
+    position: absolute; left: 110px; top: 80px; width: 1150px; max-width: none;
+    display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+}
 html[data-style="riso"] .bc-kicker {
-    padding: 8px 24px; background: var(--riso-tape); color: var(--riso-ink); text-shadow: none;
-    letter-spacing: 0.12em; rotate: -2deg; font-weight: 500;
+    margin-left: 10px; padding: 0; background: none; rotate: none; font: 500 24px/1.2 var(--st-body); letter-spacing: 0; color: var(--riso-ink);
 }
-html[data-style="riso"] .bc-kicker::before,
-html[data-style="riso"] .bc-kicker::after { display: none; }
-html[data-style="riso"] .bc-headline { font-weight: 400; font-size: 190px; color: var(--bc-blue); text-shadow: 10px 8px 0 var(--bc-red); }
-html[data-style="riso"] .bc-subline { color: var(--riso-ink); }
+html[data-style="riso"] .bc-headline {
+    --fit-width: 1150px; margin: 0; font: 400 330px/1 var(--st-display); letter-spacing: 0; color: #2b4bd8; text-shadow: 12px 9px 0 #ff4f8b;
+}
+html[data-style="riso"] .bc-subline {
+    margin: 60px 0 0 30px; padding: 10px 30px; background: rgba(255, 226, 140, 0.95); rotate: -3deg;
+    font: 600 56px/1.2 var(--st-body); letter-spacing: 0; color: var(--riso-ink); opacity: 1;
+}
+html[data-style="riso"] #extra { margin: 70px 0 0 30px; }
 html[data-style="riso"] .bc-count {
-    background: none; color: var(--riso-pink); border: 6px solid var(--riso-pink); border-radius: 48px;
-    rotate: -4deg; font-weight: 400;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; width: 250px; height: 250px;
+    box-sizing: border-box; margin: 0; padding: 0; border: 8px solid #e0306f; border-radius: 50%; background: none; rotate: -7deg;
+    font: 400 84px/1 var(--st-num); letter-spacing: 0; color: #e0306f;
 }
-html[data-style="riso"] .bc-count-label { color: var(--riso-pink); opacity: 1; font-family: var(--st-body); }
+html[data-style="riso"] .bc-count-unit { display: block; font: 500 20px/1.4 var(--st-body); letter-spacing: 0; text-transform: uppercase; }
+html[data-style="riso"] .bc-later {
+    display: flex; flex-direction: column; gap: 8px; position: absolute; left: 420px; top: 720px;
+    font: 400 22px/1.3 var(--st-body); color: var(--riso-ink);
+}
+html[data-style="riso"] .bc-later::before { content: 'ตารางวันนี้ · Today'; font-weight: 600; }
+html[data-style="riso"] .bc-later .row { display: flex; gap: 0.35em; }
+html[data-style="riso"] .bc-later .time { order: -1; }
+html[data-style="riso"] .bc-later .time:not(:empty)::after { content: ' ·'; }
+html[data-style="riso"] .bc-next {
+    display: flex; flex-direction: column; align-items: center; position: absolute; right: 160px; top: 300px; font-family: var(--st-body);
+}
+html[data-style="riso"] .bc-next-label,
+html[data-style="riso"] .bc-next-info { display: none; }
+html[data-style="riso"] .bc-next-teams { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+html[data-style="riso"] .bc-next-team {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 14px 12px;
+    background: #ffffff; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); rotate: 4deg;
+}
+html[data-style="riso"] .bc-next-team.red { rotate: -3deg; }
+html[data-style="riso"] .bc-next-team .badge {
+    display: flex; align-items: center; justify-content: center; width: 230px; height: 170px;
+    font: 400 80px/1 var(--st-display); color: #ffffff;
+}
+html[data-style="riso"] .bc-next-team.blue .badge { background: radial-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2.5px) 0 0 / 9px 9px, #2b4bd8; }
+html[data-style="riso"] .bc-next-team.red .badge { background: radial-gradient(rgba(255, 255, 255, 0.28) 2px, transparent 2.5px) 0 0 / 9px 9px, #e0306f; }
+html[data-style="riso"] .bc-next-team .name { font-size: 22px; font-weight: 600; color: var(--riso-ink); }
+html[data-style="riso"] .bc-next-vs { font: 400 64px/1 var(--st-display); color: var(--riso-ink); }
+html[data-style="riso"] .bc-scene-foot {
+    display: block; position: absolute; right: 160px; bottom: 60px; padding: 8px 24px; rotate: 2deg;
+    background: var(--riso-tape); font: 600 24px/1.2 var(--st-body); color: var(--riso-ink);
+}
+html[data-style="riso"] .bc-scene-foot .note { display: none; }
+html[data-style="riso"] .bc-next[hidden],
+html[data-style="riso"] .bc-later[hidden],
+html[data-style="riso"] .bc-scene-foot[hidden] { display: none; }
 html[data-style="riso"] .bc-score-line .mid { background: var(--riso-ink); color: var(--riso-paper); }
 html[data-style="riso"] .bc-winner .label { color: var(--riso-pink); }
-html[data-style="riso"] .bc-chip { background: var(--riso-tape); color: var(--riso-ink); }
-html[data-style="riso"] .bc-chip.accent { background: var(--riso-blue); color: #ffffff; }
 
 /* ---- Team list: paper cards pinned at slight angles ---- */
 html[data-style="riso"] .tl-title { color: #ffffff; font-family: var(--st-display); font-weight: 400; text-shadow: 5px 4px 0 var(--riso-pink); }

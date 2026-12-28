@@ -755,6 +755,15 @@
                             <StackPanel Visibility="{Binding ShowTexts, Converter={StaticResource BoolToVis}}" Margin="0,6,0,0">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.StartingTitle}"/>
                                 <TextBox Text="{Binding StartingTitle, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"/>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.StartingSubtitle}" Margin="0,8,0,4"/>
+                                <TextBox Text="{Binding StartingSubtitle, UpdateSourceTrigger=PropertyChanged}" MaxLength="60"/>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.Later}" Margin="0,8,0,4"/>
+                                <TextBox Text="{Binding Later1, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{svc:T Scenes.Later}"/>
+                                <TextBox Text="{Binding Later2, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,4,0,0" AutomationProperties.Name="{svc:T Scenes.Later}"/>
+                                <TextBox Text="{Binding Later3, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" Margin="0,4,0,0" AutomationProperties.Name="{svc:T Scenes.Later}"/>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.Footer}" Margin="0,8,0,4"/>
+                                <TextBox Text="{Binding Footer, UpdateSourceTrigger=PropertyChanged}" MaxLength="60"/>
+                                <TextBlock Text="{svc:T Scenes.StyleOnly}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.BrbTitle}" Margin="0,8,0,4"/>
                                 <TextBox Text="{Binding BrbTitle, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"/>
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Scenes.BrbSubtitle}" Margin="0,8,0,4"/>

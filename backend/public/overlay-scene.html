@@ -18,7 +18,7 @@
                 <div class="bc-headline" data-layout="headline" id="headline"></div>
                 <div class="bc-subline" data-layout="subline" id="subline"></div>
                 <div id="extra">
-                    <span class="bc-count bc-num bc-panel bc-cut" data-layout="countdown" id="count" hidden><span class="bc-count-label" id="countLabel" hidden></span><span id="clock"></span></span>
+                    <span class="bc-count bc-num bc-panel bc-cut" data-layout="countdown" id="count" hidden><span class="bc-count-label" id="countLabel" hidden></span><span id="clock"></span><span class="bc-count-unit" id="countUnit">นาที · min</span></span>
                     <div class="bc-score-line" data-layout="score-line" id="scoreLine" hidden>
                         <span class="blue" id="blueTag"></span>
                         <span class="mid bc-num"><span id="blueScore"></span> : <span id="redScore"></span></span>
@@ -26,6 +26,22 @@
                     </div>
                     <div class="bc-winner" data-layout="winner" id="winner" hidden><span class="label" id="winnerLabel"></span><span class="team bc-cut" id="winnerName"></span></div>
                 </div>
+            </div>
+            <!-- Shown only by the style looks (css/styles/): the match up next, "later today" lines and a footer.
+                 Fixed labels are written in both languages, like the sound chip: these pages load no translator. -->
+            <div class="bc-next" data-layout="up-next" id="next" hidden>
+                <span class="bc-next-label">คู่ต่อไป · UP NEXT</span>
+                <div class="bc-next-teams">
+                    <div class="bc-next-team blue"><span class="badge"><img id="nextBlueLogo" alt="" hidden><span id="nextBlueTag"></span></span><span class="name" id="nextBlueName"></span></div>
+                    <span class="bc-next-vs">VS</span>
+                    <div class="bc-next-team red"><span class="badge"><img id="nextRedLogo" alt="" hidden><span id="nextRedTag"></span></span><span class="name" id="nextRedName"></span></div>
+                </div>
+                <span class="bc-next-info" id="nextInfo"></span>
+            </div>
+            <div class="bc-later" data-layout="later" id="later" hidden></div>
+            <div class="bc-scene-foot" data-layout="footer" id="footer" hidden>
+                <span class="note">ติดตามผลการแข่งขัน · Follow the results</span>
+                <span class="link" id="footerLink"></span>
             </div>
             <div class="bc-bar-bottom" data-layout="bottom-bar">
                 <span class="bc-chip bc-panel bc-cut" id="chipLeft"></span>

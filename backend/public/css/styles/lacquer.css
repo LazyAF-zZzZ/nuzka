@@ -105,21 +105,60 @@ html[data-style="lacquer"] .bc-lt .name { color: var(--lq-cream); font-weight: 4
 html[data-style="lacquer"] .bc-lt .title { background: none; color: var(--lq-gold); border: 1px solid var(--lq-gold); font-family: var(--st-body); }
 html[data-style="lacquer"] .bc-lt .handle { color: #c9b48a; opacity: 1; }
 
-/* ---- Starting soon / BRB / Ending ---- */
-html[data-style="lacquer"] .bc-shade { background: radial-gradient(ellipse at center, rgba(42, 16, 16, 0.55), rgba(10, 4, 4, 0.92)); }
-html[data-style="lacquer"] .bc-kicker { color: var(--lq-gold); font-family: var(--st-display); font-style: italic; text-transform: none; letter-spacing: 0.14em; }
-html[data-style="lacquer"] .bc-kicker::before,
-html[data-style="lacquer"] .bc-kicker::after { background: var(--lq-gold); }
-html[data-style="lacquer"] .bc-headline { color: var(--lq-cream); font-weight: 400; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6); }
-html[data-style="lacquer"] .bc-subline { color: #c9b48a; }
-html[data-style="lacquer"] .bc-count {
-    background: rgba(23, 11, 11, 0.85); color: var(--lq-cream); font-weight: 400;
-    border-top: 1px solid var(--lq-gold); border-bottom: 1px solid var(--lq-gold);
+/* ---- Starting soon / BRB / Ending: a gold double frame on lacquer, the clock in a medallion ---- */
+html[data-style="lacquer"] .bc-shade {
+    background: repeating-linear-gradient(45deg, rgba(216, 180, 106, 0.045) 0 1px, transparent 1px 26px),
+        repeating-linear-gradient(-45deg, rgba(216, 180, 106, 0.045) 0 1px, transparent 1px 26px), #140909;
 }
-html[data-style="lacquer"] .bc-count-label { color: var(--lq-gold); opacity: 1; }
+html[data-style="lacquer"] .bc-shade::before { content: ''; position: absolute; inset: 40px; border: 2px solid var(--lq-gold); }
+html[data-style="lacquer"] .bc-shade::after { content: ''; position: absolute; inset: 50px; border: 1px solid rgba(216, 180, 106, 0.5); }
+html[data-style="lacquer"] .bc-scene::before,
+html[data-style="lacquer"] .bc-scene::after {
+    content: '◆'; position: absolute; left: 50%; z-index: 1; margin-left: -18px; padding: 0 6px;
+    background: #140909; color: var(--lq-gold); font-size: 24px; line-height: 1;
+}
+html[data-style="lacquer"] .bc-scene::before { top: 30px; }
+html[data-style="lacquer"] .bc-scene::after { bottom: 30px; }
+/* the whole block sits in the middle; the match up next hangs in the room left below it */
+html[data-style="lacquer"] .bc-content {
+    position: absolute; inset: 0; max-width: none; padding-bottom: 90px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+}
+html[data-style="lacquer"] .bc-kicker { font: 400 22px/1.2 var(--st-body); font-style: normal; letter-spacing: 0.34em; text-transform: uppercase; color: var(--lq-gold); }
+html[data-style="lacquer"] .bc-headline { --fit-width: 1600px; margin: 0; font: 600 130px/1.25 var(--st-display); text-transform: none; letter-spacing: 0; color: var(--lq-cream); }
+html[data-style="lacquer"] .bc-subline { font: italic 400 40px/1.2 var(--st-display); letter-spacing: 0; color: #c9b48a; opacity: 1; }
+html[data-style="lacquer"] #extra { margin: 34px 0 30px; }
+html[data-style="lacquer"] .bc-count {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; width: 240px; height: 240px;
+    box-sizing: border-box; margin: 0; padding: 0; border: 3px solid var(--lq-gold); border-top: 3px solid var(--lq-gold); border-bottom: 3px solid var(--lq-gold);
+    border-radius: 50%; background: #2a0c0f; box-shadow: inset 0 0 0 13px #2a0c0f, inset 0 0 0 14px rgba(216, 180, 106, 0.6);
+    font: 600 66px/1 var(--st-num); letter-spacing: 0; color: var(--lq-cream);
+}
+html[data-style="lacquer"] .bc-count-unit { display: block; margin-top: 6px; font: 400 16px/1 var(--st-body); color: var(--lq-gold); }
+html[data-style="lacquer"] .bc-next {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; position: absolute; left: 0; right: 0; top: 790px;
+    font-family: var(--st-display);
+}
+html[data-style="lacquer"] .bc-next-label { display: none; }
+html[data-style="lacquer"] .bc-next-teams { display: flex; align-items: center; gap: 30px; font-size: 30px; color: var(--lq-cream); }
+html[data-style="lacquer"] .bc-next-team { display: flex; align-items: center; gap: 30px; }
+html[data-style="lacquer"] .bc-next-team.red { flex-direction: row-reverse; }
+html[data-style="lacquer"] .bc-next-team .badge { font-weight: 700; }
+html[data-style="lacquer"] .bc-next-team.blue .badge { color: var(--bc-blue); }
+html[data-style="lacquer"] .bc-next-team.red .badge { color: var(--bc-red); }
+html[data-style="lacquer"] .bc-next-team .badge img { position: static; width: 48px; height: 48px; background: none; }
+html[data-style="lacquer"] .bc-next-team .badge:has(img:not([hidden])) span { display: none; }
+html[data-style="lacquer"] .bc-next-vs { font-size: 0; }
+html[data-style="lacquer"] .bc-next-vs::after { content: '◆'; font-size: 30px; color: var(--lq-gold); }
+html[data-style="lacquer"] .bc-next-info { font: 400 18px/1 var(--st-body); letter-spacing: 0.12em; text-transform: uppercase; color: #c9b48a; }
+html[data-style="lacquer"] .bc-scene-foot {
+    display: block; position: absolute; left: 0; right: 0; bottom: 74px; text-align: center;
+    font: 400 18px/1 var(--st-body); letter-spacing: 0.12em; color: var(--lq-gold);
+}
+html[data-style="lacquer"] .bc-scene-foot .note { display: none; }
+html[data-style="lacquer"] .bc-next[hidden],
+html[data-style="lacquer"] .bc-scene-foot[hidden] { display: none; }
 html[data-style="lacquer"] .bc-winner .team { color: var(--lq-cream); }
-html[data-style="lacquer"] .bc-chip { background: rgba(23, 11, 11, 0.85); color: var(--lq-gold); border: 1px solid var(--lq-gold); }
-html[data-style="lacquer"] .bc-chip.accent { background: var(--lq-gold); color: #170b0b; }
 
 /* ---- Team list ---- */
 html[data-style="lacquer"] .tl-title { color: var(--lq-cream); font-family: var(--st-display); font-weight: 400; text-transform: none; }

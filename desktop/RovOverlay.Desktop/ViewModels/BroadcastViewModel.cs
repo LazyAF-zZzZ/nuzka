@@ -46,6 +46,11 @@ public sealed class BroadcastViewModel : ObservableObject
     private string _minutes = "10";
     private string _countLabel = "";
     private string _startingTitle = "";
+    private string _startingSubtitle = "";
+    private string _later1 = "";
+    private string _later2 = "";
+    private string _later3 = "";
+    private string _footer = "";
     private string _brbTitle = "";
     private string _brbSubtitle = "";
     private string _endingTitle = "";
@@ -249,6 +254,11 @@ public sealed class BroadcastViewModel : ObservableObject
     public bool ShowTexts { get => _showTexts; set => Set(ref _showTexts, value); }
 
     public string StartingTitle { get => _startingTitle; set => SetText(ref _startingTitle, value); }
+    public string StartingSubtitle { get => _startingSubtitle; set => SetText(ref _startingSubtitle, value); }
+    public string Later1 { get => _later1; set => SetText(ref _later1, value); }
+    public string Later2 { get => _later2; set => SetText(ref _later2, value); }
+    public string Later3 { get => _later3; set => SetText(ref _later3, value); }
+    public string Footer { get => _footer; set => SetText(ref _footer, value); }
     public string BrbTitle { get => _brbTitle; set => SetText(ref _brbTitle, value); }
     public string BrbSubtitle { get => _brbSubtitle; set => SetText(ref _brbSubtitle, value); }
     public string EndingTitle { get => _endingTitle; set => SetText(ref _endingTitle, value); }
@@ -257,10 +267,15 @@ public sealed class BroadcastViewModel : ObservableObject
     private void SetText(ref string field, string? value, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
     {
         if (!Set(ref field, value ?? "", name) || _applying) return;
-        // All five go out together: the server merges, so a half-typed box never wipes the others.
+        // All of them go out together: the server merges, so a half-typed box never wipes the others.
         _textSave.Run(() => _emit("updateSceneText", new
         {
             startingTitle = _startingTitle,
+            startingSubtitle = _startingSubtitle,
+            later1 = _later1,
+            later2 = _later2,
+            later3 = _later3,
+            footer = _footer,
             brbTitle = _brbTitle,
             brbSubtitle = _brbSubtitle,
             endingTitle = _endingTitle,
@@ -286,6 +301,11 @@ public sealed class BroadcastViewModel : ObservableObject
                 _seeded = true;
                 CountdownLabel = state.CountdownLabel;
                 StartingTitle = state.StartingTitle;
+                StartingSubtitle = state.StartingSubtitle;
+                Later1 = state.Later1;
+                Later2 = state.Later2;
+                Later3 = state.Later3;
+                Footer = state.Footer;
                 BrbTitle = state.BrbTitle;
                 BrbSubtitle = state.BrbSubtitle;
                 EndingTitle = state.EndingTitle;
