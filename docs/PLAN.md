@@ -2131,7 +2131,7 @@ Written so a loss like 2026-09-28 (§8 "Automatic backups") always ends restorab
 | Backend id | `rov-overlay-v3` | `nuzka-4`; the app attaches only to its own id **and** its own data folder (`BackendHost.SameFolder`; `--port` skips the folder check, it attaches to throwaway folders on purpose) |
 | Mutexes | `RovOverlayTool3.Desktop`, `.Snapshot` | `Nuzka4.Desktop`, `Nuzka4.Snapshot` |
 | Release repo | `LazyAF-zZzZ/nuzka` | `UpdateService.RepoUrl` = `LazyAF-zZzZ/nuzka4` (created 2026-12-28; `pack.ps1` reads the name from there) |
-| Channels | `win`, `beta` | `nuzka4-win`, `nuzka4-beta`; pre-releases always read and `UpdateChannel` defaults to beta until 4.0 (both marked `shortcut:` in code) |
+| Channels | `win`, `beta` | `nuzka4-win`, `nuzka4-beta`; from 4.0.0 `UpdateChannel` defaults to stable and only the beta channel reads pre-releases (until then every build was a beta) |
 | Output folder | `releases/` | `releases-4/` (vpk builds deltas from whatever sits in its folder) |
 | Setup | `Nuzka-win-Setup.exe` | `Nuzka4-win-Setup.exe`, `Nuzka4-beta-Setup.exe`; the wizard gets pack id, exe and name from `build-setup.ps1` (an `identity` resource), defaults to `%LOCALAPPDATA%\Nuzka4` and refuses a folder holding another app's `Update.exe` |
 | Icon | the shield | the same with a small coral "4" badge (`app-icon.ico`, every size) |
@@ -2768,6 +2768,16 @@ offered a rebuilt beta.1. That old package must leave `releases-4\` before the r
 package there, since the delta would be built on it). release.ps1 runs only on `main`, so this branch is merged and
 pushed first.
 
-**Before stable:** the two `shortcut:` lines from N1 (pre-releases always read, `UpdateChannel` defaults to beta until
-4.0) must switch to stable for 4.0.0.
+**4.0.0-beta.2 released (2026-12-28, the user's yes):** `release.ps1 -App Nuzka4 -Version 4.0.0-beta.2` from `main`
+`ac0264f`, a pre-release on `LazyAF-zZzZ/nuzka4` (https://github.com/LazyAF-zZzZ/nuzka4/releases/tag/v4.0.0-beta.2)
+with `Nuzka4-beta-Setup.exe`, the portable zip, the full package and `releases.nuzka4-beta.json`; a full package only,
+no delta. Nuzka 3's Latest on `LazyAF-zZzZ/nuzka` is still v3.4.1. The old N1 beta.1 files were moved to
+`..\releases-4-n1-beta1-old` (outside the repo). **Waiting on the user:** the install from Explorer next to Nuzka 3.
+
+**Stable 4.0.0 prepared (2026-12-28, after the user's install OK):** `UpdateChannel` defaults to `stable` and
+`GithubSource` reads pre-releases only on the beta channel (the two N1 `shortcut:` lines are gone). Stamped `4.0.0`,
+notes in `docs/release-notes/4.0.0.md`. **Trap:** a beta build saved `"beta"` in settings.json, and that stays, so a
+beta.2 install reads only `nuzka4-beta` and never sees 4.0.0 there; Easy mode hides the channel box. Such testers run the
+4.0.0 Setup over it (data stays in `%APPDATA%\Nuzka4`) or untick **Test versions too** in Settings (Pro); the notes say
+so. Only the user had beta.2 (no notice was posted for it).
 
