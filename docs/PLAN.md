@@ -2809,6 +2809,12 @@ with `Nuzka4-beta-Setup.exe`, the portable zip, the full package and `releases.n
 no delta. Nuzka 3's Latest on `LazyAF-zZzZ/nuzka` is still v3.4.1. The old N1 beta.1 files were moved to
 `..\releases-4-n1-beta1-old` (outside the repo). **Waiting on the user:** the install from Explorer next to Nuzka 3.
 
+**4.0.0-beta.3 released (2026-12-28, the user's yes):** from `main` `01eaea3`, a pre-release on `nuzka4`
+(https://github.com/LazyAF-zZzZ/nuzka4/releases/tag/v4.0.0-beta.3), 609 tests passing first. It carries the beta.2
+feedback fixes (focus ring only from the keyboard, animations at the monitor's rate, both heroes of a two-pick turn in
+Easy, a lane box on every Control panel player row) and the five style looks. A delta from beta.2 (about 1.2 MB) plus
+the full package. **Waiting on the user:** beta.2 offering beta.3 inside the app (the first Nuzka 4 to Nuzka 4 update).
+
 **Stable 4.0.0 prepared (2026-12-28, after the user's install OK):** `UpdateChannel` defaults to `stable` and
 `GithubSource` reads pre-releases only on the beta channel (the two N1 `shortcut:` lines are gone). Stamped `4.0.0`,
 notes in `docs/release-notes/4.0.0.md`. **Trap:** a beta build saved `"beta"` in settings.json, and that stays, so a
