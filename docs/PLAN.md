@@ -2740,5 +2740,19 @@ every screen in English and Thai, Easy and Pro, plus 150 %.
 - Ctrl+K and Tab order with a keyboard in the real window (snapshots cannot press keys).
 - The guide inside the app and on the site; Draft 1080p sources in a real OBS.
 
-**Open:** Tournament detail shows more than one coral button while its forms are open (each form's Save). Accepted: they
-belong to separate forms.
+**Open:** none from this list; the Tournament coral buttons were settled in "Release Nuzka 4.0" below.
+
+## Release Nuzka 4.0 (2026-12-28, in progress)
+
+Built on branch `p7-release`.
+
+**Leftovers from the restyle, done first**
+- Live → Control panel: the three show/hide buttons (Appearance, Scene wording, Sound) now have a spoken name, the
+  section's title, as the Tournament ones already did.
+- Tournament: one coral button at a time. While the Details form or the Add a team form is open, Open bracket turns into an
+  outline button (`TournamentViewModel.FormOpen`, style `StepDownPrimary`); Draw playoff is always an outline button; in
+  Add a team only Create and add is coral. Both forms open at once still shows two (Save and Create and add).
+- Picking **Nuzka classic** sets the colours only, by design (`domain/look.ts`: a look is about colour). A Nuzka 3 draft
+  theme also moves the draft bar's parts and changes its fonts, and those stay. The guide (`USER_GUIDE.md`, `guide.html`)
+  now says so and points at **Reset this part** in the Draft graphic's editor.
+

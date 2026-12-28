@@ -267,8 +267,12 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
         set
         {
             if (Set(ref _detailsOpen, value)) _s.Settings.SetOpen(DetailsFold, value);
+            OnPropertyChanged(nameof(FormOpen));
         }
     }
+
+    // An open form owns the screen's one coral button, so Open bracket steps down.
+    public bool FormOpen => DetailsOpen || (AddOpen && TeamsOpen);
 
     public string FName { get => _fName; set => Set(ref _fName, value ?? ""); }
     public string FNote { get => _fNote; set => Set(ref _fNote, value ?? ""); }
@@ -316,6 +320,7 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
         set
         {
             if (Set(ref _teamsOpen, value)) _s.Settings.SetOpen(TeamsFold, value);
+            OnPropertyChanged(nameof(FormOpen));
         }
     }
 
@@ -329,7 +334,7 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
         }
     }
 
-    public bool AddOpen { get => _addOpen; set => Set(ref _addOpen, value); }
+    public bool AddOpen { get => _addOpen; set { if (Set(ref _addOpen, value)) OnPropertyChanged(nameof(FormOpen)); } }
     public TeamChoice? Pick { get => _pick; set => Set(ref _pick, value); }
     public bool HasAvailable => Available.Count > 0;
     public string PickerEmptyText => Loc.T(_registry.Count == 0 ? "Tour.RegistryEmpty" : "Tour.AllIn");

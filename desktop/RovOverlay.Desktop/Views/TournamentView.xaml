@@ -14,6 +14,17 @@
             <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
             <Setter Property="FontSize" Value="{DynamicResource FontLabel}"/>
         </Style>
+        <!-- Coral only while no form is open: an open form's Save / Create and add is the screen's one coral button. -->
+        <Style x:Key="StepDownPrimary" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding FormOpen}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Surface3Brush}"/>
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                    <Setter Property="FontWeight" Value="Normal"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -127,7 +138,7 @@
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource FieldLabel}" Text="{svc:T Tour.PickExisting}"/>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"
+                                            <Button DockPanel.Dock="Right" Margin="8,0,0,0"
                                                     Content="{svc:T Tour.AddToTournament}" Command="{Binding AddExistingCommand}"/>
                                             <ComboBox ItemsSource="{Binding Available}" SelectedItem="{Binding Pick}" DisplayMemberPath="Label"
                                                       IsEnabled="{Binding HasAvailable}"/>
@@ -240,7 +251,7 @@
                                 </StackPanel>
 
                                 <WrapPanel>
-                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding OpenBracketCommand}" Margin="0,0,8,0">
+                                    <Button Style="{StaticResource StepDownPrimary}" Command="{Binding OpenBracketCommand}" Margin="0,0,8,0">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                                             <TextBlock Text="{svc:T Tour.OpenBracket}"/>
@@ -260,7 +271,7 @@
                                     <TextBlock Text="{svc:T Tour.PerGroup}" VerticalAlignment="Center" Foreground="{StaticResource Muted2Brush}"/>
                                     <TextBox Text="{Binding PerGroupText, UpdateSourceTrigger=PropertyChanged}" Width="44" MaxLength="1"
                                              Margin="8,0,0,0" HorizontalContentAlignment="Center"/>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{svc:T Tour.DrawPlayoff}"
+                                    <Button DockPanel.Dock="Right" Content="{svc:T Tour.DrawPlayoff}"
                                             Command="{Binding DrawPlayoffCommand}"/>
                                 </DockPanel>
                                 <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Tour.StandingsEmpty}" Margin="0,12,0,0"
