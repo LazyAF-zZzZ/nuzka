@@ -424,8 +424,12 @@ public sealed partial class ControlViewModel : ObservableObject
         Emit(slot.IsBan ? "updateBan" : "updatePick", new { team = slot.Team, index = slot.Index, hero });
 
     // ยืนยันพิค: overlay เล่นเสียงและอนิเมชันตอนนี้ และเฟสดราฟต์ถึงจะเดินต่อ
-    public void ConfirmPick(HeroSlot slot) =>
-        Emit("confirmPick", new { team = slot.Team, index = slot.Index });
+    // Easy: Enter twice in the hero box confirms the whole turn, like its Confirm button. Pro keeps one ✓ per slot.
+    public void ConfirmPick(HeroSlot slot)
+    {
+        if (!UiMode.IsPro && slot.IsActive) ConfirmTurn();
+        else Emit("confirmPick", new { team = slot.Team, index = slot.Index });
+    }
 
     // ---- wiring -----------------------------------------------------------
 
