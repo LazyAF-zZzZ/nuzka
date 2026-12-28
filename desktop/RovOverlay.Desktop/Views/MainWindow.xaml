@@ -331,8 +331,6 @@
                         </TextBlock>
                     </StackPanel>
                 </Button>
-                <v:OnAirPanelView Grid.Column="2" DataContext="{Binding OnAirPanel}"
-                                  Visibility="{Binding DataContext.ShowOnAirPanel, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
 
                 <!-- A screen fades up as it arrives, so switching reads as a change of place
                      rather than a redraw. 140ms: long enough to see, too short to wait for.
@@ -354,6 +352,30 @@
                         </Storyboard>
                     </ContentControl.Resources>
                 </ContentControl>
+
+                <!-- The On air panel, after the page so that on Live it can lie over it (OnAirFloats), with a shadow on the page side. -->
+                <Border Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Right" Width="{DynamicResource OnAirWidth}"
+                        Background="{StaticResource Surface0Brush}" IsHitTestVisible="False"
+                        Visibility="{Binding OnAirFloats, Converter={StaticResource BoolToVis}}">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="Black"/>
+                    </Border.Effect>
+                </Border>
+                <v:OnAirPanelView DataContext="{Binding OnAirPanel}"
+                                  Visibility="{Binding DataContext.ShowOnAirPanel, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                    <v:OnAirPanelView.Style>
+                        <Style TargetType="v:OnAirPanelView">
+                            <Setter Property="Grid.Column" Value="2"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DataContext.OnAirFloats, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                    <Setter Property="Grid.Column" Value="1"/>
+                                    <Setter Property="Grid.ColumnSpan" Value="2"/>
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </v:OnAirPanelView.Style>
+                </v:OnAirPanelView>
 
                 <!-- Starting, or the server is down: nothing else on screen can work. -->
                 <Grid Grid.ColumnSpan="3" Background="{StaticResource BgBrush}"

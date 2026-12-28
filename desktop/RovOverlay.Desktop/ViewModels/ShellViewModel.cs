@@ -218,12 +218,16 @@ public sealed class ShellViewModel : ObservableObject
             if (!Set(ref _isOnAirOpen, value)) return;
             OnPropertyChanged(nameof(ShowOnAirPanel));
             OnPropertyChanged(nameof(ShowOnAirStrip));
+            OnPropertyChanged(nameof(OnAirFloats));
         }
     }
     // Live's On air tab has its own right panel, "What viewers see" (P5), so neither the panel nor the strip shows there.
     public bool IsLiveOnAir => CurrentPage is ControlViewModel { IsOnAirTab: true };
     public bool ShowOnAirPanel => !IsLiveOnAir && (!IsOnLive || IsOnAirOpen);
-    public bool ShowOnAirStrip => !IsLiveOnAir && IsOnLive && !IsOnAirOpen;
+    // On Live the strip stays and the opened panel lies over the page instead of narrowing it (the user, 2026-12-28): pushed
+    // aside, Easy's Control panel squeezed its player rows to nothing under about 1600 px.
+    public bool ShowOnAirStrip => !IsLiveOnAir && IsOnLive;
+    public bool OnAirFloats => ShowOnAirPanel && IsOnLive;
 
     internal void OnLiveTabChanged()
     {
@@ -231,6 +235,7 @@ public sealed class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(IsOnAirOpen));
         OnPropertyChanged(nameof(ShowOnAirPanel));
         OnPropertyChanged(nameof(ShowOnAirStrip));
+        OnPropertyChanged(nameof(OnAirFloats));
     }
     public IReadOnlyList<ObsSourceRow> ObsSources { get; }
     public ObservableCollection<Toast> ToastItems => Toasts.Items;
@@ -354,6 +359,7 @@ public sealed class ShellViewModel : ObservableObject
             OnPropertyChanged(nameof(IsOnLive));
             OnPropertyChanged(nameof(ShowOnAirPanel));
             OnPropertyChanged(nameof(ShowOnAirStrip));
+            OnPropertyChanged(nameof(OnAirFloats));
         }
     }
 

@@ -438,8 +438,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 ## 8. Open items
 
 - **App audit, waiting on the user** (2026-12-28, beta.3 feedback; see "App audit" at the end). Not changed, because each
-  is a design or behaviour choice: Easy's Control panel squeezes its player rows to nothing (names and lane boxes gone,
-  Change over the score) when the On air panel is opened on Live in a window under about 1600 px; at 1200 px Easy's
+  is a design or behaviour choice: at 1200 px Easy's
   On air tab cuts "Start draft" and "Next step"; toasts vanish without a fade and the ones below jump; the
   Tournament page's Match session card grows after the fade as its matches arrive. Also seen: the server's own words stay
   English in Thai ("Round 1", "Blue Pick 1"); the window buttons, the OBS sources button and the swap icons have no
@@ -2886,6 +2885,10 @@ running), driven with UI Automation against throwaway backends on ports 3920 and
 - Dialogs used Segoe UI while the window uses Kanit; they use the window's font now. A dialog opened from the keyboard
   shows the focus ring on its default button (it starts with its owner's `KeyboardCues`).
 - Test windows get their own settings folder and mutex (§9), so a real window can run beside the user's Nuzka 4.
+- On Live (and the editor) the opened On air panel now lies over the page, with a shadow, and the strip stays under it
+  (`ShellViewModel.OnAirFloats`; the user's choice). Pushed aside, Easy's Control panel squeezed its player rows to
+  nothing (names and lane boxes gone, Change over the score) in a window under about 1600 px. The panel covers the
+  page's right edge until folded with its arrow.
 
 **Checked and fine:** the fade on Back (Esc) and on sub-pages, button hover in and out (90/140 ms), the on-air line
 fading in and out, toasts sliding in, the dialog pop-in, Easy/Pro switching on an open sub-page, the Thai pass, the empty
