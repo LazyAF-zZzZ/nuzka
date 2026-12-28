@@ -437,16 +437,17 @@ docs/v2/            v2's plan, guide and notes, for reference
 
 ## 8. Open items
 
+- **Style looks draft bar fixes, still to do** (2026-12-28, branch `fix-style-looks`): only the user can judge them in
+  OBS. The HUD watermark sits just right of the event name in the console's top row (the placement rule picks the
+  nearest free spot); team names without a logo wrap to two lines in the 138px box in the four banner looks, as in the
+  standard look; Riso's ban plates are paper on paper.
 - **Style looks, still to do** (2026-12-28): only the user can judge them in OBS (the browser checks were at 1920x1080
   and 2560x1440 with demo data). The fonts are stand-ins that ship with Windows or with Nuzka (Segoe UI, Oxanium,
   Impact, Georgia, Cascadia Mono / Consolas, Kanit for Thai), not the faces in the mockups, so nothing is downloaded.
   The other eight graphics (VS, standings, stats board, head to head, team picks, team card, previous rounds and the
   result screen) keep the standard shapes under a style, in the look's colours (VS also takes the style's fonts). Tactical HUD
   moves the picks into columns down both screen edges, so parts placed by hand in the draft layout editor may land in
-  odd places under it. After the draft bar fixes (beta.3 screenshots), still for the user: the HUD watermark sits just
-  right of the event name in the console's top row (the placement rule picks the nearest free spot); team names
-  without a logo wrap to two lines in the 138px box in the four banner looks, as in the standard look; Riso's ban
-  plates are paper on paper.
+  odd places under it. Long team names on Riso and Lacquer were not tried.
 
 - **Nuzka 4 shell, still to do** (2026-12-27): the setup ring on Home is drawn but empty (the steps come next);
   OBS status reads "Not checked" until obs-websocket is built; old screens use the new colours but not the Easy/Pro

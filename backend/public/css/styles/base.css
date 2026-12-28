@@ -25,10 +25,6 @@ html[data-style] .pick-slot::before { display: none; }
 html[data-style] .pick-section { border: none; box-shadow: none; }
 html[data-style] .blue-team .pick-slot,
 html[data-style] .red-team .pick-slot { box-shadow: none; }
-html[data-style] .tournament-name,
-html[data-style] .timer,
-html[data-style] .player-name,
-html[data-style] .ban-label,
 html[data-style] .match-title { text-shadow: none; }
 
 /* As in every mockup, the event name sits at the top centre of the screen and the band below holds the bans, so the
@@ -41,3 +37,7 @@ html[data-style]:not([data-style="hud"]) .tournament-name {
     bottom: 1006px; left: -400px; right: -400px; transition: opacity 0.3s ease;
 }
 html[data-style] body.overlay-hidden .tournament-name { opacity: 0; }
+html[data-style] .tournament-name,
+html[data-style] .timer,
+html[data-style] .player-name,
+html[data-style] .ban-label { text-shadow: none; }
