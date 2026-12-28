@@ -2768,6 +2768,12 @@ offered a rebuilt beta.1. That old package must leave `releases-4\` before the r
 package there, since the delta would be built on it). release.ps1 runs only on `main`, so this branch is merged and
 pushed first.
 
+**4.0.0-beta.2 released (2026-12-28, the user's yes):** `release.ps1 -App Nuzka4 -Version 4.0.0-beta.2` from `main`
+`ac0264f`, a pre-release on `LazyAF-zZzZ/nuzka4` (https://github.com/LazyAF-zZzZ/nuzka4/releases/tag/v4.0.0-beta.2)
+with `Nuzka4-beta-Setup.exe`, the portable zip, the full package and `releases.nuzka4-beta.json`; a full package only,
+no delta. Nuzka 3's Latest on `LazyAF-zZzZ/nuzka` is still v3.4.1. The old N1 beta.1 files were moved to
+`..\releases-4-n1-beta1-old` (outside the repo). **Waiting on the user:** the install from Explorer next to Nuzka 3.
+
 **Before stable:** the two `shortcut:` lines from N1 (pre-releases always read, `UpdateChannel` defaults to beta until
 4.0) must switch to stable for 4.0.0.
 
