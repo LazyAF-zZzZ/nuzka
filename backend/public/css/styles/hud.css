@@ -1,5 +1,5 @@
 /* Tactical HUD: mission control. The draft bar breaks apart: picks move into two columns down the screen edges,
- * the score, timer and bans sit in one console at the bottom centre. Thin outlines, corner brackets, monospace.
+ * the score, timer and bans sit in one console at the top centre. Thin outlines, corner brackets, monospace.
  * Built-in look "hud" (server/domain/look.ts). */
 @import url('base.css');
 
@@ -26,32 +26,54 @@ html[data-style="hud"] {
         linear-gradient(var(--hud-green), var(--hud-green)) 100% 100% / 2px 18px no-repeat;
 }
 
-/* ---- Draft: one console at the bottom centre ---- */
+/* ---- Draft: one console at the top centre, as in the mockup ----
+   Rows inside it, top down: event name (and the watermark on the right), team names either side of the score,
+   timer, match title, bans in the bottom corners. Everything in the bar is placed against the console. */
 html[data-style="hud"] .pick-section {
     overflow: visible;
     background: var(--hud-corners), var(--hud-grid), var(--hud-panel);
     background-origin: border-box;
-    left: 340px; width: 1240px; top: 720px; height: 350px;
+    left: 530px; width: 860px; top: 24px; bottom: auto; height: 286px;
     border: 1px solid var(--hud-line);
 }
+/* Off air: the standard slide moves the bar down by its own height, which from the top of the screen only moves it
+   to the middle, and never takes the edge columns away. Fade the whole thing instead. */
+html[data-style="hud"] .pick-section { transition: opacity 0.35s ease; }
+html[data-style="hud"] body.overlay-hidden .pick-section { transform: none; opacity: 0; }
 html[data-style="hud"] .pick-front { display: none; }
-/* everything inside was placed against a 1920-wide bar at 650px; the console starts 340px in and 70px down */
-html[data-style="hud"] .match-center { left: 418px; top: 56px; }
+html[data-style="hud"] .match-center {
+    left: 0; right: 0; top: 0; bottom: 0; width: auto; transform: none; padding-top: 44px;
+}
 html[data-style="hud"] .tournament-name {
-    top: -86px; left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 3px 16px; white-space: nowrap;
-    background: var(--hud-panel); border: 1px solid var(--hud-line); color: var(--hud-green);
-    font-family: var(--st-display); font-size: 16px; letter-spacing: 0.2em;
+    top: 12px; bottom: auto; left: 22px; right: auto; width: auto; margin: 0; padding: 0; white-space: nowrap;
+    min-height: 0; line-height: 24px; text-align: left; background: none; border: none; color: var(--hud-green);
+    font-family: var(--st-display); font-size: 15px; letter-spacing: 0.12em;
 }
 html[data-style="hud"] .tournament-name::before { content: '// '; color: var(--hud-amber); }
-html[data-style="hud"] .rov-watermark.in-banner { left: auto; right: 12px; top: -48px; }
+/* in the console's top row; overlay-size.js slides it along the row to the nearest spot clear of the event name */
+html[data-style="hud"] .rov-watermark.in-banner { top: 24px; font-size: 19px; }
+
+/* Team names (or logos) either side of the score, on the score's row. The standard box is a 138px square above
+   the score, which wrapped every name onto two lines. */
+html[data-style="hud"] .team-logo-score {
+    top: 44px; bottom: auto; width: 300px !important; height: 63px !important;
+}
+html[data-style="hud"] .team-logo-score.blue { left: 22px; }
+html[data-style="hud"] .team-logo-score.red { right: 22px; }
+html[data-style="hud"] .team-logo-score.blue .team-logo { object-position: left center; }
+html[data-style="hud"] .team-logo-score.red .team-logo { object-position: right center; }
+html[data-style="hud"] .team-logo-score[data-nologo] .team-name { font-size: 26px; line-height: 1.1; }
+html[data-style="hud"] .team-logo-score.blue[data-nologo] .team-name { text-align: left; }
+html[data-style="hud"] .team-logo-score.red[data-nologo] .team-name { text-align: right; }
 
 html[data-style="hud"] .ban-left,
 html[data-style="hud"] .ban-right {
-    top: 268px; width: auto; height: 60px; padding: 0 10px; gap: 8px;
+    top: auto; bottom: 14px; width: auto; height: 54px; padding: 0 8px; gap: 6px;
     border: 1px dashed var(--hud-line);
 }
-html[data-style="hud"] .ban-left { left: 40px; }
-html[data-style="hud"] .ban-right { left: auto; right: 40px; }
+html[data-style="hud"] .ban-left { left: 22px; }
+html[data-style="hud"] .ban-right { left: auto; right: 22px; }
+html[data-style="hud"] .ban-slot { width: 44px; height: 44px; }
 html[data-style="hud"] .ban-label { color: var(--hud-amber); font-family: var(--st-display); letter-spacing: 0.18em; }
 html[data-style="hud"] .ban-slot { border: 1px solid rgba(255, 122, 89, 0.7); border-radius: 0; background: #0d1210; overflow: hidden; }
 html[data-style="hud"] .ban-slot .ban-icon { filter: grayscale(1) brightness(0.6); }
@@ -62,10 +84,11 @@ html[data-style="hud"] .ban-slot.filled::after {
 
 /* ---- Picks: two columns up the screen edges ---- */
 html[data-style="hud"] .team-picks {
-    flex-direction: column; gap: 10px; width: 300px; top: -680px; bottom: auto;
+    flex-direction: column; gap: 10px; width: 300px; top: 16px; bottom: auto;
 }
-html[data-style="hud"] .blue-team { left: -324px; }
-html[data-style="hud"] .red-team { left: auto; right: -324px; }
+/* screen y 40 to 1010, 18px in from each edge, clear of the console (x 530 to 1390) */
+html[data-style="hud"] .blue-team { left: -512px; }
+html[data-style="hud"] .red-team { left: auto; right: -512px; }
 html[data-style="hud"] .pick-slot,
 html[data-style="hud"] .blue-team .pick-slot,
 html[data-style="hud"] .red-team .pick-slot {
@@ -78,6 +101,8 @@ html[data-style="hud"] .pick-slot:is(.active, .picking) {
     border: 2px solid var(--hud-amber); box-shadow: 0 0 18px rgba(255, 194, 75, 0.45);
 }
 html[data-style="hud"] .pick-slot .hero-image { background-position: center 22%; }
+/* the standard icon is 52% of the card's width, which on a 300px card is bigger than the card is tall */
+html[data-style="hud"] .position-icon { background-position: center 40%; background-size: auto 46%; }
 html[data-style="hud"] .pick-slot:not(.filled) .hero-image { background-color: transparent; background-image: var(--hud-grid); }
 html[data-style="hud"] .player-info {
     height: auto; padding: 6px 12px; border: none;
@@ -99,7 +124,7 @@ html[data-style="hud"] #draftLabel { color: var(--hud-green); opacity: 1; font-f
 html[data-style="hud"] .timer { color: var(--hud-amber); font-family: var(--st-num); font-weight: 700; }
 html[data-style="hud"] .timer.urgent { color: #ff7a59; }
 html[data-style="hud"] .match-title { background: none; color: #b9c7bd; font-family: var(--st-body); letter-spacing: 0.14em; }
-html[data-style="hud"] .team-name { color: #ffffff; font-family: var(--st-display); font-weight: 700; text-shadow: none; }
+html[data-style="hud"] .team-logo-score .team-name { color: #ffffff; font-family: var(--st-display); font-weight: 700; text-shadow: none; }
 
 /* ---- Scoreboard ---- */
 html[data-style="hud"] .bc-cut-l,
