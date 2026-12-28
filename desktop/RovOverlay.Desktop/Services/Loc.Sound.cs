@@ -50,8 +50,8 @@ public sealed partial class Loc
 
         ["Sound.GraphicTitle"] = "Which graphic plays the sound?",
         ["Sound.GraphicHint"] = "Only one, so every sound plays once. Nuzka adds the sound to that graphic's OBS address for you.",
-        ["Sound.Graphic.overlay"] = "Overlay 1080p",
-        ["Sound.Graphic.overlay-1440"] = "Overlay 1440p",
+        ["Sound.Graphic.overlay"] = "Draft 1080p",
+        ["Sound.Graphic.overlay-1440"] = "Draft 1440p",
         ["Sound.GraphicNote.overlay"] = "Recommended",
         ["Sound.GraphicNote.overlay-1440"] = "For 1440p streams",
         ["Sound.GraphicOld"] = "A source you added to OBS earlier keeps its old address. If two graphics end up with sound, the warning above says so.",
@@ -151,8 +151,8 @@ public sealed partial class Loc
 
         ["Sound.GraphicTitle"] = "กราฟิกไหนเล่นเสียง",
         ["Sound.GraphicHint"] = "อันเดียวเท่านั้น ทุกเสียงจะได้ดังครั้งเดียว Nuzka ใส่เสียงให้ในที่อยู่ OBS ของกราฟิกนั้นเอง",
-        ["Sound.Graphic.overlay"] = "Overlay 1080p",
-        ["Sound.Graphic.overlay-1440"] = "Overlay 1440p",
+        ["Sound.Graphic.overlay"] = "Draft 1080p",
+        ["Sound.Graphic.overlay-1440"] = "Draft 1440p",
         ["Sound.GraphicNote.overlay"] = "แนะนำ",
         ["Sound.GraphicNote.overlay-1440"] = "สำหรับสตรีม 1440p",
         ["Sound.GraphicOld"] = "source ที่เพิ่มไว้ใน OBS ก่อนหน้านี้ยังใช้ที่อยู่เดิม ถ้ามีกราฟิกสองอันที่มีเสียง คำเตือนด้านบนจะบอก",

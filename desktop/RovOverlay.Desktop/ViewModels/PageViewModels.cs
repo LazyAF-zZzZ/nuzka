@@ -15,8 +15,8 @@ public sealed class ObsSourceRow : ObservableObject
     // take ?tournament=<id> when copied from a tournament's own page.
     private static readonly (string Name, string Path, string? Size, bool PerTournament)[] Sources =
     [
-        ("Overlay 1080p", "/overlay", "1920 × 1080", false),
-        ("Overlay 1440p", "/overlay-1440", "2560 × 1440", false),
+        ("Draft 1080p", "/overlay", "1920 × 1080", false),
+        ("Draft 1440p", "/overlay-1440", "2560 × 1440", false),
         ("Result", "/result", null, false),
         ("Previous picks & bans", "/overlay-prev", null, false),
         ("Standings", "/overlay-standings", null, true),

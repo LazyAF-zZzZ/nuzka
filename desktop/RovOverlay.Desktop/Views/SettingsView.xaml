@@ -14,7 +14,7 @@
     </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="22,18,22,24" MaxWidth="860" HorizontalAlignment="Left">
+        <StackPanel Margin="{DynamicResource PagePadding}" MaxWidth="920" HorizontalAlignment="Left">
             <TextBlock Style="{StaticResource PageTitle}" Text="{svc:T Nav.Settings}"/>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.Language}" Margin="0,22,0,8"/>
@@ -36,14 +36,24 @@
                                  IsChecked="{Binding Shell.IsPro, Mode=TwoWay}"/>
                 </StackPanel>
             </Border>
-            <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Settings.UiModeHint}" FontSize="11.5" Margin="0,6,0,0"/>
+            <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Settings.UiModeHint}" FontSize="{DynamicResource FontCaption}" Margin="0,6,0,0"/>
+
+            <!-- Text size (P6): multiplies every type size of both modes -->
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.TextSize}" Margin="0,24,0,8"/>
+            <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left" AutomationProperties.Name="{svc:T Settings.TextSize}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" GroupName="textsize" Content="100 %" IsChecked="{Binding Shell.IsText100, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="textsize" Content="125 %" IsChecked="{Binding Shell.IsText125, Mode=TwoWay}"/>
+                    <RadioButton Style="{StaticResource Segment}" GroupName="textsize" Content="150 %" IsChecked="{Binding Shell.IsText150, Mode=TwoWay}"/>
+                </StackPanel>
+            </Border>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Supporter.Section}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Supporter.Hint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <DockPanel Margin="0,0,0,10">
-                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE735;" FontSize="14" Margin="0,0,8,0"
+                        <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE735;" FontSize="{DynamicResource FontBody}" Margin="0,0,8,0"
                                    VerticalAlignment="Center" Foreground="{StaticResource GoldBrush}"
                                    Visibility="{Binding Supporter.IsSupporter, Converter={StaticResource BoolToVis}}"/>
                         <Button DockPanel.Dock="Right" Content="{svc:T Supporter.Remove}" Command="{Binding Supporter.RemoveKeyCommand}"
@@ -51,11 +61,11 @@
                         <TextBlock Text="{Binding Supporter.Text}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                     </DockPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="{svc:T Supporter.Use}"
+                        <Button DockPanel.Dock="Right" Content="{svc:T Supporter.Use}"
                                 Command="{Binding Supporter.UseKeyCommand}" Margin="8,0,0,0" MinWidth="110"/>
                         <Grid>
                             <TextBox x:Name="KeyBox" Text="{Binding Supporter.KeyInput, UpdateSourceTrigger=PropertyChanged}"
-                                     FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
+                                     FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontCaption}"/>
                             <TextBlock Text="{svc:T Supporter.Paste}" IsHitTestVisible="False" Margin="10,0,0,0"
                                        VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}">
                                 <TextBlock.Style>
@@ -73,7 +83,7 @@
                     </DockPanel>
                     <Button Command="{Binding OpenSupportCommand}" HorizontalAlignment="Left" Margin="0,10,0,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xEB51;" FontSize="12" Margin="0,0,7,0"/>
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xEB51;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                             <TextBlock Text="{svc:T Supporter.Become}"/>
                         </StackPanel>
                     </Button>
@@ -81,13 +91,13 @@
             </Border>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.Backup}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Backup.Hint}" Margin="0,0,0,10"/>
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveBackupCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="12" Margin="0,0,7,0"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE74E;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                                 <TextBlock Text="{svc:T Backup.Save}"/>
                             </StackPanel>
                         </Button>
@@ -115,7 +125,7 @@
                                             MinWidth="84" Margin="10,0,0,0"
                                             Visibility="{Binding CanAddMissing, Converter={StaticResource BoolToVis}}"/>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding KindText}" VerticalAlignment="Center"
-                                               Foreground="{StaticResource MutedBrush}" FontSize="11.5" Margin="10,0,0,0"/>
+                                               Foreground="{StaticResource MutedBrush}" FontSize="{DynamicResource FontCaption}" Margin="10,0,0,0"/>
                                     <TextBlock Text="{Binding Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 </DockPanel>
                             </DataTemplate>
@@ -124,11 +134,11 @@
                     <DockPanel Margin="0,4,0,0">
                         <Button DockPanel.Dock="Left" Command="{Binding OpenBackupFolderCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE838;" FontSize="12" Margin="0,0,7,0"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE838;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                                 <TextBlock Text="{svc:T AutoBackup.OpenFolder}"/>
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="{Binding MoreBackupsText}" Foreground="{StaticResource MutedBrush}" FontSize="11.5"
+                        <TextBlock Text="{Binding MoreBackupsText}" Foreground="{StaticResource MutedBrush}" FontSize="{DynamicResource FontCaption}"
                                    VerticalAlignment="Center" Margin="12,0,0,0"/>
                     </DockPanel>
                 </StackPanel>
@@ -136,7 +146,7 @@
 
             <!-- Heroes the operator added (B3, Services/DataQol.cs) -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Hero.Section}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hero.SectionHint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <ItemsControl ItemsSource="{Binding UserHeroes}" Margin="0,0,0,8"
@@ -159,18 +169,18 @@
                     </ItemsControl>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Hero.None}" Margin="0,0,0,8"
                                Visibility="{Binding HasUserHeroes, Converter={StaticResource BoolToVisInv}}"/>
-                    <Button HorizontalAlignment="Left" Style="{StaticResource PrimaryButton}" Content="{svc:T Hero.AddButton}"
+                    <Button HorizontalAlignment="Left" Content="{svc:T Hero.AddButton}"
                             Command="{Binding AddHeroCommand}"/>
                 </StackPanel>
             </Border>
 
             <!-- Bring my events from Nuzka 3 (Services/Nuzka3Import.cs): copy only, merge on a later run, undo -->
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T N3.Section}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T N3.Hint}" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource PrimaryButton}" Content="{svc:T N3.Bring}" Command="{Binding ImportNuzka3Command}"/>
+                        <Button Content="{svc:T N3.Bring}" Command="{Binding ImportNuzka3Command}"/>
                         <Button Content="{svc:T N3.ChooseFolder}" Command="{Binding ImportNuzka3FolderCommand}" Margin="8,0,0,0"/>
                         <Button Content="{svc:T N3.Undo}" Command="{Binding UndoNuzka3Command}" Margin="8,0,0,0"/>
                     </StackPanel>
@@ -178,7 +188,7 @@
             </Border>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Update.Section}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Update.Hint}" Margin="0,0,0,10"/>
                     <DockPanel>
@@ -191,6 +201,7 @@
                                  Background="{StaticResource Surface3Brush}" Foreground="{StaticResource GoldBrush}"
                                  Visibility="{Binding Updates.ShowProgress, Converter={StaticResource BoolToVis}}"/>
 
+                    <StackPanel Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Update.Channel}" Margin="0,16,0,6"/>
                     <Border Style="{StaticResource SegmentGroup}" HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
@@ -200,23 +211,25 @@
                                          IsChecked="{Binding UpdateChannel, Converter={StaticResource EqualsToBool}, ConverterParameter=beta}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="{svc:T Update.ChannelHint}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                    <TextBlock Text="{svc:T Update.ChannelHint}" FontSize="{DynamicResource FontCaption}" Foreground="{StaticResource MutedBrush}"
                                Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 
+            <StackPanel Visibility="{Binding Shell.IsPro, Converter={StaticResource BoolToVis}}">
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.Server}" Margin="0,24,0,8"/>
-            <Border Style="{StaticResource Card}" Padding="16,12">
+            <Border Style="{StaticResource Card}" Padding="{DynamicResource CardPadding}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="150"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
-                        <RowDefinition Height="26"/>
+                        <RowDefinition Height="Auto" MinHeight="26"/>
+                        <RowDefinition Height="Auto" MinHeight="26"/>
+                        <RowDefinition Height="Auto" MinHeight="26"/>
+                        <RowDefinition Height="Auto" MinHeight="26"/>
                     </Grid.RowDefinitions>
                     <TextBlock Style="{StaticResource KeyText}" Text="{svc:T Settings.Address}"/>
                     <TextBlock Grid.Column="1" Style="{StaticResource ValueText}" Text="{Binding ServerUrl}"/>
@@ -236,7 +249,8 @@
             </DockPanel>
             <TextBox Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" Height="240" TextWrapping="NoWrap"
                      VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                     FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
+                     FontFamily="{StaticResource MonoFont}" FontSize="{DynamicResource FontCaption}"/>
+            </StackPanel>
 
             <TextBlock Style="{StaticResource SectionTitle}" Text="{svc:T Settings.About}" Margin="0,24,0,8"/>
             <StackPanel Orientation="Horizontal">
@@ -244,7 +258,7 @@
                 <TextBlock Style="{StaticResource ValueText}" Text="{Binding Version}"/>
             </StackPanel>
             <TextBlock Style="{StaticResource MutedText}" Text="{svc:T Settings.Disclaimer}" TextWrapping="Wrap"
-                       FontSize="11" Margin="0,12,0,0"/>
+                       FontSize="{DynamicResource FontCaption}" Margin="0,12,0,0"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

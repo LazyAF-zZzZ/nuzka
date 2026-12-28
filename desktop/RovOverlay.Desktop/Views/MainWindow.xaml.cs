@@ -13,6 +13,16 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewMouseDown += OnPreviewMouseDown;
+        DataContextChanged += (_, _) =>
+        {
+            // Ctrl+K: the box takes the keyboard as soon as the search opens.
+            if (DataContext is ShellViewModel shell)
+                shell.Search.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(SearchViewModel.IsOpen) && shell.Search.IsOpen)
+                        Dispatcher.BeginInvoke(() => SearchBox.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+                };
+        };
     }
 
     // Esc goes back a page, as in v2, except while typing: there Esc belongs to the field

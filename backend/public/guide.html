@@ -90,17 +90,43 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
         <ol>
-          <li>Double-click <b>START_APP.cmd</b>.</li>
-          <li>Leave the window open for as long as you are streaming.</li>
+          <li>Open <b>Nuzka 4</b> from the Start menu.</li>
+          <li>Leave it open while you stream: closing it takes the graphics off OBS.</li>
         </ol>
-        <p>The pages you need are on the bar at the top of every screen.</p>
+        <p>The rail on the left, in work order: <span class="ui">Home</span> <span class="ui">Event</span>
+        <span class="ui">Teams</span> <span class="ui">Overlay</span> <span class="ui">Live</span> <span class="ui">Stats</span>.
+        At its foot: <span class="ui">Help</span> <span class="ui">Support</span> <span class="ui">Settings</span>, and the
+        <span class="ui">Easy</span> / <span class="ui">Pro</span> switch.</p>
+        <ul>
+          <li><b>Easy</b> (the default): bigger and simpler.</li>
+          <li><b>Pro</b>: fits more on screen and adds the expert tools. <span class="k">Ctrl</span> <span class="k">K</span>
+          opens a search box: type a screen, team or tournament name to jump there.</li>
+        </ul>
+        <p>The <b>On air</b> panel on the right shows what is on air, the next match with
+        <span class="ui">Put on air</span>, and the matches <b>Coming up</b>.</p>
+        <p><span class="ui">Home</span> shows how far your setup is: <b>Event made &rarr; Two or more teams &rarr;
+        Look picked &rarr; Graphics in OBS</b>. Just looking? <span class="ui">Try with demo teams</span> makes a demo
+        event; <span class="ui">Remove demo</span> takes it away. Your own events and teams stay.</p>
       </div>
       <div data-lang="th" hidden>
         <ol>
-          <li>ดับเบิลคลิก <b>START_APP.cmd</b></li>
-          <li>เปิดหน้าต่างทิ้งไว้ตลอดเวลาที่ไลฟ์</li>
+          <li>เปิด <b>Nuzka 4</b> จากเมนู Start</li>
+          <li>เปิดทิ้งไว้ตลอดเวลาที่ไลฟ์ ถ้าปิดโปรแกรม กราฟิกใน OBS จะหายไป</li>
         </ol>
-        <p>หน้าที่ต้องใช้อยู่บนแถบด้านบนของทุกหน้า</p>
+        <p>แถบซ้ายเรียงตามลำดับงาน: <span class="ui">หน้าแรก</span> <span class="ui">การแข่ง</span>
+        <span class="ui">ทีม</span> <span class="ui">Overlay</span> <span class="ui">ไลฟ์</span> <span class="ui">สถิติ</span>
+        ด้านล่างสุด: <span class="ui">ช่วยเหลือ</span> <span class="ui">สนับสนุน</span> <span class="ui">ตั้งค่า</span>
+        และสวิตช์ <span class="ui">ง่าย</span> / <span class="ui">โปร</span></p>
+        <ul>
+          <li><b>ง่าย</b> (ค่าเริ่มต้น): ตัวใหญ่ ใช้ง่าย</li>
+          <li><b>โปร</b>: เห็นได้มากกว่าในจอเดียว และมีเครื่องมือสำหรับคนคล่องแล้ว กด <span class="k">Ctrl</span> <span class="k">K</span>
+          เพื่อค้นหา พิมพ์ชื่อจอ ทีม หรือทัวร์นาเมนต์ แล้วกระโดดไปที่นั่นเลย</li>
+        </ul>
+        <p>แผง <b>ออนแอร์</b> ด้านขวาบอกว่าอะไรกำลังออนแอร์ แมตช์ต่อไปพร้อมปุ่ม
+        <span class="ui">ขึ้นออนแอร์</span> และ <b>แมตช์ถัดไป</b> ที่รออยู่</p>
+        <p><span class="ui">หน้าแรก</span> บอกว่าเตรียมงานไปถึงไหนแล้ว: <b>สร้างการแข่งแล้ว &rarr; มีทีม 2 ทีมขึ้นไป &rarr;
+        เลือกหน้าตาแล้ว &rarr; กราฟิกอยู่ใน OBS</b> แค่อยากลองดู? กด <span class="ui">ลองด้วยทีมตัวอย่าง</span>
+        จะได้งานตัวอย่าง กด <span class="ui">ลบงานตัวอย่าง</span> เพื่อเอาออก การแข่งและทีมของคุณเองยังอยู่ครบ</p>
       </div>
     </div></div>
   </div>
@@ -109,47 +135,45 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
   <div class="section">
     <div class="section-head step">
       <div class="step-no">2</div>
-      <div class="section-title" data-lang="en">Put the overlay into OBS</div>
-      <div class="section-title" data-lang="th" hidden>เอา overlay ใส่ OBS</div>
+      <div class="section-title" data-lang="en">Put the graphics into OBS</div>
+      <div class="section-title" data-lang="th" hidden>เอากราฟิกใส่ OBS</div>
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
         <ol>
-          <li>Go to <span class="ui">CONTROL</span> and scroll to <b>OBS browser sources</b>.</li>
-          <li>Click <span class="ui">COPY URL</span> on <b>Overlay 1080p</b>, or <b>1440p</b> if your canvas is 2560&times;1440.</li>
-          <li>In OBS: <b>+ &rarr; Browser</b>, paste the URL, Width <code>1920</code>, Height <code>1080</code>.</li>
-          <li>Tick <b>Control audio via OBS</b> so viewers hear the sound effects.</li>
-          <li>Leave <b>Shutdown source when not visible</b> unticked, so the overlay keeps running and keeps its sound.</li>
-          <li>Add <b>Result</b> the same way if you want the winner screen.</li>
-          <li>The list also offers <b>Standings</b>, <b>Team list</b>, <b>Stats board</b>,
-          <b>Head to head</b>, <b>Team picks &amp; bans</b> and the two <b>Team card</b> sources. Tick
-          <b>Refresh browser when scene becomes active</b> on those, so they animate in
-          and show current numbers every time you cut to them.</li>
-          <li><b>Previous picks &amp; bans</b> shows the drafts of the earlier games of the
-          series, picks and bans together on one board. Tick <b>Refresh browser when scene
-          becomes active</b> on it as well.</li>
+          <li>In OBS (28 or newer): <b>Tools &rarr; WebSocket Server Settings</b>, tick <b>Enable WebSocket server</b>.
+          <b>Show Connect Info</b> shows the port and password.</li>
+          <li>In Nuzka: <span class="ui">Live</span> &rarr; <span class="ui">On air</span> &rarr;
+          <span class="ui">Connect OBS</span>, with that port and password.</li>
+          <li>Press <span class="ui">Add all to OBS</span>. OBS gets a screen called <b>Nuzka</b> with every graphic
+          at the right size. Graphics already there are updated, never doubled.</li>
         </ol>
-        <p class="hint">If <span class="ui">COPY URL</span> does nothing, click the URL text once
-        — it selects itself — then press <span class="k">Ctrl</span> <span class="k">C</span>.</p>
+        <p>Not connected? Press <span class="ui">Copy the links instead</span> (or <span class="ui">Copy address</span>
+        on a graphic in <span class="ui">Overlay</span>). In OBS: <b>+ &rarr; Browser</b>, paste, and the size shown.
+        <b>Draft 1080p</b> is the draft bar; use <b>Draft 1440p</b> if your canvas is 2560&times;1440.</p>
+        <p><b>Standings</b>, <b>Team list</b>, <b>Stats board</b>, <b>Head to head</b>, <b>Team picks &amp; bans</b>,
+        <b>Previous picks &amp; bans</b> and the two <b>Team card</b> graphics: tick
+        <b>Refresh browser when scene becomes active</b> on each in OBS, so they animate in and show current
+        numbers every time you cut to them.</p>
+        <p class="hint">Sound has its own screen: see step 6.</p>
       </div>
       <div data-lang="th" hidden>
         <ol>
-          <li>ไปหน้า <span class="ui">CONTROL</span> เลื่อนลงไปที่ <b>OBS browser sources</b></li>
-          <li>กด <span class="ui">COPY URL</span> ของ <b>Overlay 1080p</b> ถ้า canvas เป็น 2560&times;1440 ให้ใช้ <b>1440p</b></li>
-          <li>ใน OBS: <b>+ &rarr; Browser</b> วาง URL ตั้ง Width <code>1920</code> Height <code>1080</code></li>
-          <li>ติ๊ก <b>Control audio via OBS</b> เพื่อให้คนดูได้ยินเสียง</li>
-          <li>อย่าติ๊ก <b>Shutdown source when not visible</b> เพื่อให้ overlay ทำงานค้างไว้และเสียงไม่หาย</li>
-          <li>ถ้าอยากได้หน้าประกาศผู้ชนะ ให้เพิ่ม <b>Result</b> ด้วยวิธีเดียวกัน</li>
-          <li>ในรายการยังมี <b>Standings</b>, <b>Team list</b>, <b>Stats board</b>,
-          <b>Head to head</b>, <b>Team picks &amp; bans</b> และ <b>Team card</b> ทั้งสองอัน ให้ด้วย พวกนี้ให้ติ๊ก
-          <b>Refresh browser when scene becomes active</b> จะได้เล่นอนิเมชันใหม่และได้ตัวเลขล่าสุด
-          ทุกครั้งที่ตัดเข้าซีน</li>
-          <li><b>Previous picks &amp; bans</b> คือดราฟต์ของเกมก่อนหน้าในซีรีส์ พิคกับแบนอยู่ใน
-          กระดานเดียวกัน อันนี้ให้ติ๊ก <b>Refresh browser when scene becomes active</b>
-          ด้วยเหมือนกัน</li>
+          <li>ใน OBS (28 ขึ้นไป): <b>Tools &rarr; WebSocket Server Settings</b> ติ๊ก <b>Enable WebSocket server</b>
+          ส่วน <b>Show Connect Info</b> จะบอกพอร์ตและรหัสผ่าน</li>
+          <li>ใน Nuzka: <span class="ui">ไลฟ์</span> &rarr; <span class="ui">ออนแอร์</span> &rarr;
+          <span class="ui">เชื่อม OBS</span> ใส่พอร์ตและรหัสผ่านนั้น</li>
+          <li>กด <span class="ui">เพิ่มทั้งหมดลง OBS</span> OBS จะได้จอชื่อ <b>Nuzka</b> พร้อมกราฟิกทุกตัวในขนาดที่ถูกต้อง
+          ตัวที่มีอยู่แล้วจะถูกอัปเดต ไม่ซ้ำ</li>
         </ol>
-        <p class="hint">ถ้ากด <span class="ui">COPY URL</span> แล้วไม่มีอะไรเกิดขึ้น ให้คลิกที่ตัว URL หนึ่งครั้ง
-        มันจะเลือกให้เอง แล้วกด <span class="k">Ctrl</span> <span class="k">C</span></p>
+        <p>ยังไม่ได้เชื่อม? กด <span class="ui">คัดลอกลิงก์แทน</span> (หรือ <span class="ui">คัดลอกที่อยู่</span>
+        ของกราฟิกในหน้า <span class="ui">Overlay</span>) ใน OBS: <b>+ &rarr; Browser</b> วาง แล้วตั้งขนาดตามที่บอกไว้
+        <b>Draft 1080p</b> คือแถบดราฟต์ ถ้า canvas เป็น 2560&times;1440 ให้ใช้ <b>Draft 1440p</b></p>
+        <p><b>Standings</b>, <b>Team list</b>, <b>Stats board</b>, <b>Head to head</b>, <b>Team picks &amp; bans</b>,
+        <b>Previous picks &amp; bans</b> และ <b>Team card</b> ทั้งสองอัน: ใน OBS ให้ติ๊ก
+        <b>Refresh browser when scene becomes active</b> ทุกอัน จะได้เล่นอนิเมชันใหม่และได้ตัวเลขล่าสุด
+        ทุกครั้งที่ตัดเข้าจอนั้น</p>
+        <p class="hint">เสียงมีหน้าของตัวเอง ดูข้อ 6</p>
       </div>
     </div></div>
   </div>
@@ -164,11 +188,19 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
         <p>For a single match that is not part of a tournament.</p>
+        <p><span class="ui">Live</span> has two tabs. <span class="ui">On air</span> is the draft board as
+        <b>What viewers see</b>. <span class="ui">Control panel</span> is where you drive it:</p>
+        <ul>
+          <li><b>Easy</b>: hero chips and one hero box. Type a hero name, <span class="k">Enter</span>, then
+          <span class="ui">Confirm hero</span>. To swap two picks, tap one hero, then the other pick.
+          <span class="ui">+1 Won</span> ends a game.</li>
+          <li><b>Pro</b>: the full form below.</li>
+        </ul>
         <ol>
-          <li>Go to <span class="ui">CONTROL</span>.</li>
+          <li>Go to <span class="ui">Live</span> &rarr; <span class="ui">Control panel</span>.</li>
           <li>Type the team names, or choose a saved team from <b>From registry</b>.</li>
           <li>Type the player names.</li>
-          <li>During the draft type hero names into <b>HERO PICK</b> and <b>BAN</b>, then press <span class="k">Enter</span>.</li>
+          <li>During the draft type hero names into <b>HERO PICK</b> and <b>BANS</b>, then press <span class="k">Enter</span>.</li>
           <li><b>A pick takes one more step.</b> The hero appears on the overlay straight away but silently,
             with no sound, no animation and <b>in grey</b>, so viewers can see it is not final. Press the gold
             tick beside it to lock it in: that is when the picture turns full colour, the pick sound and the
@@ -190,13 +222,13 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         <p><b>Team setup folds away by itself when the draft starts.</b> Names, logos, nicknames and
         lanes are done by then, so the picks get the room. The <span class="ui">Team setup</span>
         button above the two teams opens it again at any time. Sound levels are folded under
-        <b>SOUND EFFECTS</b> at the bottom.</p>
+        <b>SOUND EFFECTS</b> at the bottom, with <span class="ui">Sound setup</span>.</p>
         <p>In a tournament, when the game that decides the series is recorded, the panel shows
         <b>SERIES OVER</b> with who won and the final score (for example <i>PSG Esports win the series
         2&ndash;1</i>), the next match that is ready to play and a
         <span class="ui">Put on air</span> button, so the next match goes on air without a trip to
-        the bracket. <span class="ui">HOME</span> shows the same thing from the other side: what is on
-        air now, and the matches ready to play, with the tournament on air first.</p>
+        the bracket. The <b>On air</b> panel on the right shows the same thing from the other side: what
+        is on air now, and the matches coming up.</p>
         <p><b>The teams swap sides every game.</b> When the round changes, the two teams trade places:
         the team drawn first is blue in games 1, 3 and 5 and red in games 2 and 4. Names, logos, players,
         score and each team's draft all move with the team, and the recorded drafts and statistics stay
@@ -207,11 +239,11 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         same without touching the score: the draft on the board is filed away as that round and the
         board starts clean. <span class="ui">&lsaquo;</span> goes back
         and puts the earlier draft on screen again, so a mis-click costs nothing. Those filed
-        rounds are what the <b>Previous picks &amp; bans</b> source shows. While a
+        rounds are what the <b>Previous picks &amp; bans</b> graphic shows. While a
         tournament match is on air the number is the game number of that series, so it stays in
         step with the score by itself.</p>
-        <p><span class="ui">SHOW</span> and <span class="ui">HIDE</span> at the top take the banner
-        off air without removing the source in OBS.</p>
+        <p><span class="ui">Show</span> and <span class="ui">Hide</span> at the top take the draft bar
+        off air without removing the graphic in OBS.</p>
         <p>Along the bottom: <span class="ui">UNDO</span> reverses the last change,
         <span class="ui">SWITCH TEAMS</span> swaps sides,
         <span class="ui">CLEAR PICKS &amp; BANS</span> empties the draft, and
@@ -219,52 +251,61 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       </div>
       <div data-lang="th" hidden>
         <p>ใช้กับแมตช์เดี่ยวที่ไม่ได้อยู่ในทัวร์นาเมนต์</p>
+        <p><span class="ui">ไลฟ์</span> มีสองแท็บ <span class="ui">ออนแอร์</span> คือกระดานดราฟต์แบบ
+        <b>สิ่งที่ผู้ชมเห็น</b> ส่วน <span class="ui">แผงควบคุม</span> คือที่คุมงาน:</p>
+        <ul>
+          <li><b>ง่าย</b>: ปุ่มฮีโร่และช่องฮีโร่ช่องเดียว พิมพ์ชื่อฮีโร่ กด <span class="k">Enter</span> แล้วกด
+          <span class="ui">ยืนยันฮีโร่</span> จะสลับสองพิค แตะฮีโร่ตัวหนึ่ง แล้วแตะพิคอีกช่อง
+          กด <span class="ui">+1 ชนะ</span> เมื่อจบเกม</li>
+          <li><b>โปร</b>: ฟอร์มเต็มตามข้างล่างนี้</li>
+        </ul>
         <ol>
-          <li>ไปหน้า <span class="ui">CONTROL</span></li>
-          <li>พิมพ์ชื่อทีม หรือเลือกทีมที่บันทึกไว้จากช่อง <b>From registry</b></li>
+          <li>ไปที่ <span class="ui">ไลฟ์</span> &rarr; <span class="ui">แผงควบคุม</span></li>
+          <li>พิมพ์ชื่อทีม หรือเลือกทีมที่บันทึกไว้จากช่อง <b>ดึงจากทะเบียน</b></li>
           <li>พิมพ์ชื่อผู้เล่น</li>
-          <li>ตอนดราฟต์ พิมพ์ชื่อฮีโร่ในช่อง <b>HERO PICK</b> และ <b>BAN</b> แล้วกด <span class="k">Enter</span></li>
+          <li>ตอนดราฟต์ พิมพ์ชื่อฮีโร่ในช่อง <b>ฮีโร่ที่พิค</b> และ <b>แบน</b> แล้วกด <span class="k">Enter</span></li>
           <li><b>ช่องพิคมีอีกขั้นหนึ่ง</b> ฮีโร่จะขึ้นบน overlay ทันทีแต่ยังเงียบ ไม่มีเสียงและไม่มีอนิเมชัน
             และภาพจะเป็น <b>ขาวดำจาง ๆ</b> ให้คนดูรู้ว่ายังไม่ล็อก
             กดปุ่มติ๊กสีทองข้าง ๆ เพื่อยืนยัน ตอนนั้นภาพจะกลับมาเป็นสีเต็ม เสียงพิคกับอนิเมชันถึงจะเล่น และดราฟต์ถึงจะไปเฟสถัดไป
             ก่อนกดยืนยัน ทีมยังสลับตัวไปมาบนจอได้เรื่อย ๆ ส่วนช่องแบนเหมือนเดิม</li>
-          <li>คุมเวลาด้วย <span class="ui">START</span> แล้วแถวล่างคือ <span class="ui">PREV</span>
-            <span class="ui">PAUSE</span>/<span class="ui">RESUME</span> (ปุ่มเดียวกัน) <span class="ui">NEXT</span>
-            ปุ่ม <span class="ui">RESET</span> อยู่ท้ายแถว ห่างจาก <span class="ui">START</span></li>
+          <li>คุมเวลาด้วย <span class="ui">เริ่ม</span> แล้วแถวล่างคือ <span class="ui">ก่อนหน้า</span>
+            <span class="ui">พัก</span>/<span class="ui">ไปต่อ</span> (ปุ่มเดียวกัน) <span class="ui">ถัดไป</span>
+            ปุ่ม <span class="ui">รีเซ็ต</span> อยู่ท้ายแถว ห่างจาก <span class="ui">เริ่ม</span></li>
           <li><b>จบเกมแล้ว กด <span class="ui">+1</span> ข้างคะแนนของทีมที่ชนะ</b>
             กดครั้งเดียว โปรแกรมจะให้แต้มฝั่งนั้น บันทึกว่าใครชนะเกมนี้ เก็บดราฟต์ไว้กับเกมนี้
             และขึ้นเกมถัดไปบนกระดานให้เลย เมื่อทีมไหนชนะครบตามที่ต้องการ (Bo3 = 2 เกม, Bo5 = 3 เกม)
             โปรแกรมจะประกาศว่าทีมนั้นชนะซีรีส์ให้เอง กดผิด? กด <span class="ui">&minus;1</span> ข้างคะแนนของทีมนั้น
             โปรแกรมจะถอนแต้ม ล้างผู้ชนะของเกมนั้น เปิดซีรีส์กลับมาถ้าแต้มนั้นเคยปิดซีรีส์ และเอาเกมนั้นกลับขึ้นกระดาน
             พร้อมดราฟต์และฝั่งเดิม ถอนได้เฉพาะเกมล่าสุด และกดไม่ได้เมื่อคะแนนเป็น 0
-            ถ้าจะแก้เอง กด <span class="ui">&lsaquo;</span> ที่ ROUND
+            ถ้าจะแก้เอง กด <span class="ui">&lsaquo;</span> ที่ รอบ
             เพื่อพาเกมกลับมา แล้วแก้แต้มในช่องคะแนน การพิมพ์ในช่องคะแนนแค่แก้ตัวเลข ไม่เลื่อนกระดาน</li>
         </ol>
         <p><b>ส่วนตั้งค่าทีมจะพับเก็บเองเมื่อเริ่มดราฟต์</b> ชื่อทีม โลโก้ ชื่อผู้เล่น และเลน
         ตั้งเสร็จไปแล้วตอนนั้น ช่องพิคจึงได้ที่เต็ม กดปุ่ม <span class="ui">ตั้งค่าทีม</span> เหนือสองทีม
-        เพื่อเปิดกลับมาได้ทุกเมื่อ ส่วนระดับเสียงพับไว้ใต้ <b>เสียงเอฟเฟกต์</b> ด้านล่าง</p>
-        <p>ในทัวร์นาเมนต์ เมื่อบันทึกเกมที่ตัดสินซีรีส์ แผงจะขึ้นว่า <b>ซีรีส์จบแล้ว</b> พร้อมบอกว่าใครชนะและสกอร์ (เช่น <i>PSG Esports ชนะซีรีส์ 2&ndash;1</i>)
-        พร้อมคู่ถัดไปที่พร้อมเล่นและปุ่ม <span class="ui">ขึ้นจอ</span> เอาคู่ถัดไปขึ้นจอได้เลย
-        โดยไม่ต้องกลับไปที่สายการแข่ง <span class="ui">หน้าแรก</span> ก็แสดงเรื่องเดียวกันจากอีกฝั่ง
-        คือคู่ที่กำลังออกอากาศ และคู่ที่พร้อมเล่น โดยรายการที่กำลังออกอากาศขึ้นก่อน</p>
+        เพื่อเปิดกลับมาได้ทุกเมื่อ ส่วนระดับเสียงพับไว้ใต้ <b>เสียงเอฟเฟกต์</b> ด้านล่าง
+        พร้อมปุ่ม <span class="ui">ตั้งค่าเสียง</span></p>
+        <p>ในทัวร์นาเมนต์ เมื่อบันทึกเกมที่ตัดสินซีรีส์ แผงจะขึ้นว่า <b>จบซีรีส์</b> พร้อมบอกว่าใครชนะและสกอร์ (เช่น <i>PSG Esports ชนะซีรีส์ 2&ndash;1</i>)
+        พร้อมคู่ถัดไปที่พร้อมเล่นและปุ่ม <span class="ui">ขึ้นออนแอร์</span> เอาคู่ถัดไปขึ้นจอได้เลย
+        โดยไม่ต้องกลับไปที่สายการแข่ง แผง <b>ออนแอร์</b> ด้านขวาก็แสดงเรื่องเดียวกันจากอีกฝั่ง
+        คือคู่ที่กำลังออนแอร์ และแมตช์ถัดไปที่รออยู่</p>
         <p><b>สองทีมสลับฝั่งกันทุกเกม</b> เมื่อเปลี่ยนรอบ ทีมจะสลับที่กันเอง
         ทีมที่ถูกจับสายเป็นทีมแรกอยู่ฝั่งน้ำเงินในเกมที่ 1, 3, 5 และฝั่งแดงในเกมที่ 2, 4
         ชื่อ โลโก้ ผู้เล่น คะแนน และดราฟต์ของแต่ละทีมย้ายตามทีมไป ดราฟต์ที่บันทึกไว้และสถิติยังเป็นของทีมที่ถูกต้อง
         ย้อนรอบกลับ ฝั่งของเกมนั้นก็กลับมาด้วย ถ้าให้ทีมเลือกฝั่งเอง ให้เอาติ๊ก
-        <span class="ui">สลับฝั่งทุกเกม</span> ข้าง ROUND ออก</p>
-        <p><b>ROUND</b> ที่มุมขวาของแผงดราฟต์ คือเกมที่เท่าไหร่ของซีรีส์
+        <span class="ui">สลับฝั่งทุกเกม</span> ข้าง รอบ ออก</p>
+        <p><b>รอบ</b> ที่มุมขวาของแผงดราฟต์ คือเกมที่เท่าไหร่ของซีรีส์
         ปุ่ม <span class="ui">+1</span> เดินรอบให้เอง ส่วน <span class="ui">&rsaquo;</span>
         ทำแบบเดียวกันแต่ไม่แตะคะแนน ดราฟต์ที่อยู่บนกระดานจะถูกเก็บเป็นรอบนั้น
         แล้วกระดานเริ่มใหม่ กด <span class="ui">&lsaquo;</span> เพื่อถอยกลับ ดราฟต์ของรอบก่อนจะกลับขึ้นมา
-        กดผิดจึงไม่เสียอะไร รอบที่เก็บไว้เหล่านี้คือสิ่งที่ซอร์ส <b>Previous picks &amp; bans</b>
+        กดผิดจึงไม่เสียอะไร รอบที่เก็บไว้เหล่านี้คือสิ่งที่กราฟิก <b>Previous picks &amp; bans</b>
         เอาไปแสดง ถ้ากำลังออกอากาศแมตช์ของทัวร์นาเมนต์ เลขนี้คือเลขเกมของซีรีส์นั้น
         มันจึงตรงกับคะแนนเองโดยไม่ต้องมาคอยตั้ง</p>
-        <p>ปุ่ม <span class="ui">SHOW</span> กับ <span class="ui">HIDE</span> ด้านบน
-        ใช้ซ่อนแถบ overlay โดยไม่ต้องปิด source ใน OBS</p>
-        <p>ปุ่มแถวล่าง: <span class="ui">UNDO</span> ย้อนการแก้ล่าสุด
-        <span class="ui">SWITCH TEAMS</span> สลับฝั่ง
-        <span class="ui">CLEAR PICKS &amp; BANS</span> ล้างดราฟต์
-        <span class="ui">RESET MATCH</span> เริ่มใหม่ทั้งแมตช์</p>
+        <p>ปุ่ม <span class="ui">แสดง</span> กับ <span class="ui">ซ่อน</span> ด้านบน
+        ใช้ซ่อนแถบดราฟต์โดยไม่ต้องปิดกราฟิกใน OBS</p>
+        <p>ปุ่มแถวล่าง: <span class="ui">ย้อนกลับ</span> ย้อนการแก้ล่าสุด
+        <span class="ui">สลับสองฝั่ง</span> สลับฝั่ง
+        <span class="ui">ล้างพิคและแบน</span> ล้างดราฟต์
+        <span class="ui">ล้างแมตช์</span> เริ่มใหม่ทั้งแมตช์</p>
       </div>
     </div></div>
   </div>
@@ -279,20 +320,25 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
         <ol>
-          <li>Go to <span class="ui">TEAMS</span> &rarr; <span class="ui">+ NEW TEAM</span>.</li>
+          <li>Go to <span class="ui">Teams</span> &rarr; <span class="ui">New team</span> (team cards in Easy, a table in Pro).</li>
           <li>Fill in the name, tag, players and a logo.</li>
-          <li>Click <span class="ui">CREATE TEAM</span>.</li>
+          <li>Click <span class="ui">Create team</span>.</li>
         </ol>
-        <p>Saved teams appear in <b>From registry</b> on the control panel and can be added to any
-        tournament. Edit a team once and every future match uses the new details.</p>
+        <p>Many teams at once? <span class="ui">Import from sheet</span>: copy the rows in Excel or Google Sheets
+        (team, tag, then up to five players) and paste them in.</p>
+        <p>Saved teams appear in <b>From registry</b> on <span class="ui">Live</span> &rarr; <span class="ui">Control panel</span>
+        and can be added to any tournament. Edit a team once and every future match uses the new details.</p>
       </div>
       <div data-lang="th" hidden>
         <ol>
-          <li>ไปที่ <span class="ui">TEAMS</span> &rarr; <span class="ui">+ NEW TEAM</span></li>
-          <li>ใส่ชื่อทีม ตัวย่อ ผู้เล่น และโลโก้</li>
-          <li>กด <span class="ui">CREATE TEAM</span></li>
+          <li>ไปที่ <span class="ui">ทีม</span> &rarr; <span class="ui">สร้างทีม</span> (โหมดง่ายเป็นการ์ดทีม โหมดโปรเป็นตาราง)</li>
+          <li>ใส่ชื่อทีม แท็ก ผู้เล่น และโลโก้</li>
+          <li>กด <span class="ui">สร้างทีม</span></li>
         </ol>
-        <p>ทีมที่บันทึกไว้จะโผล่ในช่อง <b>From registry</b> ของหน้า Control และเอาไปใส่ทัวร์นาเมนต์ไหนก็ได้
+        <p>มีหลายทีม? กด <span class="ui">นำเข้าจากตาราง</span> คัดลอกแถวใน Excel หรือ Google Sheets
+        (ชื่อทีม แท็ก แล้วตามด้วยผู้เล่นไม่เกินห้าคน) แล้ววาง</p>
+        <p>ทีมที่บันทึกไว้จะโผล่ในช่อง <b>ดึงจากทะเบียน</b> ที่ <span class="ui">ไลฟ์</span> &rarr; <span class="ui">แผงควบคุม</span>
+        และเอาไปใส่ทัวร์นาเมนต์ไหนก็ได้
         แก้ข้อมูลทีมครั้งเดียว แมตช์ต่อๆ ไปได้ข้อมูลใหม่ทั้งหมด</p>
       </div>
     </div></div>
@@ -307,28 +353,30 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
+        <p><span class="ui">Event</span> lists your tournaments (cards in Easy, a table in Pro).</p>
         <ol>
-          <li><span class="ui">HOME</span> &rarr; <span class="ui">+ NEW TOURNAMENT</span>, then name, format, best of, and <span class="ui">CREATE</span>.</li>
-          <li><span class="ui">+ ADD TEAM</span> — pick saved teams, or create new ones there.</li>
-          <li>Click <span class="ui">OPEN MATCH SESSION</span>, then <span class="ui">DRAW MATCHES</span>.</li>
-          <li>Double-click a match box, or press its play button, to put it on air. The control panel opens with both teams filled in.</li>
+          <li><span class="ui">Event</span> &rarr; <span class="ui">New tournament</span>, then name, format, series length, and <span class="ui">Create</span>.</li>
+          <li>Open it &rarr; <span class="ui">Add team</span> — pick saved teams, or create new ones there.</li>
+          <li>Click <span class="ui">Open match session</span>, then <span class="ui">Draw matches</span>.</li>
+          <li>Double-click a match, or press its play button, to put it on air. <span class="ui">Live</span> opens with both teams filled in. Or press <span class="ui">Put on air</span> in the <b>On air</b> panel.</li>
           <li>Four teams or more in a single elimination draw also get a <b>Third place</b> match, below the bracket. The two semifinal losers drop into it on their own.</li>
           <li>Type scores into the bracket. Winners move to the next round by themselves.</li>
         </ol>
-        <p class="hint"><b>Deleting a tournament cannot be undone.</b> The bracket and every draft
+        <p class="hint"><b>Deleting a tournament (<span class="ui">Delete tournament</span>) cannot be undone.</b> The bracket and every draft
         saved under it go with it. Your teams stay in the registry, with their history in other
         tournaments intact.</p>
       </div>
       <div data-lang="th" hidden>
+        <p><span class="ui">การแข่ง</span> คือรายการทัวร์นาเมนต์ของคุณ (โหมดง่ายเป็นการ์ด โหมดโปรเป็นตาราง)</p>
         <ol>
-          <li><span class="ui">HOME</span> &rarr; <span class="ui">+ NEW TOURNAMENT</span> ใส่ชื่อ รูปแบบ จำนวนเกม แล้วกด <span class="ui">CREATE</span></li>
-          <li><span class="ui">+ ADD TEAM</span> เลือกทีมที่บันทึกไว้ หรือสร้างทีมใหม่ตรงนั้น</li>
-          <li>กด <span class="ui">OPEN MATCH SESSION</span> แล้วกด <span class="ui">DRAW MATCHES</span></li>
-          <li>ดับเบิลคลิกที่กล่องคู่แข่ง หรือกดปุ่มเล่นบนกล่องนั้น เพื่อเอาขึ้นจอ หน้า Control จะเปิดพร้อมชื่อทีมทั้งสองฝั่ง</li>
+          <li><span class="ui">การแข่ง</span> &rarr; <span class="ui">สร้างทัวร์นาเมนต์</span> ใส่ชื่อ รูปแบบการแข่ง จำนวนเกมต่อคู่ แล้วกด <span class="ui">สร้าง</span></li>
+          <li>เปิดทัวร์นาเมนต์ &rarr; <span class="ui">เพิ่มทีม</span> เลือกทีมที่บันทึกไว้ หรือสร้างทีมใหม่ตรงนั้น</li>
+          <li>กด <span class="ui">เปิดสายการแข่ง</span> แล้วกด <span class="ui">จับสาย</span></li>
+          <li>ดับเบิลคลิกที่คู่แข่ง หรือกดปุ่มเล่นบนคู่นั้น เพื่อเอาขึ้นจอ หน้า <span class="ui">ไลฟ์</span> จะเปิดพร้อมชื่อทีมทั้งสองฝั่ง หรือกด <span class="ui">ขึ้นออนแอร์</span> ในแผง <b>ออนแอร์</b> ก็ได้</li>
           <li>ถ้าเป็นแบบแพ้คัดออกและมีตั้งแต่สี่ทีมขึ้นไป จะมีนัด <b>ชิงที่ 3</b> อยู่ใต้สาย ผู้แพ้จากรอบรองสองคู่จะตกลงมาที่นัดนี้เอง</li>
           <li>กรอกคะแนนในสาย ผู้ชนะจะเลื่อนไปรอบถัดไปเอง</li>
         </ol>
-        <p class="hint"><b>ลบทัวร์นาเมนต์แล้วกู้คืนไม่ได้</b> สายการแข่งกับดราฟต์ที่บันทึกไว้หายไปด้วย
+        <p class="hint"><b>ลบทัวร์นาเมนต์ (<span class="ui">ลบทัวร์นาเมนต์</span>) แล้วกู้คืนไม่ได้</b> สายการแข่งกับดราฟต์ที่บันทึกไว้หายไปด้วย
         แต่ทีมในทะเบียนยังอยู่ครบ รวมถึงประวัติในทัวร์นาเมนต์อื่น</p>
       </div>
     </div></div>
@@ -338,65 +386,50 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
   <div class="section">
     <div class="section-head step">
       <div class="step-no">6</div>
-      <div class="section-title" data-lang="en">Add sound effects</div>
-      <div class="section-title" data-lang="th" hidden>ใส่เสียงเอฟเฟกต์</div>
+      <div class="section-title" data-lang="en">Sound effects</div>
+      <div class="section-title" data-lang="th" hidden>เสียงเอฟเฟกต์</div>
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
+        <p>Open <span class="ui">Overlay</span> &rarr; <span class="ui">Sound</span>, or <span class="ui">Live</span> &rarr; <span class="ui">Sound setup</span>.</p>
         <ol>
-          <li>Press <b>Open sounds folder</b> on <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b>.</li>
-          <li>Put your files in, named exactly as below. Updates never touch this folder.</li>
-          <li>Set the volume on <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b>.</li>
+          <li>Three slots: <b>Pick</b>, <b>Ban</b> and <b>Last 10 seconds</b>. Each one is
+          <span class="ui">Nuzka sound</span>, <span class="ui">My file</span> or <span class="ui">Off</span>.</li>
+          <li>Your own sound: drop an mp3 or wav (up to 4 MB) on the slot, or click to choose one.
+          <span class="ui">Play it here</span> plays on this computer only. <span class="ui">Test on stream</span>
+          plays it through the graphic in OBS, so viewers hear it too.</li>
+          <li><b>Which graphic plays the sound?</b> Pick one: <b>Draft 1080p</b> is recommended. Nuzka adds the
+          sound to that graphic's OBS address for you.</li>
+          <li><b>In OBS, check these once</b>: <b>Control audio via OBS</b> ticked, <b>Shutdown source when not
+          visible</b> unticked, and the graphic is in your live screen. With OBS connected,
+          <span class="ui">Fix in OBS for me</span> does all three.</li>
         </ol>
-        <div class="tablewrap"><table class="gtable">
-          <thead><tr><th>File</th><th>Plays</th></tr></thead>
-          <tbody>
-            <tr><td><code>pick.mp3</code></td><td>when a hero is picked</td></tr>
-            <tr><td><code>ban.mp3</code></td><td>when a hero is banned</td></tr>
-            <tr><td><code>timer-warning.mp3</code></td><td>every second of the last ten</td></tr>
-          </tbody>
-        </table></div>
-        <p><code>.wav</code> works too, and you do not need all three: any sound you do not put there
-        plays Nuzka's own. To silence one, set its level to 0. Delete your file to get Nuzka's back.
-        The URLs you copied in step 2 already have sound switched on.
-        <span class="ui">TEST</span> plays on this computer only, never on stream.</p>
-        <p>Keep <code>timer-warning</code> under half a second, because it plays once every second.</p>
-        <p class="hint"><b>The overlay has to stay live for sound to reach viewers.</b>
-        OBS only mixes audio from sources in the scene you are broadcasting, so the overlay
-        must be in <i>that</i> scene, not only in another one. In the source properties leave
-        <b>Shutdown source when not visible</b> unticked — with it on, OBS stops the page every
-        time you switch away, and there is a gap of silence when you come back. Keep the Nuzka
-        window open too: closing it stops the server and the overlay goes blank.</p>
-        <p class="hint">Hearing nothing? Open <a class="link" href="/sfx-test">the sound check page</a>
-        — it inspects your files and says exactly what is wrong.</p>
+        <p>Keep the <b>Last 10 seconds</b> sound under half a second, because it plays once every second.</p>
+        <p class="hint"><b>Sound only reaches viewers while the graphic is live.</b> OBS only sends sound from the
+        screen on air, so the draft graphic must be in <i>that</i> screen. Keep Nuzka open too: closing it stops
+        the graphics.</p>
+        <p class="hint">Hearing nothing? Press <span class="ui">Check sound</span> on the Sound screen, or open
+        <a class="link" href="/sfx-test">the sound check page</a> — it says exactly what is wrong.</p>
       </div>
       <div data-lang="th" hidden>
+        <p>เปิด <span class="ui">Overlay</span> &rarr; <span class="ui">เสียง</span> หรือ <span class="ui">ไลฟ์</span> &rarr; <span class="ui">ตั้งค่าเสียง</span></p>
         <ol>
-          <li>กด <b>Open sounds folder</b> ที่ <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b></li>
-          <li>เอาไฟล์เสียงไปวาง ตั้งชื่อให้ตรงตามตารางเป๊ะๆ การอัปเดตไม่แตะโฟลเดอร์นี้</li>
-          <li>ปรับความดังที่ <span class="ui">CONTROL</span> &rarr; <b>Sound effects</b></li>
+          <li>มีสามช่อง: <b>เลือก</b>, <b>แบน</b> และ <b>10 วินาทีสุดท้าย</b> แต่ละช่องเลือกได้ว่า
+          <span class="ui">เสียงของ Nuzka</span>, <span class="ui">ไฟล์ของฉัน</span> หรือ <span class="ui">ปิด</span></li>
+          <li>ใช้เสียงของคุณเอง: ลากไฟล์ mp3 หรือ wav (ไม่เกิน 4 MB) มาวางที่ช่อง หรือคลิกเพื่อเลือก
+          <span class="ui">ฟังที่นี่</span> เล่นในเครื่องนี้เท่านั้น <span class="ui">ทดสอบบนสตรีม</span>
+          เล่นผ่านกราฟิกใน OBS ผู้ชมจะได้ยินด้วย</li>
+          <li><b>กราฟิกไหนเล่นเสียง</b> เลือกอันเดียว แนะนำ <b>Draft 1080p</b> Nuzka ใส่เสียงให้ในที่อยู่ OBS
+          ของกราฟิกนั้นเอง</li>
+          <li><b>ใน OBS ตรวจสามข้อนี้ครั้งเดียว</b>: ติ๊ก <b>Control audio via OBS</b> เอาติ๊ก
+          <b>Shutdown source when not visible</b> ออก และกราฟิกอยู่ในจอที่ออกอากาศ ถ้าเชื่อม OBS แล้ว
+          กด <span class="ui">แก้ใน OBS ให้เลย</span> จะทำให้ครบทั้งสามข้อ</li>
         </ol>
-        <div class="tablewrap"><table class="gtable">
-          <thead><tr><th>ไฟล์</th><th>ดังตอน</th></tr></thead>
-          <tbody>
-            <tr><td><code>pick.mp3</code></td><td>เลือกฮีโร่</td></tr>
-            <tr><td><code>ban.mp3</code></td><td>แบนฮีโร่</td></tr>
-            <tr><td><code>timer-warning.mp3</code></td><td>ทุกวินาทีในสิบวินาทีสุดท้าย</td></tr>
-          </tbody>
-        </table></div>
-        <p>ใช้ <code>.wav</code> ก็ได้ และไม่จำเป็นต้องมีครบสามไฟล์ เสียงไหนไม่ได้ใส่ไฟล์ไว้จะเล่นเสียงของ Nuzka
-        อยากให้เงียบให้ปรับความดังเป็น 0 ลบไฟล์ของคุณทิ้งเมื่อไหร่ก็กลับเป็นเสียงของ Nuzka
-        URL ที่ก๊อปไว้ในข้อ 2 เปิดเสียงมาให้แล้ว ปุ่ม <span class="ui">TEST</span>
-        ดังที่เครื่องนี้เท่านั้น ไม่ออกอากาศ</p>
-        <p>ไฟล์ <code>timer-warning</code> ควรสั้นไม่เกินครึ่งวินาที เพราะมันดังทุกวินาที</p>
-        <p class="hint"><b>ต้องเปิด overlay ค้างไว้ตลอด เสียงถึงจะออกไปถึงคนดู</b>
-        OBS ผสมเสียงเฉพาะ source ที่อยู่ในซีนที่กำลังออกอากาศ ดังนั้น overlay ต้องอยู่ในซีนนั้นด้วย
-        ไม่ใช่อยู่แค่ในซีนอื่น และใน properties ของ source อย่าติ๊ก
-        <b>Shutdown source when not visible</b> ถ้าติ๊กไว้ พอสลับซีนออกไป OBS จะปิดหน้านั้นทิ้ง
-        แล้วตอนสลับกลับมาจะเงียบไปพักหนึ่ง อีกอย่างคือต้องเปิดหน้าต่างโปรแกรม Nuzka
-        ค้างไว้ด้วย ถ้าปิดโปรแกรม เซิร์ฟเวอร์จะหยุดและ overlay จะกลายเป็นจอเปล่า</p>
-        <p class="hint">ไม่ได้ยินเสียงเลย? เปิด <a class="link" href="/sfx-test">หน้าตรวจเสียง</a>
-        มันจะตรวจไฟล์ให้แล้วบอกว่าติดตรงไหน</p>
+        <p>เสียง <b>10 วินาทีสุดท้าย</b> ควรสั้นไม่เกินครึ่งวินาที เพราะมันดังทุกวินาที</p>
+        <p class="hint"><b>เสียงจะถึงผู้ชมเฉพาะตอนที่กราฟิกออกอากาศอยู่</b> OBS ส่งเสียงเฉพาะจากจอที่ออกอากาศ
+        กราฟิกดราฟต์จึงต้องอยู่ในจอนั้นด้วย และต้องเปิด Nuzka ค้างไว้ ถ้าปิดโปรแกรม กราฟิกจะหยุดทำงาน</p>
+        <p class="hint">ไม่ได้ยินเสียงเลย? กด <span class="ui">ตรวจเสียง</span> ในหน้าเสียง หรือเปิด
+        <a class="link" href="/sfx-test">หน้าตรวจเสียง</a> มันจะบอกว่าติดตรงไหน</p>
       </div>
     </div></div>
   </div>
@@ -410,44 +443,56 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Open <span class="ui">OBS sources</span> in the app and press <span class="ui">Edit</span> next to
-        the page you want. The overlay opens in your browser with an editor beside it:
-        <span class="ui">Layout</span> moves, resizes and hides parts, and <span class="ui">Style</span> holds
-        that page's colours, fonts (including importing your own), text sizes, background images, textures and page
-        settings. OBS follows every change at once.</p>
+        <p><span class="ui">Overlay</span> shows every OBS graphic as a picture.</p>
+        <ul>
+          <li><b>Pick a look</b>: Nuzka Coral, Neon, School colours, Clean white or Nuzka classic. A look changes the
+          colours of every graphic at once.</li>
+          <li><span class="ui">Save this look</span> keeps the colours and styles on screen now as a look you can pick
+          again. Pro also has <span class="ui">Export</span>, which saves it as a file.</li>
+          <li><b>Click a graphic</b> to open its editor inside the app. Easy: click a part on the picture, then change
+          its text, colour, picture, size or <b>Show on screen</b>. Pro: the full editor (<span class="ui">Layout</span>
+          and <span class="ui">Style</span>: colours, fonts, text sizes, background images, textures). OBS follows every
+          change at once.</li>
+          <li><span class="ui">Sound</span> opens the Sound screen (step 6).</li>
+        </ul>
       </div>
       <div data-lang="th" hidden>
-        <p>เปิด <span class="ui">OBS sources</span> ในแอพ แล้วกด <span class="ui">แก้ไข</span> ข้างหน้าที่ต้องการ
-        หน้า overlay จะเปิดในเบราว์เซอร์พร้อมตัวแก้ แท็บ <span class="ui">ตำแหน่ง</span> ย้าย ย่อ และซ่อนชิ้นส่วน
-        แท็บ <span class="ui">สไตล์</span> มีสี ฟอนต์ (นำเข้าฟอนต์เองได้) ขนาดตัวหนังสือ ภาพพื้นหลัง พื้นผิว (texture) และค่าของหน้านั้น
-        OBS เปลี่ยนตามทันทีทุกครั้ง</p>
+        <p>หน้า <span class="ui">Overlay</span> แสดงกราฟิกทุกอันสำหรับ OBS เป็นภาพ</p>
+        <ul>
+          <li><b>เลือกหน้าตา</b>: Nuzka ปะการัง, นีออน, สีโรงเรียน, ขาวสะอาด หรือ Nuzka คลาสสิก
+          หน้าตาเปลี่ยนสีของกราฟิกทุกอันพร้อมกัน</li>
+          <li><span class="ui">บันทึกหน้าตานี้</span> เก็บสีและสไตล์ที่เห็นตอนนี้ไว้เป็นหน้าตาที่เลือกใหม่ได้
+          โหมดโปรมี <span class="ui">ส่งออก</span> ด้วย บันทึกเป็นไฟล์</li>
+          <li><b>คลิกที่กราฟิก</b> เพื่อเปิดหน้าแก้ในแอป โหมดง่าย: คลิกชิ้นไหนก็ได้บนภาพ แล้วเปลี่ยน ข้อความ สี รูป ขนาด
+          หรือ <b>แสดงบนจอ</b> โหมดโปร: หน้าแก้เต็ม (<span class="ui">ตำแหน่ง</span> และ <span class="ui">สไตล์</span>:
+          สี ฟอนต์ ขนาดตัวหนังสือ ภาพพื้นหลัง พื้นผิว) OBS เปลี่ยนตามทันทีทุกครั้ง</li>
+          <li>ปุ่ม <span class="ui">เสียง</span> เปิดหน้าเสียง (ข้อ 6)</li>
+        </ul>
       </div>
       <div data-lang="en">
-        <p><b>Import a theme</b> (a .json file someone shared):</p>
+        <p><b>Import a look</b> (a .json file someone shared, or a draft theme from Nuzka 3):</p>
         <ol>
-          <li><span class="ui">OBS sources</span> → <span class="ui">Edit</span> next to Overlay 1080p
-            <img src="/images/guide/theme-1-app.png" alt="" width="540" height="150" loading="lazy"></li>
-          <li><span class="ui">Style</span> → <span class="ui">Themes</span> → <span class="ui">Import…</span>, pick the file, press OK
-            <img src="/images/guide/theme-2-import.png" alt="" width="240" height="455" loading="lazy"></li>
-          <li>Done: it is in the list and on the bar
-            <img src="/images/guide/theme-3-list.png" alt="" width="240" height="105" loading="lazy">
-            <img src="/images/guide/theme-4-after.jpg" alt="" width="700" height="155" loading="lazy"></li>
-          <li>Back to the original: <span class="ui">Use</span> on <span class="ui">Nuzka built-in</span>
-            <img src="/images/guide/theme-5-builtin.png" alt="" width="240" height="105" loading="lazy"></li>
+          <li><span class="ui">Overlay</span> → <span class="ui">Import a look</span>
+            <img src="/images/guide/theme-1-app.png" alt="Overlay screen with the Import a look button" width="540" height="96" loading="lazy"></li>
+          <li>Pick the file</li>
+          <li>Done: the look is in the list and on every graphic
+            <img src="/images/guide/theme-3-list.png" alt="The imported look in the list of looks" width="475" height="45" loading="lazy">
+            <img src="/images/guide/theme-4-after.jpg" alt="Draft bar with the imported look" width="700" height="155" loading="lazy"></li>
+          <li>Back to Nuzka's own colours: pick <span class="ui">Nuzka classic</span>
+            <img src="/images/guide/theme-5-builtin.png" alt="Nuzka classic in the list of looks" width="475" height="45" loading="lazy"></li>
         </ol>
       </div>
       <div data-lang="th" hidden>
-        <p><b>นำเข้าธีม</b> (ไฟล์ .json ที่มีคนแชร์มา):</p>
+        <p><b>นำเข้าหน้าตา</b> (ไฟล์ .json ที่มีคนแชร์มา หรือธีมแถบดราฟต์จาก Nuzka 3):</p>
         <ol>
-          <li><span class="ui">ลิงก์ OBS</span> → <span class="ui">แก้ไข</span> ข้าง Overlay 1080p
-            <img src="/images/guide/theme-1-app.png" alt="" width="540" height="150" loading="lazy"></li>
-          <li><span class="ui">สไตล์</span> → <span class="ui">ธีม</span> → <span class="ui">นำเข้า…</span> เลือกไฟล์ แล้วกด OK
-            <img src="/images/guide/theme-2-import.png" alt="" width="240" height="455" loading="lazy"></li>
-          <li>เสร็จ ธีมอยู่ในรายการและขึ้นบนแถบแล้ว
-            <img src="/images/guide/theme-3-list.png" alt="" width="240" height="105" loading="lazy">
-            <img src="/images/guide/theme-4-after.jpg" alt="" width="700" height="155" loading="lazy"></li>
-          <li>กลับหน้าเดิม: กด <span class="ui">ใช้</span> ที่ <span class="ui">แบบเดิมของ Nuzka</span>
-            <img src="/images/guide/theme-5-builtin.png" alt="" width="240" height="105" loading="lazy"></li>
+          <li><span class="ui">Overlay</span> → <span class="ui">นำเข้าหน้าตา</span>
+            <img src="/images/guide/theme-1-app.png" alt="หน้า Overlay กับปุ่มนำเข้าหน้าตา" width="540" height="96" loading="lazy"></li>
+          <li>เลือกไฟล์</li>
+          <li>เสร็จ หน้าตาอยู่ในรายการ และกราฟิกทุกอันเปลี่ยนตาม
+            <img src="/images/guide/theme-3-list.png" alt="หน้าตาที่นำเข้าอยู่ในรายการหน้าตา" width="475" height="45" loading="lazy">
+            <img src="/images/guide/theme-4-after.jpg" alt="แถบดราฟต์กับหน้าตาที่นำเข้า" width="700" height="155" loading="lazy"></li>
+          <li>กลับไปใช้สีเดิมของ Nuzka: เลือก <span class="ui">Nuzka คลาสสิก</span>
+            <img src="/images/guide/theme-5-builtin.png" alt="Nuzka คลาสสิกในรายการหน้าตา" width="475" height="45" loading="lazy"></li>
         </ol>
       </div>
     </div></div>
@@ -498,23 +543,28 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
             <td data-lang="en">Leave the box, or go back a page</td>
             <td data-lang="th" hidden>ออกจากช่อง หรือย้อนกลับหน้าก่อนหน้า</td>
           </tr>
+          <tr>
+            <td><span class="k">Ctrl</span> <span class="k">K</span></td>
+            <td data-lang="en">Pro: search, jump to any screen, team or tournament by name</td>
+            <td data-lang="th" hidden>โหมดโปร: ค้นหา ไปที่จอ ทีม หรือทัวร์นาเมนต์ไหนก็ได้ด้วยชื่อ</td>
+          </tr>
         </tbody>
       </table></div>
-      <p data-lang="en">Change any of these on the <a class="link" href="/hotkeys">Hotkeys page</a>.
+      <p data-lang="en">Change any of these in <span class="ui">Settings</span> &rarr; <span class="ui">Hotkeys</span>.
       They work only while this app window is in front — not while you are in OBS or in the game.</p>
-      <p data-lang="th" hidden>เปลี่ยนได้ที่<a class="link" href="/hotkeys">หน้า Hotkeys</a>
-      คีย์ลัดทำงานเฉพาะตอนที่หน้าต่างโปรแกรมอยู่ข้างหน้าเท่านั้น ไม่ทำงานตอนอยู่ใน OBS หรือในเกม</p>
+      <p data-lang="th" hidden>เปลี่ยนได้ที่ <span class="ui">ตั้งค่า</span> &rarr; <span class="ui">คีย์ลัด</span>
+      คีย์ลัดชุดนี้ทำงานเฉพาะตอนที่หน้าต่างโปรแกรมอยู่ข้างหน้าเท่านั้น ไม่ทำงานตอนอยู่ใน OBS หรือในเกม</p>
       <p data-lang="en"><b>Hotkeys</b> work everywhere, even while you are in OBS or the game,
-      and they are on from the start. They are at the top of the Hotkeys page; untick
+      and they are on from the start. They are at the top of <span class="ui">Settings</span> &rarr; <span class="ui">Hotkeys</span>; untick
       <b>Switched on</b> there if another program needs these keys. Each one needs Ctrl, Alt, Shift or Win.</p>
       <p data-lang="th" hidden><b>คีย์ลัด</b> ใช้ได้ทุกที่ แม้ตอนอยู่ใน OBS หรือในเกม และเปิดไว้ตั้งแต่แรก
-      อยู่ด้านบนสุดของหน้า Hotkeys ถ้าโปรแกรมอื่นต้องใช้ปุ่มเหล่านี้ ให้เอาเครื่องหมายที่ <b>เปิดใช้งาน</b> ออก
+      อยู่ด้านบนสุดของ <span class="ui">ตั้งค่า</span> &rarr; <span class="ui">คีย์ลัด</span> ถ้าโปรแกรมอื่นต้องใช้ปุ่มเหล่านี้ ให้เอาเครื่องหมายที่ <b>เปิดใช้งาน</b> ออก
       ทุกปุ่มต้องมี Ctrl, Alt, Shift หรือ Win ประกอบ</p>
       <p data-lang="en">They cover the score and the rounds too, so a game can be ended
       without leaving OBS. They do exactly what the buttons beside the score and the round arrows do,
-      and the Control Panel shows SERIES OVER the same way.</p>
+      and <span class="ui">Live</span> shows SERIES OVER the same way.</p>
       <p data-lang="th" hidden>ใช้กับคะแนนและรอบได้ด้วย จบเกมได้โดยไม่ต้องออกจาก OBS
-      ทำงานเหมือนปุ่มข้างคะแนนและลูกศรรอบทุกอย่าง และหน้าคุมงานขึ้นแถบซีรีส์จบให้เหมือนกัน</p>
+      ทำงานเหมือนปุ่มข้างคะแนนและลูกศรรอบทุกอย่าง และหน้า <span class="ui">ไลฟ์</span> ขึ้น จบซีรีส์ ให้เหมือนกัน</p>
       <div class="tablewrap"><table class="gtable">
         <thead><tr>
           <th data-lang="en">Default key</th>
@@ -608,25 +658,42 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       <div class="tablewrap" data-lang="en"><table class="gtable">
         <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>Overlay does not update</td><td>Right-click the source in OBS, then <b>Refresh</b></td></tr>
-          <tr><td>No sound at all</td><td>Open <a class="link" href="/sfx-test">the sound check page</a>, and tick <b>Control audio via OBS</b> in the source properties</td></tr>
-          <tr><td>Every sound plays twice</td><td>Only one browser source may carry <code>?sfx=1</code> in its URL</td></tr>
-          <tr><td>Sound stops after switching scenes</td><td>The overlay must be in the scene you are broadcasting, and <b>Shutdown source when not visible</b> must be unticked</td></tr>
+          <tr><td>Graphic does not update</td><td>Right-click it in OBS, then <b>Refresh</b></td></tr>
+          <tr><td>OBS will not connect</td><td>In OBS: <b>Tools &rarr; WebSocket Server Settings</b>, tick <b>Enable WebSocket server</b>; <b>Show Connect Info</b> gives the port and password</td></tr>
+          <tr><td>No sound at all</td><td><span class="ui">Overlay</span> &rarr; <span class="ui">Sound</span>: press <span class="ui">Check sound</span>, or <span class="ui">Fix in OBS for me</span></td></tr>
+          <tr><td>Every sound plays twice</td><td>Two graphics have sound. Keep it on one (<b>Which graphic plays the sound?</b>). A graphic added to OBS earlier keeps its old address: delete it in OBS and add it again</td></tr>
+          <tr><td>Sound stops after switching screens</td><td>The draft graphic must be in the screen on air, and <b>Shutdown source when not visible</b> must be unticked</td></tr>
           <tr><td>Wrong teams on screen</td><td>Press <span class="ui">RESET MATCH</span>, or put the right match on air again</td></tr>
-          <tr><td>Replaced a sound, still hear the old one</td><td>Right-click the source in OBS and press <b>Refresh</b></td></tr>
+          <tr><td>Graphics in OBS still show Nuzka 3's data</td><td><span class="ui">Live</span> says they still use Nuzka 3's address (port 3000): press <span class="ui">Replace them</span></td></tr>
         </tbody>
       </table></div>
       <div class="tablewrap" data-lang="th" hidden><table class="gtable">
         <thead><tr><th>อาการ</th><th>วิธีแก้</th></tr></thead>
         <tbody>
-          <tr><td>overlay ไม่อัปเดต</td><td>คลิกขวาที่ source ใน OBS แล้วกด <b>Refresh</b></td></tr>
-          <tr><td>ไม่มีเสียงเลย</td><td>เปิด<a class="link" href="/sfx-test">หน้าตรวจเสียง</a> และติ๊ก <b>Control audio via OBS</b> ใน properties ของ source</td></tr>
-          <tr><td>เสียงดังซ้อนสองครั้ง</td><td>ให้มี <code>?sfx=1</code> ใน URL ของ source เดียวเท่านั้น</td></tr>
-          <tr><td>สลับซีนแล้วเสียงหาย</td><td>overlay ต้องอยู่ในซีนที่กำลังออกอากาศ และห้ามติ๊ก <b>Shutdown source when not visible</b></td></tr>
-          <tr><td>ทีมบนจอผิด</td><td>กด <span class="ui">RESET MATCH</span> หรือเอาแมตช์ที่ถูกขึ้นจอใหม่</td></tr>
-          <tr><td>เปลี่ยนไฟล์เสียงแล้วยังได้ยินเสียงเก่า</td><td>คลิกขวาที่ source ใน OBS แล้วกด <b>Refresh</b></td></tr>
+          <tr><td>กราฟิกไม่อัปเดต</td><td>คลิกขวาที่กราฟิกใน OBS แล้วกด <b>Refresh</b></td></tr>
+          <tr><td>เชื่อม OBS ไม่ได้</td><td>ใน OBS: <b>Tools &rarr; WebSocket Server Settings</b> ติ๊ก <b>Enable WebSocket server</b> ส่วน <b>Show Connect Info</b> บอกพอร์ตและรหัสผ่าน</td></tr>
+          <tr><td>ไม่มีเสียงเลย</td><td><span class="ui">Overlay</span> &rarr; <span class="ui">เสียง</span>: กด <span class="ui">ตรวจเสียง</span> หรือ <span class="ui">แก้ใน OBS ให้เลย</span></td></tr>
+          <tr><td>เสียงดังซ้อนสองครั้ง</td><td>มีกราฟิกสองอันที่มีเสียง ให้เหลืออันเดียว (<b>กราฟิกไหนเล่นเสียง</b>) กราฟิกที่เพิ่มใน OBS ไว้ก่อนยังใช้ที่อยู่เดิม ให้ลบใน OBS แล้วเพิ่มใหม่</td></tr>
+          <tr><td>สลับจอแล้วเสียงหาย</td><td>กราฟิกดราฟต์ต้องอยู่ในจอที่ออกอากาศ และห้ามติ๊ก <b>Shutdown source when not visible</b></td></tr>
+          <tr><td>ทีมบนจอผิด</td><td>กด <span class="ui">ล้างแมตช์</span> หรือเอาแมตช์ที่ถูกขึ้นออนแอร์ใหม่</td></tr>
+          <tr><td>กราฟิกใน OBS ยังโชว์ข้อมูลของ Nuzka 3</td><td>หน้า <span class="ui">ไลฟ์</span> จะบอกว่ายังใช้ที่อยู่ของ Nuzka 3 (พอร์ต 3000) กด <span class="ui">เปลี่ยนให้</span></td></tr>
         </tbody>
       </table></div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title" data-lang="en">Stats</div>
+      <div class="section-title" data-lang="th" hidden>สถิติ</div>
+    </div>
+    <div class="panel"><div class="panel-body guide-body">
+      <p data-lang="en"><span class="ui">Stats</span> shows the event in pictures: <b>Games with a winner</b>,
+      <b>Heroes used</b>, <b>Most picked heroes</b> and <b>Most banned heroes</b>. Under them is the hero table:
+      picks, bans and win rate for every hero.</p>
+      <p data-lang="th" hidden><span class="ui">สถิติ</span> แสดงภาพรวมของการแข่ง: <b>เกมที่มีผลแพ้ชนะ</b>
+      <b>ฮีโร่ที่ถูกใช้</b> <b>ฮีโร่ที่ถูกเลือกมากที่สุด</b> และ <b>ฮีโร่ที่ถูกแบนมากที่สุด</b>
+      ข้างล่างเป็นตารางฮีโร่: พิค แบน และอัตราชนะของฮีโร่ทุกตัว</p>
     </div></div>
   </div>
 
@@ -637,7 +704,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Open a team (from <span class="ui">TEAMS</span>, or by clicking a team name anywhere) and
+        <p>Open a team (from <span class="ui">Teams</span>, or by clicking a team name anywhere) and
         switch to the <span class="ui">Statistics</span> tab. Everything on it can be narrowed to one
         tournament with the dropdown at the top; it shows all tournaments by default.</p>
         <ul>
@@ -652,7 +719,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         recorded winner (<span class="ui">+1</span> records it). <b>Side records and player hero pools
         count from version 3.0.13 on.</b> Earlier games did not record which side a team actually
         played on screen or who sat in which row, so they are left out of those two rather than
-        guessed. Player pools use the player names on the Control Panel at the time of the draft.</p>
+        guessed. Player pools use the player names on <span class="ui">Live</span> at the time of the draft.</p>
       </div>
       <div data-lang="th" hidden>
         <p>เปิดหน้าทีม (จาก <span class="ui">ทีม</span> หรือกดชื่อทีมที่ไหนก็ได้) แล้วเลือกแท็บ
@@ -669,7 +736,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         <p>อัตราคิดจากเกมที่ดราฟต์ครบ ส่วนอัตราชนะนับเฉพาะเกมที่รู้ผลแพ้ชนะ (ปุ่ม <span class="ui">+1</span>
         เป็นตัวบันทึก) <b>สถิติฝั่งและฮีโร่ของผู้เล่นแต่ละคน นับตั้งแต่เวอร์ชัน 3.0.13</b>
         เกมก่อนหน้านั้นไม่ได้บันทึกว่าทีมเล่นฝั่งไหนบนจอจริง หรือใครนั่งแถวไหน จึงไม่ถูกนับในสองส่วนนี้
-        แทนที่จะเดาเอา สถิติผู้เล่นใช้ชื่อผู้เล่นในหน้าคุมงานตอนที่ดราฟต์</p>
+        แทนที่จะเดาเอา สถิติผู้เล่นใช้ชื่อผู้เล่นในหน้า <span class="ui">ไลฟ์</span> ตอนที่ดราฟต์</p>
       </div>
     </div></div>
   </div>
@@ -681,7 +748,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Open a tournament and click <span class="ui">PICK / BAN HISTORY</span> to see every
+        <p>Open a tournament (<span class="ui">Event</span>) and click <span class="ui">Pick / ban history</span> to see every
         draft played in that event, newest first. Each game shows both teams with their five
         picks and four bans, and the team that won the game is in gold.</p>
         <ul>
@@ -689,11 +756,11 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
           <li><b>Find a hero</b> — only games where that hero was picked or banned, with the
           matching tiles outlined so you can see where in the draft it appeared.</li>
         </ul>
-        <p>This is the record of what happened. <span class="ui">ANALYTICS</span> answers the
+        <p>This is the record of what happened. <span class="ui">Stats</span> answers the
         different question of which heroes are picked and banned most across the event.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>เปิดทัวร์นาเมนต์แล้วกด <span class="ui">ประวัติพิค/แบน</span> จะเห็นดราฟต์ทุกเกม
+        <p>เปิดทัวร์นาเมนต์ (<span class="ui">การแข่ง</span>) แล้วกด <span class="ui">ประวัติพิค/แบน</span> จะเห็นดราฟต์ทุกเกม
         ที่เล่นในรายการนั้น เรียงจากใหม่ไปเก่า แต่ละเกมแสดงทั้งสองทีมพร้อมพิคห้าตัวและแบนสี่ตัว
         ทีมที่ชนะเกมนั้นจะเป็นสีทอง</p>
         <ul>
@@ -725,7 +792,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         <p>Two teams level on every measure are marked <code>=</code>, and the playoff will
         refuse to draw. Settle those by your own rules and record the result first — the app
         will not guess which of them goes through.</p>
-        <p class="hint">Add <b>Standings</b> as a Browser source to put the table on stream.</p>
+        <p class="hint">Add the <b>Standings</b> graphic to OBS to put the table on stream.</p>
       </div>
       <div data-lang="th" hidden>
         <p>รูปแบบ <b>พบกันหมด</b> และ <b>แบ่งกลุ่ม</b> หน้าทัวร์นาเมนต์จะมี
@@ -738,7 +805,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         </ol>
         <p>ถ้าสองทีมเท่ากันทุกตัวชี้วัด แถวนั้นจะมี <code>=</code> และโปรแกรมจะไม่ยอมจับสายให้
         ให้ตัดสินด้วยกติกาของรายการเองแล้วกรอกผลก่อน โปรแกรมจะไม่เดาแทนว่าใครควรได้ไปต่อ</p>
-        <p class="hint">เพิ่ม <b>Standings</b> เป็น Browser source เพื่อเอาตารางขึ้นจอได้</p>
+        <p class="hint">เพิ่มกราฟิก <b>Standings</b> ใน OBS เพื่อเอาตารางขึ้นจอได้</p>
       </div>
     </div></div>
   </div>
@@ -750,15 +817,15 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Add <b>Head to head</b> as a Browser source. It follows whatever match is on air,
-        so one URL lasts the whole event.</p>
+        <p>Add the <b>Head to head</b> graphic to OBS. It follows whatever match is on air,
+        so one address lasts the whole event.</p>
         <p>It shows how many series and games the two teams have won against each other, and
         what each side picked and banned in their previous meetings. All of it comes from
         drafts the app already recorded — there is nothing extra to fill in.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>เพิ่ม <b>Head to head</b> เป็น Browser source มันจะตามคู่ที่กำลังออกอากาศเอง
-        ใช้ URL เดียวได้ทั้งงาน</p>
+        <p>เพิ่มกราฟิก <b>Head to head</b> ใน OBS มันจะตามคู่ที่กำลังออกอากาศเอง
+        ใช้ที่อยู่เดียวได้ทั้งงาน</p>
         <p>แสดงว่าสองทีมนี้เคยเจอกันแล้วใครชนะกี่ซีรีส์กี่เกม และแต่ละฝั่งเคยหยิบหรือแบน
         ตัวไหนใส่กันบ้าง ทั้งหมดมาจากดราฟต์ที่โปรแกรมบันทึกไว้อยู่แล้ว ไม่ต้องกรอกอะไรเพิ่ม</p>
       </div>
@@ -772,7 +839,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Add <b>Team picks &amp; bans</b> as a Browser source. It looks exactly like
+        <p>Add the <b>Team picks &amp; bans</b> graphic to OBS. It looks exactly like
         Head to head and follows the match on air the same way, but it counts a wider set
         of games: <b>everything each team has played in this tournament</b>, not only the
         games the two of them played against each other.</p>
@@ -782,7 +849,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         it is not a score.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>เพิ่ม <b>Team picks &amp; bans</b> เป็น Browser source หน้าตาเหมือน Head to head
+        <p>เพิ่มกราฟิก <b>Team picks &amp; bans</b> ใน OBS หน้าตาเหมือน Head to head
         ทุกอย่าง และตามคู่ที่ออกอากาศเหมือนกัน ต่างกันตรงขอบเขตที่นับ: อันนี้นับ
         <b>ทุกเกมที่แต่ละทีมลงเล่นในรายการนี้</b> ไม่ใช่เฉพาะเกมที่สองทีมนี้เจอกันเอง</p>
         <p>เหมาะกับรอบแรก หรือคู่ไหนก็ตามที่ยังไม่เคยเจอกันมาก่อน เพราะ Head to head
@@ -799,39 +866,42 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Six more Browser sources (OBS sources in the title bar): <b>Starting soon</b>,
+        <p>Six more graphics (on <span class="ui">Overlay</span>): <b>Starting soon</b>,
         <b>Be right back</b>, <b>Ending</b>, <b>VS screen</b>, <b>Lower third</b> and <b>Scoreboard</b>.
         All take their teams, scores and colours from the match on air, so teams that swap sides
         after a game swap here too.</p>
-        <p>The <b>Scenes and lower third</b> card at the bottom of the Control Panel drives them.
+        <p>The <b>SCENES AND LOWER THIRD</b> card at the bottom of <span class="ui">Live</span> &rarr;
+        <span class="ui">Control panel</span> (Pro) drives them.
         <b>Lower third:</b> type a name, a role and a handle, press <b>Show</b>, and <b>Hide</b> when
         done. While it is on air the button reads <b>Update</b>, which swaps the text without taking the
         bar down. A bar with all three boxes empty never shows. <b>+ Add another card</b> adds more bars (up to four): each has its own Show/Hide and they stack from the bottom while on air, so two casters can be up together. <b>Countdown:</b> minutes (0.5 is
         30 seconds), an optional label, <b>Start</b>. Starting soon counts down and reads LIVE NOW at
-        zero. <b>Animated background:</b> six styles and twelve colour sets, or <b>Match the app
+        zero; with OBS connected, <span class="ui">Live</span> &rarr; <span class="ui">On air</span> can switch OBS to another
+        screen at zero (<b>When the countdown reaches 0, switch OBS to</b>). <b>Animated background:</b> six styles and twelve colour sets, or <b>Match the app
         colours</b>; <b>New layout</b> rearranges the same style; lower <b>Quality</b> if OBS stutters
         on a slow computer. <b>Scene wording:</b> headlines for the three break scenes; empty boxes use
         the standard wording.</p>
-        <p><b>Colours are per page</b> on these six sources: in each page's editor (OBS source &gt; Interact &gt; Style) the blue, red, accent and text colours belong to that page only. Colours you leave alone follow the app colours; <b>×</b> puts one back, <b>Reset this page's colours</b> puts them all back. Starting soon, Be right back and Ending share one set.</p>
+        <p><b>Colours are per page</b> on these six graphics: in each one's editor (<span class="ui">Overlay</span> &rarr; click it &rarr; <span class="ui">Style</span>) the blue, red, accent and text colours belong to that page only. Colours you leave alone follow the app colours; <b>×</b> puts one back, <b>Reset this page's colours</b> puts them all back. Starting soon, Be right back and Ending share one set.</p>
         <p>Ending shows a WINNER tag for whichever team leads on score, and nothing while the score is
-        level. Each page has its own <b>Edit layout</b> like the other overlays, and Oxanium and
+        level. Each has its own editor (click it on <span class="ui">Overlay</span>) like the other graphics, and Oxanium and
         Rajdhani are in its font lists without installing anything.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>Browser source เพิ่มอีกหก (แถบบน OBS sources): <b>Starting soon</b>, <b>Be right back</b>,
+        <p>กราฟิกเพิ่มอีกหก (ในหน้า <span class="ui">Overlay</span>): <b>Starting soon</b>, <b>Be right back</b>,
         <b>Ending</b>, <b>VS screen</b>, <b>Lower third</b> และ <b>Scoreboard</b>
         ทุกอันดึงทีม คะแนน และสีจากคู่ที่ออกอากาศ ทีมสลับฝั่งหลังจบเกมก็สลับตามด้วย</p>
-        <p>การ์ด <b>ฉากคั่นรายการและแถบชื่อ</b> ท้ายหน้าคุมงานสั่งทั้งหมด
+        <p>การ์ด <b>ฉากคั่นรายการและแถบชื่อ</b> ท้าย <span class="ui">ไลฟ์</span> &rarr; <span class="ui">แผงควบคุม</span> (โหมดโปร) สั่งทั้งหมด
         <b>แถบชื่อ:</b> พิมพ์ชื่อ ตำแหน่ง ชื่อบัญชี กด <b>แสดง</b> แล้วกด <b>ซ่อน</b> เมื่อเสร็จ
         ระหว่างที่ขึ้นอยู่ ปุ่มจะเป็น <b>อัปเดต</b> ซึ่งเปลี่ยนข้อความโดยไม่ต้องเอาแถบลง
         ถ้าทั้งสามช่องว่าง แถบจะไม่ขึ้นเลย <b>+ เพิ่มแถบอีกอัน</b> เพิ่มได้สูงสุดสี่แถบ แต่ละแถบแสดง/ซ่อนแยกกัน และซ้อนจากล่างขึ้นบนตอนขึ้นพร้อมกัน เช่น ผู้บรรยายสองคน <b>นับถอยหลัง:</b> ใส่นาที (0.5 คือ 30 วินาที)
         ข้อความกำกับ (ไม่ใส่ก็ได้) แล้วกด <b>เริ่ม</b> ฉาก Starting soon นับถอยหลังและขึ้น LIVE NOW
-        เมื่อถึงศูนย์ <b>พื้นหลังเคลื่อนไหว:</b> หกสไตล์ สิบสองชุดสี หรือ <b>ตามสีของแอพ</b>
+        เมื่อถึงศูนย์ ถ้าเชื่อม OBS แล้ว <span class="ui">ไลฟ์</span> &rarr; <span class="ui">ออนแอร์</span> สั่งให้ OBS
+        เปลี่ยนจอเมื่อถึงศูนย์ได้ (<b>เมื่อนับถอยหลังถึง 0 ให้ OBS เปลี่ยนไปที่</b>) <b>พื้นหลังเคลื่อนไหว:</b> หกสไตล์ สิบสองชุดสี หรือ <b>ตามสีของแอพ</b>
         <b>สุ่มใหม่</b> จัดวางสไตล์เดิมใหม่ ลด <b>คุณภาพ</b> ถ้า OBS กระตุกบนเครื่องที่ช้า
         <b>ข้อความบนฉาก:</b> หัวเรื่องของสามฉากคั่นรายการ ช่องที่ว่างใช้ข้อความมาตรฐาน</p>
-        <p><b>สีแยกรายหน้า</b> ในหกแหล่งนี้: ในตัวแก้ของแต่ละหน้า (OBS source &gt; Interact &gt; Style) สีน้ำเงิน แดง สีเน้น และตัวอักษรเป็นของหน้านั้นหน้าเดียว สีที่ไม่ได้แตะจะตามสีของแอพ <b>×</b> คืนสีนั้นให้ตามแอพ <b>คืนสีของหน้านี้</b> คืนทั้งหมด Starting soon, Be right back และ Ending ใช้ชุดเดียวกัน</p>
+        <p><b>สีแยกรายหน้า</b> ในหกกราฟิกนี้: ในหน้าแก้ของแต่ละอัน (<span class="ui">Overlay</span> &rarr; คลิกที่กราฟิก &rarr; <span class="ui">สไตล์</span>) สีน้ำเงิน แดง สีเน้น และตัวอักษรเป็นของหน้านั้นหน้าเดียว สีที่ไม่ได้แตะจะตามสีของแอพ <b>×</b> คืนสีนั้นให้ตามแอพ <b>คืนสีของหน้านี้</b> คืนทั้งหมด Starting soon, Be right back และ Ending ใช้ชุดเดียวกัน</p>
         <p>ฉาก Ending ขึ้นป้าย WINNER ให้ทีมที่นำอยู่ และไม่ขึ้นอะไรถ้าคะแนนเท่ากัน
-        ทุกหน้ามี <b>จัดตำแหน่ง</b> ของตัวเองเหมือน overlay อื่น และเลือกฟอนต์ Oxanium กับ Rajdhani
+        ทุกอันมีหน้าแก้ของตัวเอง (คลิกที่กราฟิกในหน้า <span class="ui">Overlay</span>) เหมือนกราฟิกอื่น และเลือกฟอนต์ Oxanium กับ Rajdhani
         ได้เลยโดยไม่ต้องลงในเครื่อง</p>
       </div>
     </div></div>
@@ -844,7 +914,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>Add <b>Team card, blue side</b> and <b>Team card, red side</b> as Browser sources.
+        <p>Add the <b>Team card, blue side</b> and <b>Team card, red side</b> graphics to OBS.
         Each shows one team: its series and game records with win rates, its record on each
         side, its last five series, the heroes it picks most with the win rate for each, the
         heroes opponents ban against it, and each player's favourite heroes.</p>
@@ -853,11 +923,11 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         While a tournament match is on air they count that tournament; otherwise every tournament.</p>
         <p>To pin one team, use <code>?team=&lt;id&gt;</code> instead of <code>?side=</code>, and add
         <code>&amp;tournament=all</code> to count every tournament. Side records and player heroes
-        only count drafts made on version 3.0.13 or later. A team typed in by hand on the Control
-        Panel, rather than picked from the registry, has no card.</p>
+        only count drafts made on version 3.0.13 or later. A team typed in by hand on
+        <span class="ui">Live</span>, rather than picked from the registry, has no card.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>เพิ่ม <b>Team card, blue side</b> และ <b>Team card, red side</b> เป็น Browser source
+        <p>เพิ่มกราฟิก <b>Team card, blue side</b> และ <b>Team card, red side</b> ใน OBS
         แต่ละอันแสดงทีมเดียว: ผลซีรีส์และเกมพร้อมอัตราชนะ ผลตอนเล่นแต่ละฝั่ง ผลซีรีส์ 5 คู่ล่าสุด
         ฮีโร่ที่หยิบบ่อยที่สุดพร้อมอัตราชนะของแต่ละตัว ฮีโร่ที่คู่แข่งแบนใส่
         และฮีโร่ที่ผู้เล่นแต่ละคนใช้บ่อย</p>
@@ -866,7 +936,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         จะนับเฉพาะรายการนั้น ถ้าไม่มีคู่ออกอากาศ จะนับทุกรายการ</p>
         <p>ถ้าจะล็อกไว้ทีมเดียว ให้ใช้ <code>?team=&lt;id&gt;</code> แทน <code>?side=</code>
         และเติม <code>&amp;tournament=all</code> ถ้าจะนับทุกรายการ สถิติฝั่งและฮีโร่ของผู้เล่น
-        นับจากดราฟต์ตั้งแต่เวอร์ชัน 3.0.13 ทีมที่พิมพ์ชื่อเองบนหน้าคุมงานโดยไม่ได้เลือกจากทะเบียนทีม
+        นับจากดราฟต์ตั้งแต่เวอร์ชัน 3.0.13 ทีมที่พิมพ์ชื่อเองบนหน้า <span class="ui">ไลฟ์</span> โดยไม่ได้เลือกจากทะเบียนทีม
         จะไม่มีการ์ด</p>
       </div>
     </div></div>
@@ -883,26 +953,30 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         <p>Everything lives on this computer only. There is no cloud copy, so if the
         machine dies, the teams, brackets and every recorded draft go with it.</p>
         <ol>
-          <li>On the <span class="ui">HOME</span> page, scroll to <b>Backup</b>.</li>
-          <li>Click <span class="ui">SAVE A BACKUP</span>. You get one file with
-          everything in it — teams, logos, brackets, drafts and your background images.</li>
+          <li><span class="ui">Settings</span> &rarr; <span class="ui">General</span> &rarr; <b>BACKUP</b>.</li>
+          <li>Click <span class="ui">Save a backup</span>. You get one file with
+          everything in it — teams, logos, brackets, drafts and imported fonts.</li>
           <li>Keep it somewhere that is not this PC: a USB stick, another drive, a cloud
           folder. A backup on the same machine does not survive the machine.</li>
         </ol>
         <p>To bring it back — on a new PC, or after a reinstall — click
-        <span class="ui">RESTORE…</span> and pick the file. It shows you what is inside
+        <span class="ui">Restore…</span> and pick the file. It shows you what is inside
         and asks before it changes anything. Anything already on the machine is kept:
         records that are already there are skipped, never overwritten.</p>
         <p class="hint">Worth doing after the draw, and again at the end of each event
         day. The file is small.</p>
+        <p><b>Automatic backups</b> (same place): Nuzka also saves a backup by itself about a minute after
+        teams or tournaments change, every 15 minutes, and each time it starts. Pick one in the list and press
+        <span class="ui">Go back</span> to return everything to that moment. What you have now is kept aside,
+        never deleted.</p>
       </div>
       <div data-lang="th" hidden>
         <p>ข้อมูลทั้งหมดอยู่ในเครื่องนี้เครื่องเดียว ไม่มีสำเนาบนคลาวด์
         ถ้าเครื่องพัง ทีม สายการแข่ง และดราฟต์ที่บันทึกไว้ทั้งหมดจะหายไปด้วย</p>
         <ol>
-          <li>ที่หน้า <span class="ui">หน้าแรก</span> เลื่อนลงไปที่ <b>สำรองข้อมูล</b></li>
+          <li><span class="ui">ตั้งค่า</span> &rarr; <span class="ui">ทั่วไป</span> &rarr; <b>สำรองข้อมูล</b></li>
           <li>กด <span class="ui">บันทึกไฟล์สำรอง</span> จะได้ไฟล์เดียวที่มีทุกอย่างอยู่ข้างใน
-          ทั้งทีม โลโก้ สายการแข่ง ดราฟต์ และภาพพื้นหลังที่ทำไว้</li>
+          ทั้งทีม โลโก้ สายการแข่ง ดราฟต์ และฟอนต์ที่นำเข้า</li>
           <li>เก็บไฟล์ไว้ที่อื่นที่ไม่ใช่เครื่องนี้ เช่น แฟลชไดรฟ์ ไดรฟ์อื่น หรือคลาวด์
           ไฟล์สำรองที่อยู่ในเครื่องเดียวกัน จะหายไปพร้อมเครื่อง</li>
         </ol>
@@ -911,55 +985,71 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
         แล้วค่อยถามยืนยัน ของที่มีอยู่ในเครื่องแล้วจะไม่ถูกแตะ
         รายการที่ซ้ำจะถูกข้าม ไม่ใช่เขียนทับ</p>
         <p class="hint">ควรทำหลังจับสาย และทำอีกครั้งตอนจบวันแข่ง ไฟล์เล็กมาก</p>
+        <p><b>สำรองข้อมูลอัตโนมัติ</b> (ที่เดียวกัน): Nuzka สำรองให้เองประมาณหนึ่งนาทีหลังทีมหรือทัวร์นาเมนต์เปลี่ยน
+        ทุก 15 นาที และทุกครั้งที่เปิดโปรแกรม เลือกชุดในรายการแล้วกด <span class="ui">ย้อนกลับ</span>
+        ทุกอย่างจะกลับไปที่จุดนั้น ข้อมูลตอนนี้จะถูกเก็บแยกไว้ ไม่ถูกลบ</p>
       </div>
     </div></div>
   </div>
 
   <div class="section">
     <div class="section-head">
-      <div class="section-title" data-lang="en">Coming from version 2</div>
-      <div class="section-title" data-lang="th" hidden>ย้ายมาจากเวอร์ชัน 2</div>
+      <div class="section-title" data-lang="en">Coming from Nuzka 3 or version 2</div>
+      <div class="section-title" data-lang="th" hidden>ย้ายมาจาก Nuzka 3 หรือเวอร์ชัน 2</div>
     </div>
     <div class="panel"><div class="panel-body guide-body">
       <div data-lang="en">
-        <p>If you used <b>ROV Overlay Tool v2</b>, bring everything across with a backup file.
-        v2 writes the same file this app reads, so nothing has to be typed in again.</p>
-        <ol>
-          <li>In <b>v2</b>, save a backup from its Settings page and keep the <code>.json</code> file.</li>
-          <li>In this app, go to <span class="ui">SETTINGS</span>, scroll to
-          <b>BACKUP AND RESTORE</b>, and press <span class="ui">Restore</span>.</li>
-          <li>Pick that file. It first shows what the file holds — teams, tournaments, matches
-          and recorded drafts — and asks before writing anything.</li>
-        </ol>
-        <p><b>What comes across:</b> teams and their players, tournaments, brackets, every match
-        and every recorded draft.</p>
-        <p><b>What does not:</b> team logos and background images, the board as you left it
-        (current picks and bans, the score), your colours and styles, sound levels and
-        hotkeys. Those are quick to set again and are meant to be per-machine.</p>
-        <ul>
-          <li><b>Restoring twice is safe.</b> Anything already here is kept and duplicates are
-          skipped, so a second restore changes nothing.</li>
-          <li><b>Your v2 is never touched.</b> This app reads the file you saved and nothing else.</li>
-        </ul>
+        <p><b>Nuzka 3</b>: <span class="ui">Settings</span> &rarr; <b>NUZKA 3</b> &rarr;
+        <span class="ui">Bring my events from Nuzka 3</span>. Teams, tournaments, design, themes, fonts, sounds and
+        supporter key come across. Nuzka 3's own files are only read, never changed. <span class="ui">Undo import</span>
+        puts Nuzka 4 back as it was. Nuzka 4's graphics use a new address: <span class="ui">Live</span> offers
+        <span class="ui">Replace them</span> for graphics still on Nuzka 3's.</p>
+        <p><b>Version 2</b>: save a backup in v2, then <span class="ui">Restore…</span> it here
+        (<span class="ui">Settings</span> &rarr; <span class="ui">General</span> &rarr; <b>BACKUP</b>). Teams,
+        tournaments, brackets and recorded drafts come across; logos, colours, sound levels and hotkeys do not.</p>
       </div>
       <div data-lang="th" hidden>
-        <p>ถ้าคุณเคยใช้ <b>ROV Overlay Tool เวอร์ชัน 2</b> ย้ายของมาได้ด้วยไฟล์สำรองข้อมูล
-        เวอร์ชัน 2 บันทึกไฟล์แบบเดียวกับที่แอปนี้อ่านได้ จึงไม่ต้องพิมพ์ใหม่</p>
-        <ol>
-          <li>ที่ <b>เวอร์ชัน 2</b> กดสำรองข้อมูลจากหน้าตั้งค่าของเวอร์ชัน 2 แล้วเก็บไฟล์ <code>.json</code> ไว้</li>
-          <li>ที่แอปนี้ ไปหน้า <span class="ui">ตั้งค่า</span> เลื่อนลงไปที่ <b>สำรองและกู้คืนข้อมูล</b>
-          แล้วกด <span class="ui">กู้คืน</span></li>
-          <li>เลือกไฟล์นั้น โปรแกรมจะแสดงให้ดูก่อนว่าในไฟล์มีอะไร ทีม ทัวร์นาเมนต์ คู่แข่ง
-          และดราฟต์ที่บันทึกไว้ แล้วค่อยถามยืนยันก่อนเขียนอะไรลงเครื่อง</li>
-        </ol>
-        <p><b>ของที่ย้ายมา</b> ทีมและผู้เล่น ทัวร์นาเมนต์ สายการแข่ง คู่แข่งทุกคู่ และดราฟต์ที่บันทึกไว้ทุกชุด</p>
-        <p><b>ของที่ไม่ย้าย</b> โลโก้ทีมและภาพพื้นหลัง กระดานที่ค้างอยู่ (พิคแบนและสกอร์ปัจจุบัน)
-        สีและสไตล์ ระดับเสียง และคีย์ลัด พวกนี้ตั้งใหม่ไม่กี่นาที และตั้งใจให้เป็นของแต่ละเครื่องอยู่แล้ว</p>
+        <p><b>Nuzka 3</b>: <span class="ui">ตั้งค่า</span> &rarr; <b>NUZKA 3</b> &rarr;
+        <span class="ui">ย้ายงานของฉันมาจาก Nuzka 3</span> ย้ายทีม ทัวร์นาเมนต์ ดีไซน์ ธีม ฟอนต์ เสียง
+        และคีย์ผู้สนับสนุนมาให้ ไฟล์ของ Nuzka 3 ถูกอ่านอย่างเดียว ไม่ถูกแก้ ปุ่ม <span class="ui">ยกเลิกการย้าย</span>
+        พา Nuzka 4 กลับไปเหมือนเดิม กราฟิกของ Nuzka 4 ใช้ที่อยู่ใหม่ หน้า <span class="ui">ไลฟ์</span> มีปุ่ม
+        <span class="ui">เปลี่ยนให้</span> สำหรับกราฟิกที่ยังใช้ที่อยู่ของ Nuzka 3</p>
+        <p><b>เวอร์ชัน 2</b>: กดสำรองข้อมูลในเวอร์ชัน 2 แล้วกด <span class="ui">กู้คืน…</span> ที่นี่
+        (<span class="ui">ตั้งค่า</span> &rarr; <span class="ui">ทั่วไป</span> &rarr; <b>สำรองข้อมูล</b>)
+        ทีม ทัวร์นาเมนต์ สายการแข่ง และดราฟต์ที่บันทึกไว้จะย้ายมา ส่วนโลโก้ สี ระดับเสียง และคีย์ลัดไม่ย้าย</p>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title" data-lang="en">Settings and Help</div>
+      <div class="section-title" data-lang="th" hidden>ตั้งค่าและช่วยเหลือ</div>
+    </div>
+    <div class="panel"><div class="panel-body guide-body">
+      <div data-lang="en">
+        <p><span class="ui">Settings</span> has two tabs.</p>
         <ul>
-          <li><b>กู้คืนซ้ำได้ ไม่เสียหาย</b> ของที่มีอยู่แล้วจะไม่ถูกแตะ รายการที่ซ้ำจะถูกข้าม
-          กู้คืนอีกรอบจึงไม่เปลี่ยนอะไร</li>
-          <li><b>ไม่ไปยุ่งกับเวอร์ชัน 2</b> แอปนี้อ่านแค่ไฟล์ที่คุณบันทึกไว้เท่านั้น</li>
+          <li><span class="ui">General</span>: language, <b>Easy or Pro</b>, <b>Text size</b> (100 / 125 / 150 %),
+          supporter key, backups, heroes you added (<span class="ui">Add hero</span>: a new hero shows straight away,
+          no update needed), <span class="ui">Bring my events from Nuzka 3</span>, and updates. Pro also shows which
+          versions to get, the server and its log.</li>
+          <li><span class="ui">Hotkeys</span>: the keys from step 8.</li>
         </ul>
+        <p><span class="ui">Help</span> is this guide, with a search box, <span class="ui">Copy diagnostics</span>
+        (for a message asking for help; nothing is sent anywhere) and <span class="ui">Open in browser</span>.</p>
+      </div>
+      <div data-lang="th" hidden>
+        <p><span class="ui">ตั้งค่า</span> มีสองแท็บ</p>
+        <ul>
+          <li><span class="ui">ทั่วไป</span>: ภาษา <b>ง่ายหรือโปร</b> <b>ขนาดตัวอักษร</b> (100 / 125 / 150 %)
+          คีย์ผู้สนับสนุน สำรองข้อมูล ฮีโร่ที่เพิ่มเอง (<span class="ui">เพิ่มฮีโร่</span>: ฮีโร่ใหม่ขึ้นทันที
+          ไม่ต้องรออัปเดต) <span class="ui">ย้ายงานของฉันมาจาก Nuzka 3</span> และอัปเดต
+          โหมดโปรมีเลือกรับเวอร์ชันแบบไหน รายละเอียดเซิร์ฟเวอร์ และบันทึกของเซิร์ฟเวอร์ด้วย</li>
+          <li><span class="ui">คีย์ลัด</span>: ปุ่มลัดในข้อ 8</li>
+        </ul>
+        <p><span class="ui">ช่วยเหลือ</span> คือคู่มือนี้ มีช่องค้นหา ปุ่ม <span class="ui">คัดลอกข้อมูลวินิจฉัย</span>
+        (ไว้แนบตอนขอความช่วยเหลือ ไม่ถูกส่งไปไหน) และ <span class="ui">เปิดในเบราว์เซอร์</span></p>
       </div>
     </div></div>
   </div>
@@ -973,7 +1063,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       <div class="tablewrap" data-lang="en"><table class="gtable">
         <thead><tr><th>What</th><th>Where</th></tr></thead>
         <tbody>
-          <tr><td>Sounds</td><td><code>%APPDATA%\Nuzka4\sounds</code> (the <b>Open sounds folder</b> button)</td></tr>
+          <tr><td>Sounds</td><td><code>%APPDATA%\Nuzka4\sounds</code> (Sound screen: <span class="ui">Open sounds folder</span>)</td></tr>
           <tr><td>Teams and tournaments</td><td><code>%APPDATA%\Nuzka4\data</code></td></tr>
           <tr><td>Logos and backgrounds</td><td><code>%APPDATA%\Nuzka4\media</code></td></tr>
         </tbody>
@@ -981,7 +1071,7 @@ html[lang="th"] .gtable td,html[lang="th"] .gtable th{line-height:1.8;}
       <div class="tablewrap" data-lang="th" hidden><table class="gtable">
         <thead><tr><th>อะไร</th><th>ที่ไหน</th></tr></thead>
         <tbody>
-          <tr><td>ไฟล์เสียง</td><td><code>%APPDATA%\Nuzka4\sounds</code> (ปุ่ม <b>Open sounds folder</b>)</td></tr>
+          <tr><td>ไฟล์เสียง</td><td><code>%APPDATA%\Nuzka4\sounds</code> (หน้าเสียง: <span class="ui">เปิดโฟลเดอร์เสียง</span>)</td></tr>
           <tr><td>ทีมและทัวร์นาเมนต์</td><td><code>%APPDATA%\Nuzka4\data</code></td></tr>
           <tr><td>โลโก้และภาพพื้นหลัง</td><td><code>%APPDATA%\Nuzka4\media</code></td></tr>
         </tbody>

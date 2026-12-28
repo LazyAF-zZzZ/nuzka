@@ -108,6 +108,43 @@
         <Setter Property="Height" Value="{DynamicResource ButtonHeightSmall}"/>
         <Setter Property="core:Ui.CornerRadius" Value="{DynamicResource ButtonRadiusSmall}"/>
     </Style>
+    <!-- A whole card that is one button (Easy's team and event cards): card look, strong border on hover, the focus
+         ring outside. No lift: the cards sit in long grids, and a moving grid is noise. -->
+    <Style x:Key="TileButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="Background" Value="{StaticResource Surface1Brush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Padding" Value="{DynamicResource CardPadding}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Ring" Style="{StaticResource FocusRing}" CornerRadius="{DynamicResource CardRadius}"><Border Style="{StaticResource FocusGap}" CornerRadius="{DynamicResource CardRadius}"/></Border>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                                CornerRadius="{DynamicResource CardRadius}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Surface2Brush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A text link inside a tile ("See teams"). -->
     <Style x:Key="ShellLinkButton" TargetType="Button" BasedOn="{StaticResource LinkButton}">
         <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>

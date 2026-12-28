@@ -420,6 +420,7 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S2 | Watermark on every overlay via `overlay-size.js`, hidden for supporters (§10) | **done 2026-09-27**, commit after `2a1fa96`. In `overlay-size.js`, starts hidden; `data-watermark` per page (result: `bottom-left`); draft overlays: inside the banner; the app shield sits before the text as one mark (2026-09-28). Placement checked in a browser; **look in OBS not yet confirmed by the user** |
 | S3 | Settings: Supporter section, expiry reminder, Garena/Tencent disclaimer (§10). S1-S3 ship **together** | **done 2026-09-28**, commit after `7bec2f0`. Settings section, reminder toast, disclaimer. Clicked through for real with `scripts/uia.ps1` (new `set-text` action) against a throwaway backend |
 | S4 | Key generator on the maker's PC (secret key outside the repo); sales by hand (§10) | **tool done**; manual PromptPay dropped for the key shop (S5) |
+| D12 | **Restyle and accessibility**: Teams, Event, Tournament, Bracket, Stats and Settings on the theme tokens in Easy and Pro (Easy gets card grids, Stats gets rings and top-hero bars), text size 100/125/150 %, Ctrl+K search in Pro, focus rings and a contrast check, guide text and screenshots of the new app, "Overlay 1080p" renamed "Draft 1080p" ("Restyle and accessibility" at the end) | **built 2026-12-28, UNRELEASED**. Contrast and Ctrl+K checks in `RovOverlay.Desktop.Checks`; snapshots of every screen in both languages and modes, and at 150 %. **The look, keyboard use in a real window and the two tester goals are not yet checked by people** |
 | D11 | **Live screen and OBS**: Live's two tabs (On air with "What viewers see", Control panel with the Easy panel: hero chips, one hero box, Confirm hero, Move and tap-to-swap); obs-websocket connect with a DPAPI-stored password, Add all to OBS, replace port-3000 sources, Fix in OBS for me, OBS is muting it, scene switch at countdown 0, copy-the-links fallback ("Live screen and OBS" at the end) | **built 2026-12-28, UNRELEASED**. 1 new test in `tests/match.test.ts` (607 in all); OBS checks in `RovOverlay.Desktop.Checks` against a fake obs-websocket server; one Bo3 played through the real window on a throwaway backend. **Not yet connected to a real OBS** |
 | D10 | **Sound setup**: the Sound screen (three slots, each Nuzka sound / my file / off; drop or choose a file; which graphic carries `?sfx=1`; OBS checklist; the verdict from the page), replaced files playing without an OBS refresh, the draft graphics reporting from inside OBS, the On air sound line, the Home ring's last step ("Sound setup" at the end) | **built 2026-12-28, UNRELEASED**. 12 tests in `tests/sound-setup.test.ts` (602 in all), 5 checks in `RovOverlay.Desktop.Checks` (sound address); on a throwaway backend a file dropped in a slot played in an open overlay page with no refresh, and the double-sound warning was raised only by active OBS pages; snapshots in both languages and modes. **Not yet heard in real OBS, not yet installed over an older beta** |
 | D9 | **Easy overlay editor**: `&mode=easy` opens one panel (looks, text, colour with its reach, team-logo colours, drop a picture, S/M/L/XL, Show), click selects and never drags, Undo for style and pictures, Start over from a copy taken when the editor opened ("Easy overlay editor" at the end) | **built 2026-12-28, UNRELEASED**. 4 tests in `tests/design-snapshot.test.ts`; driven in a browser on all 14 graphics against a throwaway backend, screenshots in both languages. **Not yet used inside the app's window, nor by a tester** |
@@ -1161,6 +1162,11 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   never bumped that file, so 3.4.0-beta.1 to beta.4 all said 3.3.1 and OBS kept the old overlay code after
   every beta update. `pack.ps1` now runs `npm pkg set version=$Version` in the staged backend; the repo's
   `package.json` and the csproj `<Version>` are only what a dev run reports.
+- **Button corners never rounded** (found 2026-12-28). The button templates read their radius with
+  `{Binding (core:Ui.CornerRadius), RelativeSource={RelativeSource TemplatedParent}}`, which never applied, so every
+  button was square whatever the style said. `{TemplateBinding core:Ui.CornerRadius}` works.
+- **Snapshots run one at a time.** Two `--snapshot` runs started together wait on each other's snapshot mutex and
+  neither finishes; script them in a loop.
 
 ---
 
@@ -2681,3 +2687,58 @@ cannot draw WebView2); the look of both tabs in Easy/Pro and English/Thai on a r
   from "Coming up" instead.
 - The live preview is a WebView2, which always draws on top of WPF: a toast over it is hidden behind it.
 - The name bar switch is OBS-only (the name bar has no on/off of its own in the state).
+
+## Restyle and accessibility (2026-12-28)
+
+The screens that still had the old look (Teams, Event, Tournament, Bracket, Stats, Settings, Team profile, Hotkeys, Help,
+Support) now use the same sizes, corners and colours as the shell, read from `Theme/Easy.xaml` and `Theme/Pro.xaml`. Built
+on branch `p6-restyle-a11y`.
+
+**Desktop**
+- Literal font sizes and page margins replaced by the theme keys (`FontCaption` … `FontFigure`, `PagePadding`,
+  `CardPadding`, `ButtonHeightSmall`, `FieldHeight`, radii). The window's font is now `BodyFont` at `FontBody`; the title bar
+  and status bar keep fixed sizes.
+- Easy: Teams and the Event list are grids of cards (`TileButton` in `Theme/Shell.xaml`, a whole card that is one button);
+  Pro keeps the tables. Select-all on Teams is Pro only. Settings in Easy hides the update channel, the Server section and
+  the log.
+- Stats: two rings (games with a winner, heroes used) and two bar cards (top 5 picked and banned) above the table; each
+  ring has a spoken name for screen readers.
+- One filled coral button per screen: Save a backup on Settings, New team on Teams, New tournament on Event; the others
+  became outline buttons. Play buttons on Tournament and Bracket are outlined icon buttons with a spoken name.
+- Text size 100/125/150 % in Settings (`AppSettings.TextSize`, `--text-size` for snapshots). `UiMode.Apply` multiplies every
+  `Font*` key, `BadgeFont`, `RailLabelSize` and `RailWidth`; the rail scrolls when it no longer fits.
+- Ctrl+K in Pro (`ViewModels/SearchViewModel.cs`, `Services/SearchMatch.cs`): one box over the window that finds screens,
+  teams and tournaments; names that start with the typed text come first. Enter opens, Esc closes, arrows move.
+- Focus: every control shows a 2 px ring in the text colour outside a 2 px gap in the window colour (buttons, segments,
+  tabs, links, check boxes, radio buttons, sliders, list rows); text boxes and lists get a 2 px border.
+- Bug fixed: button corners were always square (see §9).
+- Hints that still named the old screens now say Live, Control panel and Overlay (`Services/Loc.Restyle.cs`, merged last).
+
+**Names:** the OBS source and the web list say **Draft 1080p** / **Draft 1440p** instead of "Overlay 1080p/1440p"
+(`obs-sources.js`, `i18n.js`, `PageViewModels.cs`, `Loc.Sound.cs`, the fake OBS in the checks). Add all matches sources
+by name, so a "Nuzka · Overlay 1080p" source would get a second copy; none exists outside test machines because Add all
+has not been released.
+
+**Guide and site:** `backend/docs/USER_GUIDE.md`, `backend/public/guide.html` and `site/theme.html` describe the new rail
+and screens, the Sound screen and Fix in OBS instead of copying files into the sounds folder and typing `?sfx=1` by hand,
+text size and Ctrl+K. New pictures from a throwaway backend with demo teams: `site/shots/app-control.jpg`,
+`app-bracket.jpg`, `app-stats.jpg`, and the theme steps in `site/shots/theme/` and `backend/public/images/guide/` (the file
+dialog step lost its picture).
+
+**The site part is held (the user, 2026-12-28).** Anything under `site/` that reaches `main` goes live on the landing
+page at once (`.github/workflows/pages.yml`), and the new `site/theme.html` and screenshots describe only Nuzka 4, so
+Nuzka 3 users would lose their import steps. The merge keeps `site/` as it was; the new site pages and pictures stay on
+branch `p6-restyle-a11y` (commit `a027cdd`) and go out with the Nuzka 4 release. The guide inside the app is updated.
+
+**Checked:** `RovOverlay.Desktop.Checks` now parses `Theme/Theme.xaml` and fails if any text pair on any surface is under
+4.5:1, or an input edge, chart colour or green dot is under 3:1 (WCAG AA), and checks the Ctrl+K ranking. Snapshots of
+every screen in English and Thai, Easy and Pro, plus 150 %.
+
+**Not verified (only people can):**
+- The look, judged by the user from the snapshots.
+- Tester goals: a new tester finds the overlay editor in under 30 s and a backup in under 60 s. Needs real people.
+- Ctrl+K and Tab order with a keyboard in the real window (snapshots cannot press keys).
+- The guide inside the app and on the site; Draft 1080p sources in a real OBS.
+
+**Open:** Tournament detail shows more than one coral button while its forms are open (each form's Save). Accepted: they
+belong to separate forms.

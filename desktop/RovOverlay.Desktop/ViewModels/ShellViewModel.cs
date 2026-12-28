@@ -97,11 +97,12 @@ public sealed class ShellViewModel : ObservableObject
         ];
         ObsSources = ObsSourceRow.Create(services);
         OnAirPanel = new OnAirPanelViewModel(services, this);
+        Search = new SearchViewModel(services, this);
         ToggleOnAirCommand = new RelayCommand(() => IsOnAirOpen = !IsOnAirOpen);
         UiMode.Changed += () =>
         {
-            OnPropertyChanged(nameof(IsPro));
-            OnPropertyChanged(nameof(IsEasy));
+            foreach (var name in new[] { nameof(IsPro), nameof(IsEasy), nameof(TextSize), nameof(IsText100), nameof(IsText125), nameof(IsText150) })
+                OnPropertyChanged(name);
         };
 
         RetryCommand = new AsyncRelayCommand(StartAsync);
@@ -163,6 +164,7 @@ public sealed class ShellViewModel : ObservableObject
     public IReadOnlyList<NavItem> NavItems { get; }
     public IReadOnlyList<NavItem> BottomItems { get; }
     public OnAirPanelViewModel OnAirPanel { get; }
+    public SearchViewModel Search { get; }
     public ICommand ToggleOnAirCommand { get; }
 
     // The one app-wide Easy/Pro setting (the switch at the foot of the rail, and Settings). Saved as the operator's
@@ -178,6 +180,22 @@ public sealed class ShellViewModel : ObservableObject
         get => !UiMode.IsPro;
         set => SetMode(value ? UiMode.Easy : UiMode.Pro);
     }
+
+    // Settings' text size: 100, 125 or 150 %. Saved at once, like the mode.
+    public int TextSize
+    {
+        get => UiMode.TextSize;
+        set
+        {
+            if (UiMode.NormaliseTextSize(value) == UiMode.TextSize) return;
+            UiMode.Apply(UiMode.Current, value);
+            _services.Settings.TextSize = UiMode.TextSize;
+            _services.Settings.Save();
+        }
+    }
+    public bool IsText100 { get => TextSize == 100; set { if (value) TextSize = 100; } }
+    public bool IsText125 { get => TextSize == 125; set { if (value) TextSize = 125; } }
+    public bool IsText150 { get => TextSize == 150; set { if (value) TextSize = 150; } }
 
     public void SetMode(string mode)
     {

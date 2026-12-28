@@ -32,12 +32,12 @@
         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
             <Button Command="{Binding UploadLogoCommand}">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="12" Margin="0,0,7,0"/>
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="{DynamicResource FontLabel}" Margin="0,0,7,0"/>
                     <TextBlock Text="{svc:T Team.UploadLogo}"/>
                 </StackPanel>
             </Button>
             <Button Content="{svc:T Team.ClearLogo}" Command="{Binding ClearLogoCommand}" Margin="8,0,0,0"/>
-            <TextBlock Text="{svc:T Team.LogoHint}" Foreground="{StaticResource MutedBrush}" FontSize="11"
+            <TextBlock Text="{svc:T Team.LogoHint}" Foreground="{StaticResource MutedBrush}" FontSize="{DynamicResource FontCaption}"
                        VerticalAlignment="Center" Margin="12,0,0,0"/>
         </StackPanel>
 
