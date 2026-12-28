@@ -15,6 +15,7 @@
     <Compile Include="..\RovOverlay.Desktop\Services\OverlayUrls.cs" Link="OverlayUrls.cs" />
     <Compile Include="..\RovOverlay.Desktop\Services\ObsClient.cs" Link="ObsClient.cs" />
     <Compile Include="..\RovOverlay.Desktop\Services\SearchMatch.cs" Link="SearchMatch.cs" />
+    <Compile Include="..\RovOverlay.Desktop\Services\TestRun.cs" Link="TestRun.cs" />
   </ItemGroup>
 
 </Project>

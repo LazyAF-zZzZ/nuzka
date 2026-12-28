@@ -190,6 +190,15 @@ if (themePath is not null && File.Exists(themePath))
     Pair("OkBrush", "Surface1Brush", 3); // the connected dot
 }
 
+// --- A --port test run keeps its own settings folder, and never blocks the real app ---------------------------
+Check(TestRun.InstanceName(null, false) == "Nuzka4.Desktop", "the real app's mutex name is unchanged");
+Check(TestRun.InstanceName(3920, false) != "Nuzka4.Desktop", "a --port window has its own mutex");
+Check(TestRun.InstanceName(3920, false) != TestRun.InstanceName(3921, false), "... one per port");
+Check(TestRun.InstanceName(3920, true) != TestRun.InstanceName(3920, false), "... apart from a snapshot on that port");
+Check(TestRun.SettingsRoot(3920).StartsWith(Path.GetTempPath()) && !TestRun.SettingsRoot(3920).Contains(
+    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)), "a --port run keeps settings in temp");
+Check(TestRun.SettingsRoot(3920) != TestRun.SettingsRoot(3921), "... one folder per port");
+
 Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;
 

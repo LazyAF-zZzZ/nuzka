@@ -85,8 +85,11 @@ public sealed class AppSettings
         Save();
     }
 
-    public static string Root { get; } = Path.Combine(
+    public static string Root { get; private set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Nuzka4");
+
+    // A --port run: its own throwaway folder (TestRun).
+    public static void UseTestRoot(int port) => Root = TestRun.SettingsRoot(port);
 
     // For the in-app editor (P3): beside the install's "current" folder, which every update replaces.
     public static string WebView2Dir { get; } = Path.Combine(

@@ -5,7 +5,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" SizeToContent="Height" Width="640"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Segoe UI" FontSize="{DynamicResource FontLabel}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource BodyFont}" FontSize="{DynamicResource FontLabel}" Foreground="{StaticResource TextBrush}"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
     <Border Margin="18" Padding="24,20,24,18" CornerRadius="8" BorderThickness="1"
             Background="{StaticResource Surface2Brush}" BorderBrush="{StaticResource BorderStrongBrush}"

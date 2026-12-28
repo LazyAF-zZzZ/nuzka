@@ -19,13 +19,12 @@ public sealed class HeroSlot : ObservableObject
     private bool _isOpen;
     private int _highlight = -1;
 
-    public HeroSlot(ControlViewModel owner, string team, string kind, int index, string label)
+    public HeroSlot(ControlViewModel owner, string team, string kind, int index)
     {
         _owner = owner;
         Team = team;
         Kind = kind;                       // "Pick" or "Ban"
         Index = index;
-        Label = label;
         SlotId = $"{(team == "teamBlue" ? "blue" : "red")}{kind}{index}";
         ClearCommand = new RelayCommand(() =>
         {
@@ -41,7 +40,8 @@ public sealed class HeroSlot : ObservableObject
     public string Team { get; }
     public string Kind { get; }
     public int Index { get; }
-    public string Label { get; }
+    // Worked out each time, so a language switch reaches the hero box's placeholder (RefreshText).
+    public string Label => Loc.F(IsBan ? "Control.BanN" : "Control.PickN", Index + 1);
     public string SlotId { get; }
     public bool IsBan => Kind == "Ban";
     public ICommand ClearCommand { get; }
@@ -112,6 +112,12 @@ public sealed class HeroSlot : ObservableObject
     public string ChipText => Hero is { } hero
         ? (IsPending ? Loc.F("Live.NotConfirmed", hero) : hero)
         : Loc.T(IsActive ? "Live.Picking" : "Live.NotYet");
+
+    public void RefreshText()
+    {
+        OnPropertyChanged(nameof(Label));
+        OnPropertyChanged(nameof(ChipText));
+    }
 
     public bool IsOpen { get => _isOpen; set => Set(ref _isOpen, value); }
 
@@ -241,6 +247,7 @@ public sealed class PlayerSlot : ObservableObject
             if (!Set(ref _name, value ?? "")) return;
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(PositionName));
+            OnPropertyChanged(nameof(MoveName));
             _save.Run(() => _side.Owner.Emit("updatePlayerName", new { team = _side.Key, index = Index, name = Name }));
             _side.FlashSaved();
         }
@@ -270,6 +277,8 @@ public sealed class PlayerSlot : ObservableObject
     // What a screen reader says for the row's lane box ("Position of Player 1").
     public string PositionName => Loc.F("Control.PositionOf", DisplayName);
     public string DisplayName => _name.Length > 0 ? _name : Placeholder;
+    // Easy's Move button, for screen readers: "Move Player 1".
+    public string MoveName => Loc.F("Live.MoveName", DisplayName);
 
     public void Apply(string name, string position, bool editingName, bool editingPosition)
     {
@@ -279,6 +288,7 @@ public sealed class PlayerSlot : ObservableObject
             OnPropertyChanged(nameof(Name));
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(PositionName));
+            OnPropertyChanged(nameof(MoveName));
         }
         if (!editingPosition && position != _position)
         {
@@ -299,6 +309,7 @@ public sealed class PlayerSlot : ObservableObject
         OnPropertyChanged(nameof(SwapLabel));
         OnPropertyChanged(nameof(PositionName));
         OnPropertyChanged(nameof(DisplayName));
+        OnPropertyChanged(nameof(MoveName));
     }
 }
 
@@ -322,9 +333,9 @@ public sealed class SideViewModel : ObservableObject
         IsBlue = key == "teamBlue";
         Players = Enumerable.Range(0, ControlState.PickCount).Select(i => new PlayerSlot(this, i)).ToList();
         Picks = Enumerable.Range(0, ControlState.PickCount)
-            .Select(i => new HeroSlot(owner, key, "Pick", i, Loc.F("Control.PickN", i + 1))).ToList();
+            .Select(i => new HeroSlot(owner, key, "Pick", i)).ToList();
         Bans = Enumerable.Range(0, ControlState.BanCount)
-            .Select(i => new HeroSlot(owner, key, "Ban", i, Loc.F("Control.BanN", i + 1))).ToList();
+            .Select(i => new HeroSlot(owner, key, "Ban", i)).ToList();
         // One row per player: nickname, lane and that player's pick, so the board reads
         // across the way the operator thinks about it.
         Rows = Players.Select((player, i) => new BoardRow(player, Picks[i])).ToList();
@@ -587,6 +598,7 @@ public sealed class SideViewModel : ObservableObject
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(SaveText));
         foreach (var player in Players) player.RefreshText();
+        foreach (var slot in Picks.Concat(Bans)) slot.RefreshText();
     }
 }
 

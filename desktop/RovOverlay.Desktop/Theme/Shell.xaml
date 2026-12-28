@@ -63,6 +63,30 @@
         <Setter Property="FontSize" Value="{DynamicResource FontCaption}"/>
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
     </Style>
+    <!-- The draft clock on Live (On air tab, Easy's Control panel). Under ten seconds it turns red and pulses, as on Pro's
+         Control panel: the operator watches the teams, and movement is what side vision catches. Needs IsUrgent. -->
+    <Style x:Key="ShellTimer" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource HeadingFont}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsUrgent}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource RedBrush}"/>
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard Name="ShellUrgentPulse">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.35" Duration="0:0:0.5"
+                                             AutoReverse="True" RepeatBehavior="Forever"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="ShellUrgentPulse"/>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="ShellFigure" TargetType="TextBlock" BasedOn="{StaticResource ShellText}">
         <Setter Property="FontFamily" Value="{StaticResource HeadingFont}"/>
         <Setter Property="FontWeight" Value="Bold"/>

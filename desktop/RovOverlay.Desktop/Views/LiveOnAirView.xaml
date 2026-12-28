@@ -146,8 +146,7 @@
                     <Border Grid.Column="2" Style="{StaticResource ShellCard}">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource ShellCaption}" Text="{svc:T Live.Draft}" HorizontalAlignment="Center" Foreground="{StaticResource Muted2Brush}"/>
-                            <TextBlock Text="{Binding TimerText}" FontFamily="{StaticResource HeadingFont}" FontSize="56" FontWeight="Bold"
-                                       HorizontalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                            <TextBlock Text="{Binding TimerText}" Style="{StaticResource ShellTimer}" FontSize="56"/>
                             <TextBlock Style="{StaticResource ShellText}" HorizontalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
                                 <Run Text="{Binding DraftLine, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding PhaseIndexText, Mode=OneWay}"/>
                             </TextBlock>

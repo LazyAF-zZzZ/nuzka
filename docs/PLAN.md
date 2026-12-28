@@ -437,6 +437,15 @@ docs/v2/            v2's plan, guide and notes, for reference
 
 ## 8. Open items
 
+- **App audit, waiting on the user** (2026-12-28, beta.3 feedback; see "App audit" at the end). Not changed, because each
+  is a design or behaviour choice: Easy's Control panel squeezes its player rows to nothing (names and lane boxes gone,
+  Change over the score) when the On air panel is opened on Live in a window under about 1600 px; at 1200 px Easy's
+  On air tab cuts "Start draft" and "Next step"; toasts vanish without a fade and the ones below jump; the
+  Tournament page's Match session card grows after the fade as its matches arrive. Also seen: the server's own words stay
+  English in Thai ("Round 1", "Blue Pick 1"); the window buttons, the OBS sources button and the swap icons have no
+  spoken name; Team profile cuts "WEBP" off the logo hint; Pro's Match title box runs under the SIZE group at 1400 px
+  with the On air panel open.
+
 - **Style looks, still to do** (2026-12-28): only the user can judge them in OBS (the browser checks were at 1920x1080
   and 2560x1440 with demo data). The fonts are stand-ins that ship with Windows or with Nuzka (Segoe UI, Oxanium,
   Impact, Georgia, Cascadia Mono / Consolas, Kanit for Thai), not the faces in the mockups, so nothing is downloaded.
@@ -1195,6 +1204,17 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
   button was square whatever the style said. `{TemplateBinding core:Ui.CornerRadius}` works.
 - **Snapshots run one at a time.** Two `--snapshot` runs started together wait on each other's snapshot mutex and
   neither finishes; script them in a loop.
+- **A storyboard paused before its first tick still draws the base value** (found 2026-12-28 in the app audit). The
+  screen fade did `Begin`, `Pause`, `Seek(0)` and resumed later; until the clock's first tick the screen drew at full
+  opacity, so Home and Overlay flashed in whole for one frame, went blank, then faded. Now the page is hidden with
+  plain values (`Opacity = 0`, `Y = 10`) after `Remove`, and the storyboard begins later at Background priority.
+- **Test windows used to share the operator's settings** (fixed 2026-12-28). A `--port` run read and wrote the real
+  `%APPDATA%\Nuzka4\settings.json` and took the `Nuzka4.Desktop` mutex, so it said "already open" beside the user's
+  Nuzka 4. Now it keeps settings in `%TEMP%\Nuzka4-test-<port>` (`TestRun`, `AppSettings.UseTestRoot`), takes
+  `Nuzka4.Test.<port>`, never looks at Nuzka 3's folder, and WebView2 already used `%TEMP%\Nuzka4-WebView2-<port>`.
+  A fresh port shows the licence once. Driving a real window: UI Automation `Select()` on a rail button does not run
+  its Command (a click on the already-open section), posted `WM_LBUTTON*` messages do not click WPF buttons (posted
+  `WM_MOUSEMOVE` does hover), and popups are their own windows, so capture them by their own handle.
 
 ---
 
@@ -2846,3 +2866,31 @@ first. The mockups were a private canvas; the user then said "Build all five".
 - **Fonts**: a font the operator picks still wins (`ov-font-<role>-set`, `bc-font-*`), see §9.
 - Tests: `tests/looks.test.ts` (built-in look count now 3 to 10, every style has a sheet with only prefixed selectors
   and the page knows the same names, sanitising, older saved looks, the API switching styles).
+
+## App audit (2026-12-28, UNRELEASED)
+
+The user, testing 4.0.0-beta.3: "there are still some animation bugs and flow problems; check every page and button".
+Every rail page was opened in real windows (Easy and Pro, Thai and English, demo event and an empty first run, a draft
+running), driven with UI Automation against throwaway backends on ports 3920 and 3921. Branch `app-audit`.
+
+**Fixed**
+- Screen fade: the new screen flashed in at full brightness for one frame, went blank, then faded (Home, Overlay); see
+  §9. Frame captures after the fix start hidden every time.
+- The last ten seconds of a draft turned red and pulsed only on Pro's Control panel. Easy's Control panel and the On air
+  tab now do the same (`ShellTimer` in `Theme/Shell.xaml`).
+- OBS sources list (title bar): in Easy its 17 graphics were taller than the screen, so the last one and both tips under
+  it were cut off. It scrolls now (520 px).
+- OBS password box on Live: Windows drew it white. It has the field style now (`Theme.xaml`).
+- After switching language, the Control panel kept the old words in the hero box ("Ban 2"), the pick chips ("Not yet",
+  "Picking…") and Easy's Move button name. They follow the language now (`HeroSlot.Label`, `RefreshText`).
+- Dialogs used Segoe UI while the window uses Kanit; they use the window's font now. A dialog opened from the keyboard
+  shows the focus ring on its default button (it starts with its owner's `KeyboardCues`).
+- Test windows get their own settings folder and mutex (§9), so a real window can run beside the user's Nuzka 4.
+
+**Checked and fine:** the fade on Back (Esc) and on sub-pages, button hover in and out (90/140 ms), the on-air line
+fading in and out, toasts sliding in, the dialog pop-in, Easy/Pro switching on an open sub-page, the Thai pass, the empty
+first run (licence, server-down screen, Retry, every empty state).
+
+**Not verified:** a real mouse (hover after a dialog closes, the mouse's back button, Ctrl+K and Tab order need a
+person at the keyboard); smoothness at 180 Hz (captures are about 25 ms apart). The open questions are in §8.
+
