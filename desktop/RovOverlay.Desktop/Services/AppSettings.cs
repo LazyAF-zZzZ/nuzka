@@ -22,8 +22,8 @@ public sealed class AppSettings
 
     // "stable" or "beta". Test versions arrive earlier and break more often, so this is
     // opt-in and lives here rather than being guessed from the version number.
-    // shortcut: "beta" by default because every Nuzka 4 build is a beta until 4.0; make it "stable" at 4.0.
-    public string UpdateChannel { get; set; } = "beta";
+    // A beta build's saved "beta" stays: those testers move to stable in Settings (Pro) or with a stable Setup.
+    public string UpdateChannel { get; set; } = "stable";
 
     // The Nuzka 3 import was offered once on the first run (yes or no), so it is not asked again.
     public bool Nuzka3ImportOffered { get; set; }

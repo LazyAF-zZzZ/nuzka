@@ -86,8 +86,8 @@ public sealed class UpdateService : ObservableObject, IDisposable
         try
         {
             var beta = _settings.UpdateChannel == "beta";
-            // shortcut: pre-releases always read, because every Nuzka 4 release is one until 4.0; pass `beta` at 4.0.
-            var source = new GithubSource(RepoUrl, null, true);
+            // Stable reads only full releases; beta also reads pre-releases.
+            var source = new GithubSource(RepoUrl, null, beta);
             var manager = new UpdateManager(source, new UpdateOptions { ExplicitChannel = beta ? BetaChannel : StableChannel });
             return manager.IsInstalled ? manager : null;
         }
