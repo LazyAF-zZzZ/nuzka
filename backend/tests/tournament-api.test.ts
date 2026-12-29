@@ -25,6 +25,15 @@ const { createApp } = require('../server/index') as typeof import('../server/ind
 const { closeDatabase } = require('../server/store/db') as typeof import('../server/store/db');
 const { PAGES } = require('../server/http/pages') as typeof import('../server/http/pages');
 
+// รายการ browser source อยู่ในแอพ (ObsSourceRow.Sources) หน้า Control แบบ HTML ของ v2 ถูกลบไปแล้ว
+const OBS_SOURCES_FILE = path.join(
+  __dirname, '..', '..', '..', 'desktop', 'RovOverlay.Desktop', 'ViewModels', 'PageViewModels.cs'
+);
+function obsSourcePaths(): string[] {
+  const source = fs.readFileSync(OBS_SOURCES_FILE, 'utf8');
+  return [...source.matchAll(/\("[^"]+", "(\/[^"]+)",/g)].map((m) => String(m[1]));
+}
+
 const app = createApp();
 let server: http.Server;
 let base = '';
@@ -264,54 +273,13 @@ test('the guide ships inside the app, in both languages, without needing the net
   assert.ok(!/https?:\/\/(?!127\.0\.0\.1|localhost)/.test(html), 'no external resources');
 });
 
-// แถบเมนูต้องเหมือนกันทุกหน้า ทั้งรายการและลำดับ
-//
-// จุดประสงค์คือปุ่มเดิมอยู่ที่เดิมเสมอ คนคุมงานจะได้กดโดยไม่ต้องอ่าน
-// ของจริงเคยหลุด: หน้า Control ขาดลิงก์ ANALYTICS อยู่พักหนึ่งโดยไม่มีใครสังเกต
-// และตอนถอดพรีเซ็ตออกก็ต้องแก้ทุกหน้าพร้อมกัน ลืมหน้าเดียวก็เหลือลิงก์ตายไว้
-test('every operator page carries the same page nav, in the same order', async () => {
-  const expected = ['/', '/teams', '/analytics', '/control', '/design', '/hotkeys', '/guide'];
-  const pages = [
-    '/', '/teams', '/teams/anything', '/tournament/anything',
-    '/tournament/anything/bracket', '/tournament/anything/drafts', '/analytics', '/control', '/design', '/hotkeys', '/guide'
-  ];
-
-  for (const url of pages) {
-    const html = String((await request('GET', url)).body);
-    const start = html.indexOf('<nav class="topnav"');
-    assert.ok(start > -1, `${url} has a page nav`);
-    const nav = html.slice(start, html.indexOf('</nav>', start));
-    const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepStrictEqual(hrefs, expected, `${url} nav`);
-
-    // ลิงก์ทุกอันต้องแปลได้ ไม่ใช่แค่เรียงถูก
-    //
-    // /guide เคยไม่มี data-i18n สักอันในแถบเมนู หน้านั้นจึงขึ้นเป็นภาษาอังกฤษ
-    // ตลอดไม่ว่าจะเลือกภาษาอะไรไว้ อาการที่คนใช้เห็นคือ "พอเข้าคู่มือ
-    // แถบบนเด้งกลับเป็นอังกฤษ" ซึ่งอ่านเหมือนของเสีย ไม่ใช่เหมือนยังไม่ได้แปล
-    // เทสต์เดิมตรวจแค่ href กับลำดับ จึงมองไม่เห็นช่องนี้เลย
-    const links = [...nav.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
-    assert.strictEqual(links.length, expected.length, `${url} nav link count`);
-    links.forEach((tag) => {
-      assert.ok(
-        /\sdata-i18n(\s|=|>)/.test(tag),
-        `${url}: a nav link is not translatable - ${tag}`
-      );
-    });
-  }
-});
-
 // เส้นแบ่งระหว่าง "หน้าคนคุมงาน" กับ "กราฟิกออกอากาศ" เป็นเรื่องของธีมด้วย
 //
 // หน้าคนคุมงานใช้ธีมกลางร่วมกันหมด ส่วนหน้าที่ออกอากาศมีหน้าตาของตัวเอง
 // ที่ผู้ใช้ตั้งเองจากหน้า Design ถ้าวันหนึ่งมีใครลิงก์ theme.css เข้าไปในหน้า
 // ออกอากาศ การแก้สีในแอปจะไปเปลี่ยนสิ่งที่คนดูเห็นกลางถ่ายทอดสดโดยไม่มีใครตั้งใจ
 test('operator pages share the theme and broadcast pages keep their own look', async () => {
-  const operator = [
-    '/', '/teams', '/teams/anything', '/tournament/anything',
-    '/tournament/anything/bracket', '/tournament/anything/drafts', '/analytics',
-    '/control', '/design', '/hotkeys', '/guide'
-  ];
+  const operator = ['/guide', '/sfx-test'];
   for (const url of operator) {
     const html = String((await request('GET', url)).body);
     assert.ok(html.includes('/css/theme.css'), `${url} links the shared theme`);
@@ -371,66 +339,22 @@ test('the previous-draft board is one page, and the split pages are gone', async
   }
 
   // และมีแถวเดียวในรายการ browser source
-  const sources = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'lib', 'obs-sources.js'), 'utf8'
-  );
-  const rows = [...sources.matchAll(/path: '([^']+)'/g)]
-    .map((m) => String(m[1]))
-    .filter((route) => route.startsWith('/overlay-prev'));
+  const rows = obsSourcePaths().filter((route) => route.startsWith('/overlay-prev'));
   assert.deepStrictEqual(rows, ['/overlay-prev'], 'only the merged board is listed');
 });
 
-// หน้าที่แสดงรายการ browser source ต้องโหลด obs-sources.js ก่อนสคริปต์ของตัวเอง
-//
-// ทั้งสองหน้าเรียก window.RovObsSources ตอนวาดหน้า ลืมแท็กนี้ = หน้าตายทั้งหน้า
-// และตัวโมดูลเองอ่าน window.RovClient ตอนโหลด จึงต้องมาหลัง app-client.js ด้วย
-test('every page that lists OBS sources loads the shared module in the right order', async () => {
-  // หน้า Control ที่เดียว หน้าทัวร์นาเมนต์เคยแสดงรายการนี้ด้วย
-  // ผู้ใช้สั่งเอาออก 2026-09-08 พร้อมกับการลบสองหน้าดราฟต์ที่แยกพิค/แบน
-  const pages = [
-    { url: '/control', script: 'js/control.js' }
+// หน้าคนคุมงานแบบ HTML ของ v2 ถูกลบแล้ว (มีหน้าจอในแอพแทน)
+// คนที่ bookmark ไว้ต้องได้หน้าอธิบาย ไม่ใช่ 404 หรือ JSON error
+test('the retired v2 operator pages answer 410 with a pointer to the app', async () => {
+  const retired = [
+    '/', '/index.html', '/control', '/teams', '/teams/anything', '/analytics', '/design', '/hotkeys',
+    '/tournament/anything', '/tournament/anything/bracket', '/tournament/anything/drafts'
   ];
-
-  for (const page of pages) {
-    const html = String((await request('GET', page.url)).body);
-    const libAt = html.indexOf('/js/lib/obs-sources.js');
-    assert.ok(libAt > -1, `${page.url} loads obs-sources.js`);
-    assert.ok(libAt < html.indexOf(page.script), `${page.url} loads it before its own script`);
-    assert.ok(
-      html.indexOf('lib/app-client.js') < libAt,
-      `${page.url} loads app-client.js first, which obs-sources.js reads at load time`
-    );
+  for (const url of retired) {
+    const res = await request('GET', url);
+    assert.strictEqual(res.status, 410, `${url} answers 410`);
+    assert.ok(String(res.body).includes('Open Nuzka'), `${url} says where the screen went`);
   }
-});
-
-// หน้าที่ลบทัวร์นาเมนต์ได้ต้องโหลด tournament-ui.js ก่อนสคริปต์ของตัวเอง
-// ลืมแท็กนี้ = หน้าตายตั้งแต่บรรทัด destructure โดยไม่มีอะไรบอกว่าเพราะอะไร
-// (กฎเดียวกับ team-ui.js ที่ team-api.test.ts เฝ้าอยู่)
-test('every page that deletes a tournament loads the shared tournament module', async () => {
-  const pages = [
-    { url: '/', script: '/js/home.js' },
-    { url: '/tournament/anything', script: '/js/tournament.js' }
-  ];
-
-  for (const page of pages) {
-    const html = String((await request('GET', page.url)).body);
-    const libAt = html.indexOf('/js/lib/tournament-ui.js');
-    assert.ok(libAt > -1, `${page.url} loads tournament-ui.js`);
-    assert.ok(libAt < html.indexOf(page.script), `${page.url} loads it before ${page.script}`);
-    assert.ok(
-      html.indexOf('/js/lib/app-client.js') < libAt,
-      `${page.url} loads app-client.js first, which tournament-ui.js reads at load time`
-    );
-  }
-});
-
-test('the tournament page is served for any id', async () => {
-  const res = await request('GET', '/tournament/anything');
-  assert.strictEqual(res.status, 200);
-  assert.ok(String(res.body).includes('/js/tournament.js'), 'serves the tournament page');
-  // path ของ asset ต้องเป็นแบบเต็ม ไม่งั้นเบราว์เซอร์หาไม่เจอเพราะ URL ลึกกว่าหน้าอื่น
-  assert.ok(!String(res.body).includes('src="js/'), 'no relative script paths');
-  assert.ok(!String(res.body).includes('href="css/'), 'no relative stylesheet paths');
 });
 
 // ทุก URL ในรายการ browser source ต้องเปิดได้จริง
@@ -442,16 +366,12 @@ test('the tournament page is served for any id', async () => {
 // เดิมมีเทสต์ที่เช็คทีละแถวเฉพาะแถวที่มีคนนึกได้ (กระดานสถิติ ดราฟต์รอบก่อน)
 // แถวที่เพิ่มมาทีหลังจึงไม่เคยถูกตรวจเลย ตัวนี้ดึงรายการมาจากไฟล์เอง
 test('every URL in the OBS source list opens', async () => {
-  const source = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'lib', 'obs-sources.js'), 'utf8'
-  );
-
-  const paths = [...source.matchAll(/path: '([^']+)'/g)].map((m) => String(m[1]));
+  const paths = obsSourcePaths();
   assert.ok(paths.length >= 8, 'the list was read, not silently matched to nothing');
 
   for (const route of paths) {
     assert.ok(
-      Object.prototype.hasOwnProperty.call(PAGES, route),
+      Object.prototype.hasOwnProperty.call(PAGES, route.split('?')[0]),
       `${route} is a real page route`
     );
     const { status } = await request('GET', route);
@@ -461,11 +381,10 @@ test('every URL in the OBS source list opens', async () => {
   // แถวที่มีพารามิเตอร์ประจำตัวต้องเป็นคู่ key=value ไม่ใช่คำลอยๆ
   // เขียนผิดแล้วหน้าปลายทางจะเงียบๆ ใช้ค่าเริ่มต้น ซึ่งดูเหมือนทำงานอยู่
   //
-  // ตอนนี้ไม่มีแถวไหนใช้ query: แล้ว (Most picked / Most banned ถูกเอาออก)
-  // จึงไม่บังคับว่าต้องมีอย่างน้อยหนึ่งแถว ด่านนี้รอไว้เฉยๆ เผื่อมีคนเติมกลับเข้ามา
-  const pairs = [...source.matchAll(/query: \[([^\]]*)\]/g)]
-    .flatMap((m) => String(m[1]).split(',').map((s) => s.trim().replace(/'/g, '')))
-    .filter(Boolean);
+  // ตอนนี้มีแถวที่ใช้ query (?side= ?scene=) ทุกคู่ต้องเป็น key=value
+  const pairs = paths.filter((route) => route.includes('?'))
+    .flatMap((route) => route.split('?')[1].split('&'));
+  assert.ok(pairs.length > 0, 'the query rows were read');
   pairs.forEach((pair) => {
     assert.match(pair, /^[a-z][a-zA-Z0-9]*=[^=&\s]+$/, `${pair} is a key=value pair`);
   });

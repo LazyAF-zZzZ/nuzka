@@ -376,53 +376,15 @@ test('summaries come back for the whole registry in one call', async () => {
   assert.strictEqual(mine.won, 0);
 });
 
-test('the team directory and profile pages are served with absolute asset paths', async () => {
-  const directory = await send('GET', '/teams');
-  assert.strictEqual(directory.status, 200);
-  assert.ok(String(directory.body).includes('/js/teams.js'), 'serves the directory page');
-
-  // /teams/:id ลึกกว่าหน้าอื่นหนึ่งชั้นเหมือน /tournament/:id
-  // path สัมพัทธ์จะไปโผล่ที่ /teams/js/... แล้ว 404 เงียบๆ
-  const profile = await send('GET', '/teams/anything');
-  assert.strictEqual(profile.status, 200);
-  assert.ok(String(profile.body).includes('/js/team.js'), 'serves the profile page');
-  assert.ok(!String(profile.body).includes('src="js/'), 'no relative script paths');
-  assert.ok(!String(profile.body).includes('href="css/'), 'no relative stylesheet paths');
-});
-
-// หน้าที่ใช้ buildPlayerRows ต้องโหลด team-ui.js ก่อนสคริปต์ของตัวเอง
-// ลืมแท็กนี้ = หน้าตายตั้งแต่บรรทัด destructure โดยไม่มีอะไรบอกว่าเพราะอะไร
-test('every page that builds player rows loads the shared team module', async () => {
-  const pages = [
-    { url: '/teams', script: '/js/teams.js' },
-    { url: '/teams/anything', script: '/js/team.js' },
-    { url: '/tournament/anything', script: '/js/tournament.js' },
-    // หน้า match session ใช้ badge() กับ on() จากโมดูลเดียวกัน
-    { url: '/tournament/anything/bracket', script: '/js/bracket.js' }
-  ];
-
-  for (const page of pages) {
-    const html = String((await send('GET', page.url)).body);
-    const libAt = html.indexOf('/js/lib/team-ui.js');
-    assert.ok(libAt > -1, `${page.url} loads team-ui.js`);
-    assert.ok(libAt < html.indexOf(page.script), `${page.url} loads it before ${page.script}`);
-  }
-});
-
 // ---- overlay รายชื่อทีม (Phase 7) ----
 
-test('the team list overlay and the operator team page are different pages', async () => {
+test('the team list overlay does not live at /teams, the retired operator page', async () => {
   const overlay = await send('GET', '/overlay-teams');
-  const operator = await send('GET', '/teams');
-
   assert.strictEqual(overlay.status, 200);
-  assert.strictEqual(operator.status, 200);
-
-  // เคยวางแผนให้ overlay ใช้ /teams (ดู Appendix A ของแผน) แล้ว Phase 6
-  // เอา /teams ไปใช้เป็นหน้าคนคุมงานก่อน ถ้าชนกันเมื่อไหร่หน้าหนึ่งจะหายไปเงียบๆ
   assert.ok(String(overlay.body).includes('/js/overlay-teams.js'), 'the overlay serves its own script');
-  assert.ok(String(operator.body).includes('/js/teams.js'), 'the operator page is untouched');
-  assert.ok(!String(overlay.body).includes('/js/teams.js'), 'the two pages do not share a script');
+
+  // /teams เป็นหน้าคนคุมงานของ v2 ที่ลบไปแล้ว ตอบ 410 พร้อมคำอธิบาย
+  assert.strictEqual((await send('GET', '/teams')).status, 410);
 });
 
 test('the team list overlay is a view-only page: no control token machinery', async () => {

@@ -54,10 +54,11 @@ Dependencies point one way, downward. Anything in `domain/` must stay pure and t
 without starting a server — that is what makes the test suite cheap to extend.
 
 Browser pages are classic scripts (no bundler, no modules). Shared client code follows the
-IIFE-plus-global pattern: `public/js/lib/app-client.js` exports `window.RovClient`,
-`public/js/lib/team-ui.js` exports `window.RovTeamUI`, `public/js/hotkey-utils.js` exports
-`window.HotkeyUtils`. New control pages load `socket.io.js`, then `app-client.js`, then their
-own script.
+IIFE-plus-global pattern (`public/js/lib/i18n.js`, `hero-art.js`, `overlay-common.js`). v2's HTML
+operator pages (`/`, `/control`, `/teams`, `/tournament/:id`, `/design`, `/hotkeys`, …) and the
+client libraries only they used (`app-client.js`, `team-ui.js`, `tournament-ui.js`,
+`obs-sources.js`, `hotkey-utils.js`) were deleted in Nuzka 4; their routes answer 410 with a
+pointer to the app (`server/http/pages.ts`).
 
 **A quick match outside any tournament is built from the team registry, not from saved
 copies.** Presets were removed on 2026-08-28 — the registry holds team names, rosters and
@@ -82,13 +83,6 @@ viewers see mid-match. Do not maintain that list by hand when writing a check: t
 `tournament-api.test.ts` derives it from `PAGES` by prefix, precisely because a hand-written
 list stopped covering the pages added after it.
 
-**Any page that can delete a tournament loads `tournament-ui.js` before its own script.**
-Same rule and same failure as `team-ui.js`: the page destructures `window.RovTournamentUI`
-on its first line and dies blank without it. It holds `confirmAndDelete`, the one copy of
-the wording that warns what a delete destroys — the home list and `/tournament/:id` must not
-grow separate versions of that warning. It reads `window.RovClient` at load time, so it
-loads after `app-client.js`. A test in `tournament-api.test.ts` asserts both.
-
 **Deleting a tournament is a hard delete and `PRAGMA foreign_keys = ON` is what makes it
 one.** The bracket, its games and their draft slots disappear through the `ON DELETE CASCADE`
 chain in `migrations.ts`, not through any code in `remove()`. Without that pragma the delete
@@ -108,14 +102,6 @@ game with a draft on it is one somebody played and renaming its sides falsifies 
 The rows it creates are empty and `draft_locked = 0`; analytics counts only
 `draft_locked = 1`, so they move no statistic.
 
-**Esc goes back a page, and `app-client.js` owns that binding.** Its `window`
-keydown listener runs after everything else on the page, so a page that needs Esc for
-its own thing must call `preventDefault()` or `stopPropagation()` — both confirm
-boxes do. It reads `event.target` rather than `document.activeElement` to skip typing
-fields, because a field can blur itself on Esc before the shared listener runs. Pages
-with a parent mark their back link `data-esc-back`; it is the fallback when there is
-no in-app history to return to.
-
 **System-wide hotkeys are the Electron main process's job, and (in v2) they were off until asked
 for.** In v3 the desktop app registers them, and since 3.1.0 they are **on by default** and shown
 simply as "Hotkeys" (user's request, see `../docs/PLAN.md`). `state.globalHotkeys` holds `{ enabled, bindings }` and rides `CARRIED_OVER_KEYS`;
@@ -130,12 +116,6 @@ the main process reports what it actually got to `POST /api/global-hotkeys/regis
 reads as a broken feature. And **it polls rather than subscribing**, because the main process
 has no socket and cannot `require` the server either: the app also attaches to a server
 someone else started, where there is nothing in-process to require.
-
-**Any page that renders a team roster loads `team-ui.js` before its own script.** It holds
-`buildPlayerRows`, `logoImage`, `sendLogo` and the defensive `on()` binder. Forget the tag and
-the page dies at its first line, where it destructures `window.RovTeamUI` — blank page, no
-handlers, and an error pointing at code that reads fine. A test in `team-api.test.ts` asserts
-both the presence and the ordering for every page that needs it.
 
 ## Rules that are not obvious
 
@@ -318,19 +298,12 @@ Both languages sit in the HTML at once and the toggle only flips `hidden`, so th
 reads if its script fails. `docs/USER_GUIDE.md` holds the same content for reading on GitHub;
 change one and change the other.
 
-**The OBS source list lives in `public/js/lib/obs-sources.js`, and the overlay URLs it
-hands out already carry `?sfx=1`.** The Control Panel is the only page that renders it —
-`/tournament/:id` did too until 2026-09-08, when the user asked for it to be removed there.
-That is why it no longer produces tournament-scoped URLs: the tournament page was what passed
-`{ tournamentId }`, which is what appended `?tournament=<id>` to Standings, Team list and
-Stats board. The Control Panel deliberately passes no id, so those three fall back to the
-match on air. A page that shows the list loads the
-module after `app-client.js` and before its own script, and a test asserts that. Sound is
+**The OBS source list lives in the desktop app** (`ObsSourceRow.Sources` in
+`desktop/RovOverlay.Desktop/ViewModels/PageViewModels.cs`; v2's `obs-sources.js` is gone), and
+the URLs it hands out carry `?sfx=1` only on the graphic picked on the Sound screen (`OverlayUrls`). Sound is
 opt-in per URL, and the copyable URL is where it opts in — leaving the operator to remember
-`?sfx=1` makes the failure mode silence, which is indistinguishable from a bug. Copying
-defends against two real machine faults: `navigator.clipboard.writeText` can hang forever
-without settling, so it is raced against a 600 ms timeout and falls back to `execCommand`,
-and clicking the URL text selects it so `Ctrl+C` still works when both fail.
+`?sfx=1` makes the failure mode silence, which is indistinguishable from a bug.
+`tournament-api.test.ts` reads that list and asserts every path is a served page.
 
 **Read URL parameters with a null check, never bare `Number()`.** `params.get('vol')`
 returns `null` when absent and `Number(null)` is `0`, which passes a `0..1` range check — the

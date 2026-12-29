@@ -1,17 +1,18 @@
-// ค่า default ของธีม overlay ถูกเขียนไว้สามที่
+// ค่า default ของธีม overlay ถูกเขียนไว้สองที่
 //
 //   server/domain/settings.ts   THEME_DEFAULTS  - ค่าที่เซิร์ฟเวอร์ยัดให้ state
 //   public/css/overlay.css      :root           - ค่าที่ใช้ก่อน overlay.js จะเขียนทับ
-//   public/js/design.js         THEME_DEFAULTS  - ค่าที่ปุ่ม Reset บนหน้า Design พากลับไป
 //
 // ทั้งสองไฟล์มีคอมเมนต์เตือนไว้แล้วว่า "ต้องตรงกันเป๊ะๆ ไม่งั้นกด Reset แล้ว
 // หน้าตาเปลี่ยน" แต่ไม่มีอะไรบังคับ และมันเพิ่งเพี้ยนมาแล้วจริงตอน 2026-09-09
-// ระหว่างขยายขนาดชื่อผู้เล่น: CSS ถูกแก้เป็น 22 ส่วนอีกสองที่ยังเป็น 18
+// ระหว่างขยายขนาดชื่อผู้เล่น: CSS ถูกแก้เป็น 22 ส่วนที่อื่นยังเป็น 18
 // อาการคือหน้าเว็บดูปกติ (overlay.js เขียนค่าจาก state ทับอยู่แล้ว) แต่ผู้ใช้
 // ที่ติดตั้งใหม่หรือกด Reset จะได้คนละขนาดกับที่ CSS เขียนไว้
 //
-// เทสต์นี้อ่านของจริงจากทั้งสามไฟล์มาเทียบกัน ไม่ได้เขียนค่าคาดหวังทิ้งไว้เอง
-// เพราะถ้าเขียนไว้ ก็จะกลายเป็นสำเนาที่สี่ที่ต้องคอยตามแก้
+// (สำเนาที่สามใน design.js ของหน้า Design แบบ HTML ของ v2 ถูกลบไปพร้อมหน้านั้นแล้ว)
+//
+// เทสต์นี้อ่านของจริงจากทั้งสองไฟล์มาเทียบกัน ไม่ได้เขียนค่าคาดหวังทิ้งไว้เอง
+// เพราะถ้าเขียนไว้ ก็จะกลายเป็นอีกสำเนาที่ต้องคอยตามแก้
 
 import test from 'node:test';
 import assert from 'node:assert';
@@ -39,18 +40,6 @@ function cssRootValues(): Record<string, string> {
   const root = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')));
   const out: Record<string, string> = {};
   for (const m of root.matchAll(/(--[a-z-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
-  return out;
-}
-
-// อ่าน THEME_DEFAULTS ของ design.js โดยไม่ต้อง import (เป็น classic script)
-function designDefaults(): Record<string, string> {
-  const js = read('public/js/design.js');
-  const start = js.indexOf('const THEME_DEFAULTS');
-  const block = js.slice(start, js.indexOf('};', start));
-  const out: Record<string, string> = {};
-  for (const m of block.matchAll(/(\w+):\s*('#[0-9a-fA-F]{6}'|"#[0-9a-fA-F]{6}"|\d+)/g)) {
-    out[m[1]] = m[2].replace(/['"]/g, '');
-  }
   return out;
 }
 
@@ -82,19 +71,6 @@ test('THEME_DEFAULTS matches :root in overlay.css exactly', () => {
       declared.toLowerCase(),
       expected.toLowerCase(),
       `${key}: overlay.css says ${declared}, THEME_DEFAULTS says ${expected} - a fresh install and a Reset would not look the same`
-    );
-  });
-});
-
-test('the Design page resets to the same values the server defaults to', () => {
-  const design = designDefaults();
-
-  Object.entries(THEME_DEFAULTS).forEach(([key, value]) => {
-    assert.ok(key in design, `design.js has no default for ${key}, so Reset would leave it alone`);
-    assert.strictEqual(
-      design[key].toLowerCase(),
-      String(value).toLowerCase(),
-      `${key}: design.js resets to ${design[key]}, the server defaults to ${value}`
     );
   });
 });
