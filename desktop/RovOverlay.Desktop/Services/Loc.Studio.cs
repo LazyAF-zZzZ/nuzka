@@ -45,6 +45,11 @@ public sealed partial class Loc
         ["Look.riso"] = "Riso Zine",
         ["Look.lacquer"] = "Lacquer & Gold",
         ["Look.hud"] = "Tactical HUD",
+        ["Look.swiss"] = "Swiss Block",
+        ["Look.ink"] = "Ink & Brush",
+        ["Look.pixel"] = "Pixel Quest",
+        ["Look.chrome"] = "Chrome Y2K",
+        ["Look.comic"] = "Comic Panel",
     };
 
     private static readonly Dictionary<string, string> StudioTh = new()
@@ -88,5 +93,10 @@ public sealed partial class Loc
         ["Look.riso"] = "โปสเตอร์ริโซ",
         ["Look.lacquer"] = "ลงรักปิดทอง",
         ["Look.hud"] = "หน้าจอยุทธวิธี",
+        ["Look.swiss"] = "บล็อกสีสวิส",
+        ["Look.ink"] = "หมึกและพู่กัน",
+        ["Look.pixel"] = "เกมพิกเซล",
+        ["Look.chrome"] = "โครม Y2K",
+        ["Look.comic"] = "การ์ตูนช่อง",
     };
 }

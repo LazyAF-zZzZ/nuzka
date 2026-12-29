@@ -22,9 +22,10 @@ const { closeDatabase } = require('../server/store/db') as typeof import('../ser
 type Looks = { builtIn: { id: string; name: string; swatches: string[] }[]; saved: { id: string; name: string; swatches: string[] }[];
   current: string; swatches: string[] };
 
-test('three to ten built-in looks, each setting every shared colour as #rrggbb', () => {
-  // the app lays the tiles out in a wrapping row, so ten still fit; more turns the picker into a wall
-  assert.ok(look.BUILT_IN_LOOKS.length >= 3 && look.BUILT_IN_LOOKS.length <= 10);
+test('three to fifteen built-in looks, each setting every shared colour as #rrggbb', () => {
+  // the app lays the tiles out in a wrapping row: fifteen (ten style looks, the user's ask of 2026-12-29) take three
+  // rows of the Overlay page; more turns the picker into a wall
+  assert.ok(look.BUILT_IN_LOOKS.length >= 3 && look.BUILT_IN_LOOKS.length <= 15);
   assert.strictEqual(new Set(look.BUILT_IN_LOOKS.map((l) => l.id)).size, look.BUILT_IN_LOOKS.length, 'ids are unique');
   look.BUILT_IN_LOOKS.forEach((l) => {
     settings.THEME_COLOR_KEYS.forEach((key) => assert.match(l.look.theme[key] || '', /^#[0-9a-f]{6}$/, `${l.id}.${key}`));
