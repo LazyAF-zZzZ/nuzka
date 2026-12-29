@@ -36,12 +36,7 @@ const STYLE_STARTING = {
     arcade: ['STARTING SOON', 'เริ่มเร็วๆ นี้'],
     riso: ['SOON', 'เริ่มเร็วๆ นี้ · Starting soon'],
     lacquer: ['เริ่มในอีกไม่ช้า', 'The broadcast begins shortly'],
-    hud: ['เริ่มเร็วๆ นี้', 'STARTING SOON'],
-    swiss: ['STARTING SOON', 'เริ่มเร็วๆ นี้'],
-    ink: ['เริ่มเร็วๆ นี้', 'Starting soon'],
-    pixel: ['STARTING SOON', 'เริ่มเร็วๆ นี้'],
-    chrome: ['Starting Soon', 'เริ่มเร็วๆ นี้ ✦'],
-    comic: ['STARTING SOON!', 'เริ่มเร็วๆ นี้!']
+    hud: ['เริ่มเร็วๆ นี้', 'STARTING SOON']
 };
 
 function texts(state) {
