@@ -172,6 +172,9 @@ export interface BackupData {
   // Older files have state: null and no layoutImages; both stay optional.
   layoutImages?: Record<string, BackupImage>;
   layoutImagesLeftOut?: number;
+  // Logos and backgrounds left out so the file stays under MAX_FILE_BYTES (store/backup.ts fitPictures).
+  logosLeftOut?: number;
+  skinsLeftOut?: number;
   state: unknown;
 }
 
@@ -489,6 +492,8 @@ export function readBackup(raw: unknown, kind: BackupKind = 'full'): ReadResult 
         draftThemesLeftOut: clampNumber(data.draftThemesLeftOut ?? 0, 0, 1000),
         layoutImages: readImageMap(data.layoutImages, isLayoutImageName, SKIN_MAX_BYTES),
         layoutImagesLeftOut: clampNumber(data.layoutImagesLeftOut ?? 0, 0, 1000),
+        logosLeftOut: clampNumber(data.logosLeftOut ?? 0, 0, MAX_TEAMS_IN_FILE),
+        skinsLeftOut: clampNumber(data.skinsLeftOut ?? 0, 0, 1000),
         // Only ever applied through sanitizeState (services/data-safety.ts).
         state: data.state && typeof data.state === 'object' && !Array.isArray(data.state) ? data.state : null
       }
@@ -509,6 +514,8 @@ export interface BackupSummary {
   fontsLeftOut: number;
   draftThemes: number;
   draftThemesLeftOut: number;
+  logosLeftOut: number;
+  skinsLeftOut: number;
   exportedAt: string;
   app: string;
 }
@@ -526,6 +533,8 @@ export function summarise(file: BackupFile): BackupSummary {
     fontsLeftOut: file.data.fontsLeftOut || 0,
     draftThemes: Object.keys(file.data.draftThemes || {}).length,
     draftThemesLeftOut: file.data.draftThemesLeftOut || 0,
+    logosLeftOut: file.data.logosLeftOut || 0,
+    skinsLeftOut: file.data.skinsLeftOut || 0,
     exportedAt: file.exportedAt,
     app: file.app
   };

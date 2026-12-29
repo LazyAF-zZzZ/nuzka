@@ -61,7 +61,7 @@ export function backupRoutes(): Router {
   // that only ever adds back what is missing. The file is read on the server, so a backup
   // full of logos never has to travel through the app.
   router.get('/api/backup/auto', requireControl, (_req, res) => {
-    res.json({ folder: backupDir(), backups: listBackups().map(({ fingerprint: _f, ...rest }) => rest) });
+    res.json({ folder: backupDir(), backups: listBackups().map(({ fingerprint: _f, shared: _s, ...rest }) => rest) });
   });
 
   router.post('/api/backup/auto/:name/restore', requireControl, (req, res) => {

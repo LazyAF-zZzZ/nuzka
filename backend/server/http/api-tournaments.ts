@@ -14,6 +14,7 @@ import { requireControl } from './auth';
 import { goLive, clearLive, describeLive, notifyAnalytics, finishGame, readyMatches, undoGame, liveTeamsOnScreen } from '../services/live-match';
 import { toHeroStats, summarise, rankHeroes, isRankMode } from '../domain/analytics';
 import { notifyData } from '../services/sync';
+import { takeBackup } from '../services/auto-backup';
 import { recordSeriesResult } from '../services/series';
 import { promoteFromGroups } from '../domain/standings';
 import { clampNumber } from '../lib/sanitize';
@@ -104,6 +105,7 @@ export function tournamentRoutes(): Router {
   // FK คลาย match_id เป็น NULL ให้อยู่แล้ว แต่ไม่มีใครส่งสัญญาณบอกหน้าอื่น
   // หน้าที่เปิดค้างไว้จะยังโชว์ว่าแมตช์ที่ลบไปแล้วอยู่บนจอ
   router.delete('/api/tournaments/:id', requireControl, (req, res) => {
+    takeBackup('before-delete');
     const wasLive = describeLive().tournamentId === req.params.id;
 
     const result = getStores().tournaments.remove(req.params.id);
@@ -153,6 +155,7 @@ export function tournamentRoutes(): Router {
 
   router.delete('/api/tournaments/:id/teams/:teamId', requireControl, (req, res) => {
     const { tournaments } = getStores();
+    takeBackup('before-delete');
     const result = tournaments.removeTeam(req.params.id, req.params.teamId);
     if (result.error !== undefined) {
       res.status(404).json({ error: result.error });
@@ -182,6 +185,7 @@ export function tournamentRoutes(): Router {
   // หน้าเว็บต้องถามยืนยันก่อนเรียก
   router.post('/api/tournaments/:id/matches', requireControl, (req, res) => {
     const body = (req.body || {}) as { randomise?: unknown };
+    takeBackup('before-delete');
     const result = getStores().matches.generate(req.params.id, {
       randomise: body.randomise === true
     });
@@ -230,6 +234,7 @@ export function tournamentRoutes(): Router {
       res.status(404).json({ error: 'Tournament not found' });
       return;
     }
+    takeBackup('before-delete');
 
     // อ่านค่าที่ส่งมาไม่ได้ ให้ตกไปที่ค่าที่คนใช้กันจริง ไม่ใช่ค่าต่ำสุด
     //
@@ -262,6 +267,7 @@ export function tournamentRoutes(): Router {
       res.status(404).json({ error: 'Tournament not found' });
       return;
     }
+    takeBackup('before-delete');
     matches.clear(req.params.id);
     notifyData({ topic: 'matches', tournamentId: req.params.id });
     res.json({ ok: true, matches: [] });

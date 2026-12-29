@@ -21,7 +21,7 @@ import type {
   BackupFile, BackupData, BackupImage, BackupTeam, BackupTournament, BackupMatch, BackupGame
 } from '../domain/backup';
 import {
-  BACKUP_FORMAT, BACKUP_VERSION, MAX_FONT_BYTES_IN_FILE, MAX_THEME_BYTES_IN_FILE, MAX_LAYOUT_IMAGE_BYTES_IN_FILE, isLayoutImageName
+  BACKUP_FORMAT, BACKUP_VERSION, MAX_FILE_BYTES, MAX_FONT_BYTES_IN_FILE, MAX_THEME_BYTES_IN_FILE, MAX_LAYOUT_IMAGE_BYTES_IN_FILE, isLayoutImageName
 } from '../domain/backup';
 import { fontExtOf } from '../domain/font-files';
 import { readDraftTheme, storable } from '../domain/draft-theme';
@@ -50,7 +50,9 @@ export interface RestoreReport {
 
 export interface BackupStore {
   // design: the overlay design to carry (designOf(getState())); its layout pictures go with it.
-  exportAll(appVersion: string, design?: Record<string, unknown> | null): BackupFile;
+  // maxBytes: logos and backgrounds past this are left out (Infinity for automatic backups, which
+  // keep pictures beside the file and are never sent over HTTP).
+  exportAll(appVersion: string, design?: Record<string, unknown> | null, maxBytes?: number): BackupFile;
   // One tournament, its teams (roster and anyone in its matches), their logos, its matches and
   // games (B3). No backgrounds, fonts, themes or design: those are the PC's, not the event's.
   exportTournament(id: string, appVersion: string): BackupFile | null;
@@ -94,6 +96,33 @@ function findImage(dir: string, base: string): BackupImage | null {
 }
 
 interface Row { [key: string]: unknown }
+
+// The envelope (format, version, app, exportedAt) and the restore request around the file ({"file":...}).
+const ENVELOPE_BYTES = 4096;
+
+// Logos and backgrounds have no total cap of their own, so a big event's backup could pass MAX_FILE_BYTES,
+// and restore then refused it (HTTP 413). Leave out those past what still fits, logos first, and count
+// them the way fonts are counted, so the restore preview can say so.
+export function fitPictures(data: BackupData, maxBytes: number): BackupData {
+  if (!Number.isFinite(maxBytes)) return data;
+  const fitted: BackupData = { ...data, logos: {}, skins: {} };
+  let used = Buffer.byteLength(JSON.stringify(fitted)) + ENVELOPE_BYTES;
+  const fit = (from: Record<string, BackupImage>, to: Record<string, BackupImage>): number => {
+    let leftOut = 0;
+    Object.entries(from).forEach(([key, image]) => {
+      const cost = image.bytes.length + key.length + 64;   // "key":{"ext":"png","bytes":"..."},
+      if (used + cost > maxBytes) { leftOut += 1; return; }
+      used += cost;
+      to[key] = image;
+    });
+    return leftOut;
+  };
+  const logosLeftOut = fit(data.logos, fitted.logos);
+  const skinsLeftOut = fit(data.skins, fitted.skins);
+  if (logosLeftOut) fitted.logosLeftOut = logosLeftOut;
+  if (skinsLeftOut) fitted.skinsLeftOut = skinsLeftOut;
+  return fitted;
+}
 
 export function createBackupStore(db: DatabaseSync): BackupStore {
   const all = (sql: string): Row[] => db.prepare(sql).all() as unknown as Row[];
@@ -376,14 +405,14 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
   }
 
   const store: BackupStore = {
-    exportAll(appVersion, design = null) {
+    exportAll(appVersion, design = null, maxBytes = MAX_FILE_BYTES) {
       return {
         format: BACKUP_FORMAT,
         version: BACKUP_VERSION,
         kind: 'full',
         app: appVersion,
         exportedAt: new Date().toISOString(),
-        data: collect(design)
+        data: fitPictures(collect(design), maxBytes)
       };
     },
 
@@ -403,7 +432,7 @@ export function createBackupStore(db: DatabaseSync): BackupStore {
         kind: 'tournament',
         app: appVersion,
         exportedAt: new Date().toISOString(),
-        data: { teams: all.teams.filter((t) => teamIds.has(t.id)), tournaments: [tournament], matches, games, logos, skins: {}, state: null }
+        data: fitPictures({ teams: all.teams.filter((t) => teamIds.has(t.id)), tournaments: [tournament], matches, games, logos, skins: {}, state: null }, MAX_FILE_BYTES)
       };
     },
 
