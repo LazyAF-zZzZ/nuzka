@@ -52,6 +52,7 @@ const MODES = {
 let settleTimer = null;
 let refreshTimer = null;
 let countdowns = [];
+let lastSignature = null;
 
 const stagger = window.RovOverlay.intParam(params, 'stagger', DEFAULT_STAGGER, 0, 1000);
 const topCount = window.RovOverlay.intParam(params, 'top', DEFAULT_TOP, 1, 20);
@@ -301,6 +302,18 @@ function columnsFor(count) {
 }
 
 function render(tournament, summary, heroes) {
+    const games = summary ? summary.games : 0;
+    // ข้อความก่อนเช็คลายเซ็น: โหลดพลาดรอบก่อนแล้วรอบนี้ได้ข้อมูลชุดเดิม ข้อความว่าโหลดไม่ได้ต้องหายไปด้วย
+    if (games === 0) window.RovOverlay.note('No completed drafts in this tournament yet.');
+    else if (heroes.length === 0) window.RovOverlay.note('Nothing to rank in this mode yet.');
+    else window.RovOverlay.note('');
+
+    // วาดใหม่เฉพาะตอนข้อมูลเปลี่ยนจริง (เหมือน overlay-matchup.js): ?refresh= เคยล้างกระดานแล้วแถบลงไป 0% และโตขึ้นใหม่
+    // ทุกรอบที่ดึง ทั้งที่ไม่มีอะไรเปลี่ยน
+    const signature = JSON.stringify([tournament.name, summary, heroes]);
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+
     const board = document.getElementById('board');
     const stage = document.getElementById('stage');
 
@@ -317,7 +330,6 @@ function render(tournament, summary, heroes) {
     document.title = (tournament.name || 'Analytics') + ' - ROV Analytics';
 
     // จำนวนเกมต้องอยู่บนจอเสมอ เปอร์เซ็นต์ที่ไม่บอกว่าหารด้วยอะไรอ่านผิดได้ทุกทาง
-    const games = summary ? summary.games : 0;
     const meta = games === 1 ? '1 game' : games + ' games';
     // presence คือคำที่คนดูไม่คุ้น บอกไว้ในบรรทัดเดียวกันว่าหมายถึงอะไร (รีวิว 2026-09-30)
     document.getElementById('meta').textContent = mode === 'win' && summary
@@ -331,10 +343,6 @@ function render(tournament, summary, heroes) {
 
     const peak = heroes.reduce((max, stat) => Math.max(max, leadRate(stat)), 0);
     heroes.forEach((stat, index) => board.appendChild(row(stat, index, peak, step)));
-
-    if (games === 0) window.RovOverlay.note('No completed drafts in this tournament yet.');
-    else if (heroes.length === 0) window.RovOverlay.note('Nothing to rank in this mode yet.');
-    else window.RovOverlay.note('');
 
     fitToStage();
 

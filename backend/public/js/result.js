@@ -105,6 +105,13 @@ function gameTag(state) {
     return match ? `GAME ${match[1]} · ${match[2].toUpperCase()}` : `GAME ${state.round || 1}`;
 }
 
+// Writes only a changed value: state comes once a second with the draft clock, and rewriting unchanged texts kept
+// the watermark's page observer from ever settling, so it measured the whole page every tick (overlay-size.js).
+function setText(el, value) {
+    const text = String(value ?? '');
+    if (el && el.textContent !== text) el.textContent = text;
+}
+
 function updateResult(state) {
     // ชื่อทีมยาวเคยถูกตัดเป็น "SAIGON PHANT..." ตอนนี้ย่อให้พอดีสองบรรทัดแทน
     const blueNameEl = document.getElementById('blueNameResult');
@@ -121,12 +128,9 @@ function updateResult(state) {
 
     // คะแนนซีรีส์ของแต่ละทีม กับเกมที่เท่าไหร่ หน้านี้ขึ้นหลังดราฟต์ล็อก ก่อนเกมเริ่ม
     // จึงบอกสถานะซีรีส์ ไม่ใช่ผู้ชนะของเกมนี้ (ยังไม่มีใครชนะ)
-    const blueSeries = document.getElementById('blueSeriesResult');
-    if (blueSeries) blueSeries.textContent = String(state.teamBlue.score ?? 0);
-    const redSeries = document.getElementById('redSeriesResult');
-    if (redSeries) redSeries.textContent = String(state.teamRed.score ?? 0);
-    const tag = document.getElementById('gameTagResult');
-    if (tag) tag.textContent = gameTag(state);
+    setText(document.getElementById('blueSeriesResult'), state.teamBlue.score ?? 0);
+    setText(document.getElementById('redSeriesResult'), state.teamRed.score ?? 0);
+    setText(document.getElementById('gameTagResult'), gameTag(state));
 
     renderResultPicks('blue', state.teamBlue.picks);
     renderResultPicks('red', state.teamRed.picks);
@@ -136,13 +140,11 @@ function updateResult(state) {
 
     // Player names
     state.teamBlue.players.forEach((player, i) => {
-        const el = document.getElementById(`blueResultPlayer${i}`);
-        if (el) el.textContent = player || `Player ${i + 1}`;
+        setText(document.getElementById(`blueResultPlayer${i}`), player || `Player ${i + 1}`);
     });
 
     state.teamRed.players.forEach((player, i) => {
-        const el = document.getElementById(`redResultPlayer${i}`);
-        if (el) el.textContent = player || `Player ${i + 1}`;
+        setText(document.getElementById(`redResultPlayer${i}`), player || `Player ${i + 1}`);
     });
 }
 

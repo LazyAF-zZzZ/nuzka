@@ -35,6 +35,7 @@ const MIN_FONT = 16;
 const SPLIT_ROWS = 12;
 
 let settleTimer = null;
+let lastSignature = null;
 
 const through = window.RovOverlay.intParam(params, 'through', 0, 0, 8);
 const refreshSeconds = window.RovOverlay.intParam(params, 'refresh', 0, 5, 3600);
@@ -216,6 +217,15 @@ function columnsFor(count) {
 }
 
 function render(tournament, groups) {
+    // ข้อความก่อนเช็คลายเซ็น: โหลดพลาดรอบก่อนแล้วรอบนี้ได้ข้อมูลชุดเดิม ข้อความว่าโหลดไม่ได้ต้องหายไปด้วย
+    window.RovOverlay.note(groups.length === 0 ? 'This tournament has no group stage.' : '');
+
+    // วาดใหม่เฉพาะตอนข้อมูลเปลี่ยนจริง (เหมือน overlay-matchup.js): ?refresh= เคยล้างตารางแล้วเล่นอนิเมชันเข้าใหม่
+    // ทุกรอบที่ดึง ทั้งที่ไม่มีอะไรเปลี่ยน
+    const signature = JSON.stringify([tournament.name, groups]);
+    if (signature === lastSignature) return;
+    lastSignature = signature;
+
     const box = document.getElementById('groups');
     box.textContent = '';
     document.getElementById('stage').classList.remove('settled');
@@ -231,7 +241,6 @@ function render(tournament, groups) {
     const split = groups.length === 1 && groups[0].rows.length > SPLIT_ROWS ? 2 : 1;
     groups.forEach((group, index) => box.appendChild(groupCard(group, index, split)));
 
-    window.RovOverlay.note(groups.length === 0 ? 'This tournament has no group stage.' : '');
     fitToStage();
     settleSoon(groups.length);
 }

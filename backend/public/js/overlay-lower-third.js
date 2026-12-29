@@ -29,7 +29,7 @@ function build() {
     box.innerHTML = '<div class="stripe"></div><div class="body bc-panel bc-cut-r">'
         + '<div class="name"></div><div class="meta"><span class="title"></span><span class="handle"></span></div></div>';
     const card = {
-        box, shown: '', timer: 0,
+        box, shown: '', timer: 0, pending: '',
         name: box.querySelector('.name'), title: box.querySelector('.title'), handle: box.querySelector('.handle')
     };
     el('stack').appendChild(box);
@@ -56,11 +56,18 @@ function update(card, lt) {
     const want = lt.visible && (lt.name || lt.title || lt.handle);
     const on = card.box.classList.contains('on');
 
+    // ลง (หรือลงแล้วขึ้นใหม่) ไปหาข้อความเดียวกันอยู่แล้ว: ปล่อยตัวจับเวลาไว้ นาฬิกาดราฟต์ส่ง state มาทุกวินาที
+    // เคยล้างตัวจับเวลาทุกครั้ง ติ๊กถัดไปจึงตัดอนิเมชันกลางทาง ข้อความใหม่โผล่ทั้งที่แถบยังลงไม่สุด
+    const next = want ? text : '';
+    if (card.timer && card.pending === next) return;
     clearTimeout(card.timer);
+    card.timer = 0;
+    card.pending = next;
     if (!want) {
         card.box.classList.remove('on');
         // ข้อความค้างไว้ให้ลงสวยๆ แล้วค่อยล้างและเอาออกจากการจัดวาง ไม่งั้นแถบว่างกินที่ของแถบถัดไป
         card.timer = window.setTimeout(() => {
+            card.timer = 0;
             if (card.box.classList.contains('on')) return;
             paint(card, lt);
             card.box.hidden = true;
@@ -71,10 +78,11 @@ function update(card, lt) {
     if (on && card.shown !== text) {
         // เปลี่ยนข้อความตอนขึ้นอยู่: ลงแล้วขึ้นใหม่ให้อนิเมชันเข้าเล่นอีกรอบ
         card.box.classList.remove('on');
-        card.timer = window.setTimeout(() => { paint(card, lt); show(card); }, HIDE_MS);
+        card.timer = window.setTimeout(() => { card.timer = 0; paint(card, lt); show(card); }, HIDE_MS);
     } else {
         paint(card, lt);
-        show(card);
+        // ขึ้นอยู่แล้วไม่ต้องสั่งขึ้นซ้ำ: show() บังคับวัดหน้าทุกครั้ง
+        if (!on) show(card);
     }
     card.shown = text;
 }

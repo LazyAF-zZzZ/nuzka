@@ -193,25 +193,26 @@
 
     // นามสกุลไฟล์ไม่ได้เก็บไว้ใน state จึงลองทีละแบบจนกว่าจะโหลดได้
     const EXTS = ['png', 'jpg', 'webp', 'gif'];
+    /** @type {Record<string, Promise<string | null>>} */
     const resolved = {};
 
     function findSkinUrl(slot, version) {
         const cacheKey = slot + ':' + version;
-        if (resolved[cacheKey]) return Promise.resolve(resolved[cacheKey]);
-
-        return EXTS.reduce((chain, ext) => chain.then((found) => {
-            if (found) return found;
-            const url = `images/skins/${SKIN_FILES[slot]}.${ext}?v=${version}`;
-            return new Promise((res) => {
-                const img = new Image();
-                img.onload = () => res(url);
-                img.onerror = () => res(null);
-                img.src = url;
-            });
-        }), Promise.resolve(null)).then((url) => {
-            if (url) resolved[cacheKey] = url;
-            return url;
-        });
+        // จำผลของการลอง ทั้งที่เจอและไม่เจอ (null) และระหว่างที่ยังลองอยู่: ไฟล์หายแล้วเคยลองสี่นามสกุลใหม่
+        // ทุกวินาทีที่นาฬิกาเดิน (วัดได้ 8 คำขอที่ล้มต่อวินาทีบน /overlay) อัปโหลดใหม่ได้ version ใหม่ จึงลองใหม่เอง
+        if (!resolved[cacheKey]) {
+            resolved[cacheKey] = EXTS.reduce((chain, ext) => chain.then((found) => {
+                if (found) return found;
+                const url = `images/skins/${SKIN_FILES[slot]}.${ext}?v=${version}`;
+                return new Promise((res) => {
+                    const img = new Image();
+                    img.onload = () => res(url);
+                    img.onerror = () => res(null);
+                    img.src = url;
+                });
+            }), Promise.resolve(/** @type {string | null} */ (null)));
+        }
+        return resolved[cacheKey];
     }
 
     function applySkin(skin) {
@@ -415,16 +416,14 @@
     }
 
     function placeWatermark() {
-        // A hidden mark has no size to measure; lay it out invisibly for the check.
+        // A hidden mark (a supporter, or before the server has said) is not placed: placing measures every
+        // element on the page, and ran on every clock tick for nothing. The 'supporter' handler below places it
+        // the moment it is shown.
+        if (watermark.hidden) return;
         if (slot) {
-            const hid = watermark.hidden;
-            if (hid) { watermark.hidden = false; watermark.style.visibility = 'hidden'; }
             placeInBanner();
-            if (hid) { watermark.hidden = true; watermark.style.visibility = ''; }
             return;
         }
-        const wasHidden = watermark.hidden;
-        if (wasHidden) { watermark.hidden = false; watermark.style.visibility = 'hidden'; }
         const drawn = drawnBoxes();
         let best = cornerOrder[0];
         let bestScore = Infinity;
@@ -435,7 +434,6 @@
             if (score === 0) break;
         }
         watermark.dataset.corner = best;
-        if (wasHidden) { watermark.hidden = true; watermark.style.visibility = ''; }
     }
 
     // Pages fill themselves from the server after load and again on every change, and
@@ -476,7 +474,8 @@
     if (typeof socket !== 'undefined') {
         socket.on('supporter', (status) => {
             watermark.hidden = Boolean(status && status.active);
-            if (!watermark.hidden) placeSoon(50);
+            // placed now, before the next paint: a hidden mark is never placed, so it would show in the default spot first
+            if (!watermark.hidden) placeWatermark();
         });
     }
 
