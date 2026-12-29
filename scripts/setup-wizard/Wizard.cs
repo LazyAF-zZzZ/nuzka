@@ -440,10 +440,10 @@ namespace NuzkaSetup
                 string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
                 if (full.StartsWith(pf, StringComparison.OrdinalIgnoreCase) || full.StartsWith(pf86, StringComparison.OrdinalIgnoreCase))
                     return appName + " installs just for you and updates itself, so it cannot live in Program Files. Pick a folder you own, such as the default.";
-                // Velopack keeps Update.exe in the install root: one without our exe is another app's
-                // install (Nuzka 3's, say), and installing over it would break that app.
-                if (File.Exists(System.IO.Path.Combine(full, "Update.exe")) && !File.Exists(System.IO.Path.Combine(full, "current", mainExe)))
-                    return "That folder holds another app. Pick a different folder, such as the default.";
+                string defaultDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), packId);
+                string problem;
+                full = ResolveDir(full, defaultDir, packId, mainExe, appName, out problem);
+                if (problem != null) return problem;
                 Directory.CreateDirectory(full);
                 string probe = System.IO.Path.Combine(full, ".nuzka-write-test");
                 File.WriteAllText(probe, "x");
@@ -455,6 +455,42 @@ namespace NuzkaSetup
             {
                 return "Setup cannot write to that folder (" + ex.Message + ").";
             }
+        }
+
+        // Where Velopack really installs. It owns its install folder: it clears it on install and deletes it
+        // on uninstall, so a folder that already holds other files (D:\Games, a drive root) gets a
+        // <packId> folder inside it. Our own earlier install, an empty folder and the default stay as they are.
+        // No trailing \: --installto "D:\" would end the quoted argument at \". Checked by check-dir.ps1.
+        static string ResolveDir(string full, string defaultDir, string packId, string mainExe, string appName, out string problem)
+        {
+            problem = null;
+            bool root = string.Equals(System.IO.Path.GetPathRoot(full), full, StringComparison.OrdinalIgnoreCase);
+            full = full.TrimEnd('\\', '/');
+            bool isDefault = string.Equals(full, defaultDir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            // Velopack keeps Update.exe in the install root: one without our exe is another app's
+            // install (Nuzka 3's, say). Installing over it breaks that app; installing inside it is deleted with that app.
+            string other = "That folder holds another app. Pick a different folder, such as the default.";
+            if (!root && HoldsOtherApp(full, mainExe)) { problem = other; return full; }
+            if (root || (!isDefault && !IsEmptyOrOurs(full, mainExe)))
+            {
+                full = System.IO.Path.Combine(full + "\\", packId);
+                if (HoldsOtherApp(full, mainExe)) problem = other;
+                else if (!IsEmptyOrOurs(full, mainExe))
+                    problem = full + " already has files in it, and installing " + appName + " there would delete them. Pick an empty folder.";
+            }
+            return full;
+        }
+
+        static bool HoldsOtherApp(string dir, string mainExe)
+        {
+            return File.Exists(System.IO.Path.Combine(dir, "Update.exe")) && !File.Exists(System.IO.Path.Combine(dir, "current", mainExe));
+        }
+
+        static bool IsEmptyOrOurs(string dir, string mainExe)
+        {
+            if (!Directory.Exists(dir)) return true;
+            if (File.Exists(System.IO.Path.Combine(dir, "current", mainExe))) return true;
+            using (var e = Directory.EnumerateFileSystemEntries(dir).GetEnumerator()) return !e.MoveNext();
         }
 
         void RefreshSpace()

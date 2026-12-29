@@ -43,6 +43,9 @@ public static class Versions
         return x.Length.CompareTo(y.Length);
     }
 
+    // The update channel a fresh install starts on: a beta build follows betas, or its testers never get the next one.
+    public static string DefaultChannel(string version) => Split(version).Pre is null ? "stable" : "beta";
+
     private static (string Core, string? Pre) Split(string version)
     {
         var plus = version.IndexOf('+');

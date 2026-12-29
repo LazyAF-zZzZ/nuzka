@@ -2,7 +2,8 @@
 # uploaded until all of them pass, and -DryRun stops after the checks with the full plan printed.
 #
 #   .\scripts\release.ps1 -Version 4.0.0-beta.2 -DryRun                          # Nuzka 4, from main
-#   .\scripts\release.ps1 -Version 4.0.0-beta.2
+#   .\scripts\release.ps1 -Version 4.0.0-beta.2                                  # uploads a DRAFT
+#   .\scripts\release.ps1 -Version 4.0.0-beta.2 -Publish                         # after the install check
 #   .\scripts\release.ps1 -App Nuzka3 -Root ..\nuzka3 -Version 3.4.2 -DryRun    # Nuzka 3, from a nuzka-3 worktree
 #
 # Nuzka 3 is built from a worktree of the nuzka-3 branch (git worktree add ..\nuzka3 nuzka-3), with that
@@ -10,9 +11,10 @@
 #
 # What it does, in order: checks (below), stamps the version into the csproj and backend\package.json (and
 # stops, so the stamp is committed and pushed first), runs the backend tests, packs with the checkout's own
-# pack.ps1, uploads to that app's own release repo (beta = pre-release), uploads the Setup and Portable files
-# under the app's name, puts GitHub's "Latest" back where it belongs, and prints the notices.json step.
-# It never touches notices.json: a notice goes up by hand, after the user's own install check.
+# pack.ps1, uploads to that app's own release repo as a DRAFT (no installed copy and no visitor sees it), and
+# uploads the Setup and Portable files under the app's name. Then the user installs that Setup from Explorer,
+# and -Publish makes the draft live (beta = pre-release), puts GitHub's "Latest" where it belongs, and prints
+# the notices.json step. It never touches notices.json: a notice goes up by hand.
 
 [CmdletBinding()]
 param(
@@ -23,9 +25,11 @@ param(
     # Velopack channel. Optional: worked out from the version; given, it must agree.
     [string]$Channel,
     [switch]$DryRun,
-    # The version is already packed in the output folder but was never uploaded: upload it as it is
-    # (vpk cannot pack the same version twice).
-    [switch]$UploadOnly
+    # The version is already packed in the output folder but its upload never finished: upload it as it is
+    # (vpk cannot pack the same version twice). A half-made draft of it is deleted and uploaded again.
+    [switch]$UploadOnly,
+    # The draft is uploaded and the user's install check passed: make it live.
+    [switch]$Publish
 )
 
 $ErrorActionPreference = 'Stop'
@@ -155,11 +159,13 @@ $pkgPath = Join-Path $Root 'backend\package.json'
 $csprojVersion = if ((Get-Content $csprojPath -Raw) -match '<Version>([^<]+)</Version>') { $Matches[1] } else { $null }
 $pkgVersion = (Get-Content $pkgPath -Raw | ConvertFrom-Json).version
 $needsStamp = $csprojVersion -ne $Version -or $pkgVersion -ne $Version
-if ($needsStamp) { Warn "source says $csprojVersion (csproj) / $pkgVersion (package.json): $(if ($DryRun) { 'would stamp' } else { 'stamping' }) $Version, then stop for a commit and push" }
+if ($needsStamp -and $Publish) { Fail "source says $csprojVersion (csproj) / $pkgVersion (package.json), not ${Version}: is this the checkout the draft was built from?" }
+elseif ($needsStamp) { Warn "source says $csprojVersion (csproj) / $pkgVersion (package.json): $(if ($DryRun) { 'would stamp' } else { 'stamping' }) $Version, then stop for a commit and push" }
 else { Ok "source stamped $Version" }
 
 # What goes into the build is committed and pushed.
-$dirty = & git -C $Root status --porcelain --untracked-files=no -- desktop backend scripts LICENSE.md docs/release-notes
+# Untracked files count: a never-added Foo.cs would be built and shipped. Ignored ones (bin, build) do not show.
+$dirty = & git -C $Root status --porcelain -- desktop backend scripts LICENSE.md docs/release-notes
 if ($dirty) { Fail "uncommitted changes in what gets built:`n         $($dirty -join "`n         ")" }
 else { Ok 'nothing uncommitted in desktop, backend, scripts, release notes' }
 Quiet { git -C $Root fetch --quiet origin $id.Branch }
@@ -192,17 +198,41 @@ else {
     if ($LASTEXITCODE -ne 0) { Fail 'gh is not logged in (gh auth login)' } else { Ok 'gh logged in' }
 }
 
-# The release repo exists, and this version is not on it yet.
+if ($UploadOnly -and $Publish) { Fail '-UploadOnly and -Publish do not go together: upload first, install, then -Publish' }
+
+# The release repo exists, and this version is not live on it yet. A draft of it is the upload waiting for the
+# install check: -Publish makes it live, -UploadOnly deletes and redoes it (vpk cannot add to a release).
 $releasedTags = @()
+$draftTags = @()
+$isDraft = $false
 $repoRead = $false
 if ($repo -and $gh) {
-    $json = Quiet { gh release list --repo $repo --limit 100 --json tagName }
+    $json = Quiet { gh release list --repo $repo --limit 100 --json tagName,isDraft,isPrerelease }
     if ($LASTEXITCODE -ne 0) { Fail "cannot read releases of $repo (does the repo exist?)" }
     else {
-        $releasedTags = @($json | ConvertFrom-Json | ForEach-Object { $_.tagName })
+        # Windows PowerShell 5.1 hands a JSON array on as one object: unroll it, or $_.isDraft reads every release.
+        $list = @($json | ConvertFrom-Json | ForEach-Object { $_ })
+        $releasedTags = @($list | ForEach-Object { $_.tagName })
+        $draftTags = @($list | Where-Object { $_.isDraft } | ForEach-Object { $_.tagName })
+        $isDraft = $draftTags -contains "v$Version"
         $repoRead = $true
-        if ($releasedTags -contains "v$Version") { Fail "v$Version is already released on $repo" }
+        if ($isDraft) {
+            if ($Publish) { Ok "v$Version is a draft on ${repo}: publishing it" }
+            elseif ($UploadOnly) { Ok "v$Version is a half-made draft on ${repo}: deleting it and uploading again" }
+            else { Fail "v$Version is already a draft on ${repo}: -Publish makes it live after the install check, -UploadOnly redoes the upload" }
+        }
+        elseif ($releasedTags -contains "v$Version") { Fail "v$Version is already released (live) on $repo" }
+        elseif ($Publish) { Fail "-Publish, but $repo has no draft v${Version}: run without -Publish first" }
         else { Ok "$repo has $($releasedTags.Count) releases, none v$Version" }
+        # Velopack 1.2.0 (GithubSource.GetReleases) reads only the 10 newest releases, betas and stables together.
+        # A stable pushed off that page by betas is invisible: copies still on an older stable never update.
+        if ($isBeta) {
+            $live = @($list | Where-Object { -not $_.isDraft -and $_.tagName -ne "v$Version" })
+            $stables = @($live | Where-Object { -not $_.isPrerelease })
+            if ($stables.Count -and -not @($live | Select-Object -First 9 | Where-Object { -not $_.isPrerelease }).Count) {
+                Fail "this beta would push $($stables[0].tagName), the newest stable, out of the 10 newest releases Velopack reads; stable copies would stop seeing it. Delete old beta releases on $repo first, or release a stable"
+            }
+        }
     }
 }
 
@@ -221,6 +251,7 @@ foreach ($v in $older) { if (-not $newestOlder -or (Compare-SemVer $v $newestOld
 if ($newer) { Fail "$($id.Out)\ holds $($newer -join ', '), newer than $Version (a rehearsal build? move it out)" }
 if ($packed -contains $Version) {
     if ($UploadOnly) { Ok "$Version already packed in $($id.Out)\: uploading it as it is" }
+    elseif ($Publish) { Ok "$Version packed in $($id.Out)\" }
     else { Fail "$Version is already packed in $($id.Out)\ and vpk cannot pack it again: -UploadOnly uploads it as it is, or move it out to rebuild" }
 }
 elseif ($UploadOnly) { Fail "-UploadOnly, but $Version is not packed in $($id.Out)\" }
@@ -229,6 +260,9 @@ if ($newestOlder) {
     elseif (-not $repoRead) { Fail "$($id.Out)\ holds $newestOlder; cannot tell whether it was uploaded, since $repo cannot be read" }
     elseif ($releasedTags -notcontains "v$newestOlder") {
         Fail "$($id.Out)\ holds $newestOlder, which was never uploaded to $repo; the delta would be built on it (move it out)"
+    }
+    elseif ($draftTags -contains "v$newestOlder") {
+        Fail "$($id.Out)\ holds $newestOlder, still a draft on $repo (no user has it); the delta would be built on it: -Publish it, or delete the draft and move it out"
     }
     elseif (-not $newer) { Ok "$($id.Out)\ newest on $vpkChannel is $newestOlder (released): delta from it" }
 }
@@ -242,14 +276,22 @@ $friendly = @{
 }
 Write-Host ''
 Write-Host 'Plan:' -ForegroundColor Cyan
-if ($needsStamp) { Write-Host "  1. stamp $Version into the csproj and backend\package.json, then STOP: commit, push, run again" }
-Write-Host "  2. npm test in $Root\backend"
-if ($UploadOnly) { Write-Host "  3. (skip packing: $Version is already in $out)" }
-else { Write-Host "  3. $packPath -Version $Version -Channel $(if ($isBeta) { 'beta' } else { 'stable' })  ->  $out" }
-Write-Host "  4. vpk upload github --repoUrl $repoUrl --channel $vpkChannel --tag v$Version --releaseName `"$($id.Name) $Version`" --pre $($isBeta.ToString().ToLower())"
-Write-Host "  5. gh release upload v$Version $(($friendly.Values | Sort-Object) -join ' ')  (then delete $(($friendly.Keys | Sort-Object) -join ', '))"
-Write-Host "  6. Latest on $repo stays $(if ($isBeta) { 'where it was (the pre-release never takes it)' } else { "v$Version" })"
-Write-Host "  7. print the notices.json entry ($($id.Notice)); nothing is pushed"
+$latestPlan = "Latest on $repo $(if ($isBeta) { 'stays where it was (the pre-release never takes it)' } else { "becomes v$Version" })"
+if ($Publish) {
+    Write-Host "  1. gh release edit v$Version --draft=false$(if ($isBeta) { ' --prerelease' })  (the draft goes live: installed copies get it)"
+    Write-Host "  2. $latestPlan"
+    Write-Host "  3. print the notices.json entry ($($id.Notice)); nothing is pushed"
+}
+else {
+    if ($needsStamp) { Write-Host "  1. stamp $Version into the csproj and backend\package.json, then STOP: commit, push, run again" }
+    Write-Host "  2. npm test in $Root\backend"
+    if ($UploadOnly) { Write-Host "  3. (skip packing: $Version is already in $out)$(if ($isDraft) { "; delete the half-made draft v$Version" })" }
+    else { Write-Host "  3. $packPath -Version $Version -Channel $(if ($isBeta) { 'beta' } else { 'stable' })  ->  $out" }
+    Write-Host "  4. vpk upload github --repoUrl $repoUrl --channel $vpkChannel --tag v$Version --releaseName `"$($id.Name) $Version`" --publish false --pre $($isBeta.ToString().ToLower())  (a DRAFT: nobody sees it)"
+    Write-Host "  5. gh release upload v$Version $(($friendly.Values | Sort-Object) -join ' ')  (then delete $(($friendly.Keys | Sort-Object) -join ', '))"
+    Write-Host "  6. STOP: you install $(Join-Path $out $friendly["$($id.PackId)-$vpkChannel-Setup.exe"]) from Explorer and check it"
+    Write-Host "  7. then the same command with -Publish: the draft goes live, $latestPlan"
+}
 
 if ($failures.Count) {
     Write-Host ''
@@ -263,6 +305,44 @@ if ($DryRun) {
 }
 
 # --- Do it --------------------------------------------------------------------------------
+if ($Publish) {
+    $latestBefore = Quiet { gh release view --repo $repo --json tagName -q .tagName }
+    if ($LASTEXITCODE -ne 0) { $latestBefore = $null }
+    # A pre-release never takes Latest; a stable does, even over a higher-numbered one.
+    $edit = if ($isBeta) { @('--prerelease', '--latest=false') } else { @('--latest') }
+    & gh release edit "v$Version" --repo $repo --draft=false @edit
+    if ($LASTEXITCODE -ne 0) { throw "publishing v$Version failed: it is still a draft (run -Publish again)" }
+
+    # GitHub has one Latest per repo, and the landing page links it. Checked again, not trusted.
+    $info = & gh release view "v$Version" --repo $repo --json isPrerelease,isDraft | ConvertFrom-Json
+    if ($info.isDraft) { throw "v$Version is still a draft after publishing" }
+    if ($isBeta -and -not $info.isPrerelease) { & gh release edit "v$Version" --repo $repo --prerelease }
+    $latestNow = Quiet { gh release view --repo $repo --json tagName -q .tagName }
+    $wanted = if ($isBeta) { $latestBefore } else { "v$Version" }
+    if ($wanted -and $latestNow -ne $wanted) {
+        & gh release edit $wanted --repo $repo --latest
+        Write-Host "  Latest put back on $wanted (was $latestNow)" -ForegroundColor Yellow
+    }
+
+    Write-Host ''
+    Write-Host "Published $($id.Name) ${Version}: $repoUrl/releases/tag/v$Version (installed copies on $vpkChannel get it now)" -ForegroundColor Green
+    Write-Host ''
+    Write-Host 'If users should hear about it, add an entry like this to notices.json on main'
+    Write-Host "(it stays out of the other app by $($id.Notice); expires is a real date, YYYY-MM-DD, or leave it out):"
+    Write-Host @"
+  {
+    "id": "update-$($Version -replace '\.', '-')",
+    "level": "info",
+    "title": { "th": "...", "en": "$($id.Name) $Version is ready" },
+    "body": { "th": "...", "en": "..." },
+    "url": "$repoUrl/releases/tag/v$Version",
+    $($id.Notice),$(if ($App -eq 'Nuzka4' -and $isBeta) { "`n    `"channel`": `"beta`"," })
+    "expires": "$((Get-Date).AddDays(30).ToString('yyyy-MM-dd'))"
+  }
+"@
+    exit 0
+}
+
 if ($needsStamp) {
     $csproj = Get-Content $csprojPath -Raw
     [IO.File]::WriteAllText($csprojPath, ($csproj -replace '<Version>[^<]+</Version>', "<Version>$Version</Version>"))
@@ -289,13 +369,20 @@ if (-not $UploadOnly) {
     if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw 'pack.ps1 failed' }
 }
 
-$latestBefore = Quiet { gh release view --repo $repo --json tagName -q .tagName }
-if ($LASTEXITCODE -ne 0) { $latestBefore = $null }
+# A half-made draft: vpk refuses to add a file the release already has, so it goes and the upload starts over.
+# Only a draft: nobody can have downloaded from it.
+if ($isDraft) {
+    & gh release delete "v$Version" --repo $repo --yes
+    if ($LASTEXITCODE -ne 0) { throw "deleting the half-made draft v$Version failed" }
+}
 
 $token = $env:GITHUB_TOKEN
 if (-not $token) { $token = (& gh auth token) }
+# A draft has no tag yet: GitHub makes it on publish, at this commit rather than wherever main is by then.
+$commit = (& git -C $Root rev-parse HEAD)
 & $vpk upload github --repoUrl $repoUrl --channel $vpkChannel --outputDir $out --tag "v$Version" `
-    --releaseName "$($id.Name) $Version" --publish true --pre $($isBeta.ToString().ToLower()) --token $token
+    --releaseName "$($id.Name) $Version" --publish false --pre $($isBeta.ToString().ToLower()) `
+    --targetCommitish $commit --token $token
 if ($LASTEXITCODE -ne 0) { throw "vpk upload failed. Nothing to repack: run again with -UploadOnly" }
 
 # vpk uploads only the files it made. The download people see is the app-named copy pack.ps1 made; the
@@ -303,33 +390,15 @@ if ($LASTEXITCODE -ne 0) { throw "vpk upload failed. Nothing to repack: run agai
 $files = @($friendly.Values | ForEach-Object { Join-Path $out $_ } | Where-Object { Test-Path $_ })
 if ($files.Count) {
     & gh release upload "v$Version" @files --repo $repo --clobber
-    if ($LASTEXITCODE -ne 0) { throw 'uploading the app-named Setup failed' }
+    if ($LASTEXITCODE -ne 0) { throw 'uploading the app-named Setup failed: run again with -UploadOnly' }
     foreach ($name in $friendly.Keys) { Quiet { gh release delete-asset "v$Version" $name --repo $repo -y } | Out-Null }
 }
 
-# GitHub has one Latest per repo, and the landing page links it. A pre-release must not take it; a stable must.
-$info = & gh release view "v$Version" --repo $repo --json isPrerelease | ConvertFrom-Json
-if ($isBeta -and -not $info.isPrerelease) { & gh release edit "v$Version" --repo $repo --prerelease }
-$latestNow = Quiet { gh release view --repo $repo --json tagName -q .tagName }
-$wanted = if ($isBeta) { $latestBefore } else { "v$Version" }
-if ($wanted -and $latestNow -ne $wanted) {
-    & gh release edit $wanted --repo $repo --latest
-    Write-Host "  Latest put back on $wanted (was $latestNow)" -ForegroundColor Yellow
-}
-
+$setup = Join-Path $out $friendly["$($id.PackId)-$vpkChannel-Setup.exe"]
 Write-Host ''
-Write-Host "Released $($id.Name) $Version to $repoUrl/releases/tag/v$Version" -ForegroundColor Green
+Write-Host "Uploaded $($id.Name) $Version as a DRAFT on ${repo}: no installed copy and no visitor sees it yet." -ForegroundColor Green
 Write-Host ''
-Write-Host 'Next, by hand: install the Setup from Explorer and check it. Only then, if users should hear about it,'
-Write-Host "add an entry like this to notices.json on main (it stays out of the other app by $($id.Notice)):"
-Write-Host @"
-  {
-    "id": "update-$($Version -replace '\.', '-')",
-    "level": "info",
-    "title": { "th": "...", "en": "$($id.Name) $Version is ready" },
-    "body": { "th": "...", "en": "..." },
-    "url": "$repoUrl/releases/tag/v$Version",
-    $($id.Notice),$(if ($App -eq 'Nuzka4' -and $isBeta) { "`n    `"channel`": `"beta`"," })
-    "expires": "<a date>"
-  }
-"@
+Write-Host 'Next, by hand:' -ForegroundColor Cyan
+Write-Host "  1. Install $setup from Explorer (the same file as the draft's) and check that it opens and works."
+Write-Host "  2. If it does, make it live:  .\scripts\release.ps1 -Version $Version$(if ($App -ne 'Nuzka4') { " -App $App -Root $Root" }) -Publish"
+Write-Host "     If it does not, delete the draft on GitHub, move $Version out of $($id.Out)\, fix, and release the next version."

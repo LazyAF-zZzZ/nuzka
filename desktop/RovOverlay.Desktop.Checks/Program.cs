@@ -24,6 +24,12 @@ Check(!Versions.InRange("4.0.0-beta.3", "4.0.0-beta.2", "4.0.0-beta.2"), "... an
 Check(!Versions.InRange("4.0.0-beta.1", null, "3.99.99"), "3.x-only notice hidden from Nuzka 4");
 Check(Versions.InRange("4.0.0-beta.1", "4.0.0-beta.1", null), "Nuzka 4 notice reaches the first beta");
 
+// A fresh install follows its own build's channel (AppSettings.UpdateChannel's default).
+Check(Versions.DefaultChannel("4.0.1-beta.1") == "beta", "a beta build starts on the beta channel");
+Check(Versions.DefaultChannel("4.0.1-rc.1+abc") == "beta", "... an rc too, build metadata ignored");
+Check(Versions.DefaultChannel("4.0.1") == "stable", "a stable build starts on stable");
+Check(Versions.DefaultChannel("4.0.1+abc") == "stable", "... build metadata is not a pre-release");
+
 // --- Nuzka 3: the parser every 3.x build has, frozen ------------------------------------
 var json = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 string[] threeX = ["3.0.0", "3.0.9", "3.2.0", "3.3.1", "3.4.0", "3.4.1", "3.5.0", "3.99.99"];
