@@ -12,6 +12,25 @@ public static class Ui
     public static CornerRadius GetCornerRadius(DependencyObject element) => (CornerRadius)element.GetValue(CornerRadiusProperty);
     public static void SetCornerRadius(DependencyObject element, CornerRadius value) => element.SetValue(CornerRadiusProperty, value);
 
+    // Enter sends a text box's value at once. With the binding's default LostFocus trigger, Enter and leaving the
+    // box are then the only moments it is sent: a score box must never send what is half typed.
+    public static readonly DependencyProperty CommitOnEnterProperty = DependencyProperty.RegisterAttached(
+        "CommitOnEnter", typeof(bool), typeof(Ui), new PropertyMetadata(false, (d, e) =>
+        {
+            if (d is not System.Windows.Controls.TextBox box) return;
+            box.PreviewKeyDown -= CommitOnEnter;
+            if ((bool)e.NewValue) box.PreviewKeyDown += CommitOnEnter;
+        }));
+
+    public static bool GetCommitOnEnter(DependencyObject element) => (bool)element.GetValue(CommitOnEnterProperty);
+    public static void SetCommitOnEnter(DependencyObject element, bool value) => element.SetValue(CommitOnEnterProperty, value);
+
+    private static void CommitOnEnter(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+            ((System.Windows.Controls.TextBox)sender).GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
+    }
+
     // True once the keyboard moves focus (Tab, arrows), false again on any mouse press. The focus ring reads it:
     // WPF gives keyboard focus on a click too, so IsKeyboardFocused alone left a white ring on whatever was clicked.
     public static readonly DependencyProperty KeyboardCuesProperty = DependencyProperty.RegisterAttached(

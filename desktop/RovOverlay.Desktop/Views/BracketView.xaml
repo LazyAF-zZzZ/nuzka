@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ctl="clr-namespace:RovOverlay.Desktop.Views.Controls"
-             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services">
+             xmlns:svc="clr-namespace:RovOverlay.Desktop.Services"
+             xmlns:core="clr-namespace:RovOverlay.Desktop.Core">
     <Grid>
         <Border Style="{StaticResource Card}" Width="480" Padding="{StaticResource Pad5}" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Visibility="{Binding NotFound, Converter={StaticResource BoolToVis}}">
@@ -202,7 +203,7 @@
                                                                             </Style>
                                                                         </TextBlock.Style>
                                                                     </TextBlock>
-                                                                    <TextBox Grid.Column="2" Text="{Binding ScoreA, UpdateSourceTrigger=PropertyChanged}"
+                                                                    <TextBox Grid.Column="2" Text="{Binding ScoreA}" core:Ui.CommitOnEnter="True"
                                                                              MaxLength="2" FontSize="{DynamicResource FontLabel}" MinHeight="22" Padding="2,0"
                                                                              HorizontalContentAlignment="Center"
                                                                              Visibility="{Binding Playable, Converter={StaticResource BoolToVis}}"/>
@@ -234,7 +235,7 @@
                                                                         </Style>
                                                                     </TextBlock.Style>
                                                                 </TextBlock>
-                                                                <TextBox Grid.Column="2" Text="{Binding ScoreB, UpdateSourceTrigger=PropertyChanged}"
+                                                                <TextBox Grid.Column="2" Text="{Binding ScoreB}" core:Ui.CommitOnEnter="True"
                                                                          MaxLength="2" FontSize="{DynamicResource FontLabel}" MinHeight="22" Padding="2,0"
                                                                          HorizontalContentAlignment="Center"
                                                                          Visibility="{Binding Playable, Converter={StaticResource BoolToVis}}"/>

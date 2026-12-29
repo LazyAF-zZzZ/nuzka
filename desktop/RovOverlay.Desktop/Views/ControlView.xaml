@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:svc="clr-namespace:RovOverlay.Desktop.Services"
              xmlns:ctl="clr-namespace:RovOverlay.Desktop.Views.Controls"
-             xmlns:v="clr-namespace:RovOverlay.Desktop.Views">
+             xmlns:v="clr-namespace:RovOverlay.Desktop.Views"
+             xmlns:core="clr-namespace:RovOverlay.Desktop.Core">
     <UserControl.Resources>
         <!-- One side of the board. DataContext: a SideViewModel.
 
@@ -52,7 +53,7 @@
                                     ToolTip="{svc:T Flow.RemovePointTip}" ToolTipService.ShowOnDisabled="True"
                                     AutomationProperties.Name="{Binding RemovePointName}"/>
                             <!-- Typing here corrects the score and never moves the board. -->
-                            <TextBox Text="{Binding ScoreText, UpdateSourceTrigger=PropertyChanged}" Width="54" MaxLength="2"
+                            <TextBox Text="{Binding ScoreText}" core:Ui.CommitOnEnter="True" Width="54" MaxLength="2"
                                      FontSize="18" FontWeight="Bold" HorizontalContentAlignment="Center"/>
                             <!-- +1: this side won the game. The winner is counted from the score,
                                  and the series is declared when a side reaches the wins it needs. -->

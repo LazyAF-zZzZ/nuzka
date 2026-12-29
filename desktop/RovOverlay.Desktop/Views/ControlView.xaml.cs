@@ -25,6 +25,11 @@ public partial class ControlView : UserControl
         InitializeComponent();
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        // Leaving any text field here (Easy's too) sends what was typed now, not after the delay.
+        LostKeyboardFocus += (_, e) =>
+        {
+            if (e.OriginalSource is TextBox) _vm?.FlushEdits();
+        };
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

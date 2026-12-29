@@ -103,7 +103,8 @@ public sealed partial class Loc
         ["Sfx.ban.note"] = "when a hero is banned",
         ["Sfx.timer"] = "Timer",
         ["Sfx.timer.note"] = "each of the last ten seconds",
-        ["Sfx.Missing"] = "No {0} sound: neither your file nor Nuzka's own was found"
+        ["Sfx.Missing"] = "No {0} sound: neither your file nor Nuzka's own was found",
+        ["Control.NotConnected"] = "Not connected, so that was not sent. Try again in a moment."
     };
 
     private static readonly Dictionary<string, string> ControlTh = new()
@@ -206,6 +207,7 @@ public sealed partial class Loc
         ["Sfx.ban.note"] = "ตอนที่ฮีโร่ถูกแบน",
         ["Sfx.timer"] = "นาฬิกา",
         ["Sfx.timer.note"] = "ทุกวินาทีในสิบวินาทีสุดท้าย",
-        ["Sfx.Missing"] = "ไม่มีเสียง {0}: ไม่พบทั้งไฟล์ของคุณและเสียงของ Nuzka"
+        ["Sfx.Missing"] = "ไม่มีเสียง {0}: ไม่พบทั้งไฟล์ของคุณและเสียงของ Nuzka",
+        ["Control.NotConnected"] = "ยังไม่ได้เชื่อมต่อ จึงยังไม่ได้ส่ง ลองใหม่อีกครั้งในอีกสักครู่"
     };
 }

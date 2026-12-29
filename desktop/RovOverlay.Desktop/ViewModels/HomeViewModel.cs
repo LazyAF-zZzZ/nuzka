@@ -284,16 +284,7 @@ public sealed class HomeViewModel : ObservableObject
     // On air and straight into the Control Panel, the same as the bracket's play button.
     private async Task PlayAsync(ReadyMatchRow row)
     {
-        try
-        {
-            var reply = await _services.Api.PostAsync<GoLiveReply>($"/api/matches/{Uri.EscapeDataString(row.Id)}/live", null);
-            Toasts.Info(Loc.F("Bracket.OnAir", reply.Live.GameNo ?? 1));
-            _shell.NavigateTo("Control");
-        }
-        catch (Exception error)
-        {
-            Toasts.Error(error.Message);
-        }
+        if (await GoLive.PutOnAirAsync(_services, row.Id, row.Teams)) _shell.NavigateTo("Control");
     }
 
     private void RebuildFormats()

@@ -199,6 +199,11 @@ Check(TestRun.SettingsRoot(3920).StartsWith(Path.GetTempPath()) && !TestRun.Sett
     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)), "a --port run keeps settings in temp");
 Check(TestRun.SettingsRoot(3920) != TestRun.SettingsRoot(3921), "... one folder per port");
 
+// --- Score boxes: an empty or half-typed box is never sent (it used to go out as 0 and wipe later rounds) ---
+Check(Scores.Parse("2") == 2 && Scores.Parse(" 0 ") == 0 && Scores.Parse("02") == 2 && Scores.Parse("99") == 99, "score: whole numbers read");
+Check(Scores.Parse("") is null && Scores.Parse("  ") is null && Scores.Parse(null) is null, "score: an empty box is not 0");
+Check(Scores.Parse("-1") is null && Scores.Parse("1.5") is null && Scores.Parse("x") is null && Scores.Parse("100") is null, "score: anything else is not sent");
+
 Console.WriteLine(failures == 0 ? "checks: all passed" : $"checks: {failures} failed");
 return failures == 0 ? 0 : 1;
 

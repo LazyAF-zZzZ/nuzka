@@ -7,13 +7,16 @@ using RovOverlay.Desktop.Services;
 namespace RovOverlay.Desktop.ViewModels;
 
 // One match on the bracket. The score boxes are editable whenever both teams are
-// known, because that is how a result is recorded: type it, and it is saved.
+// known, because that is how a result is recorded: type it, press Enter or leave the box, and it is saved.
+// Never per key press: retyping "2" passed through an empty box, which went out as 0, cleared the series
+// winner and wiped every later round that winner had played.
 public sealed class MatchCard : ObservableObject
 {
     private readonly BracketViewModel _owner;
-    private readonly Debouncer _save = new(500);
     private string _scoreA = "0";
     private string _scoreB = "0";
+    private string _savedA = "0";
+    private string _savedB = "0";
     private bool _isLive;
 
     public MatchCard(BracketViewModel owner, BracketMatch match, int number, double x, double y)
@@ -52,7 +55,7 @@ public sealed class MatchCard : ObservableObject
         get => _scoreA;
         set
         {
-            if (Set(ref _scoreA, value ?? "0")) SaveSoon();
+            if (Set(ref _scoreA, value ?? "")) Save();
         }
     }
 
@@ -61,18 +64,27 @@ public sealed class MatchCard : ObservableObject
         get => _scoreB;
         set
         {
-            if (Set(ref _scoreB, value ?? "0")) SaveSoon();
+            if (Set(ref _scoreB, value ?? "")) Save();
         }
     }
 
-    private void SaveSoon()
+    // An empty or unreadable box is put back to the saved score rather than sent.
+    private void Save()
     {
         if (!Playable) return;
-        _save.Run(() => _ = _owner.RecordResultAsync(this));
+        if (Scores.Parse(_scoreA) is null || Scores.Parse(_scoreB) is null)
+        {
+            _scoreA = _savedA;
+            _scoreB = _savedB;
+            OnPropertyChanged(nameof(ScoreA));
+            OnPropertyChanged(nameof(ScoreB));
+            return;
+        }
+        _ = _owner.RecordResultAsync(this);
     }
 
-    public int ScoreAValue => int.TryParse(ScoreA.Trim(), out var n) ? Math.Max(0, n) : 0;
-    public int ScoreBValue => int.TryParse(ScoreB.Trim(), out var n) ? Math.Max(0, n) : 0;
+    public int ScoreAValue => Scores.Parse(ScoreA) ?? 0;
+    public int ScoreBValue => Scores.Parse(ScoreB) ?? 0;
 
     public void Apply(BracketMatch match)
     {
@@ -91,19 +103,26 @@ public sealed class MatchCard : ObservableObject
         IsBye = match.IsBye;
         IsComplete = match.Status == "complete";
 
-        if (!_owner.IsEditing(this))
+        _savedA = match.ScoreA.ToString();
+        _savedB = match.ScoreB.ToString();
+        // A box being typed in keeps its text: the binding sends on Enter or leaving the box, so a
+        // notification now would put the old score back over what is half typed.
+        var editing = _owner.IsEditing(this);
+        if (!editing)
         {
-            _scoreA = match.ScoreA.ToString();
-            _scoreB = match.ScoreB.ToString();
+            _scoreA = _savedA;
+            _scoreB = _savedB;
         }
 
         foreach (var name in new[]
                  {
                      nameof(TeamAName), nameof(TeamBName), nameof(SeedA), nameof(SeedB), nameof(AWon), nameof(BWon),
-                     nameof(ATbd), nameof(BTbd), nameof(Playable), nameof(IsBye), nameof(IsComplete),
-                     nameof(ScoreA), nameof(ScoreB)
+                     nameof(ATbd), nameof(BTbd), nameof(Playable), nameof(IsBye), nameof(IsComplete)
                  })
             OnPropertyChanged(name);
+        if (editing) return;
+        OnPropertyChanged(nameof(ScoreA));
+        OnPropertyChanged(nameof(ScoreB));
     }
 }
 
@@ -251,10 +270,23 @@ public sealed class BracketViewModel : ObservableObject, IClosablePage
         }
     }
 
-    private void Apply(List<BracketMatch> matches)
+    // A saved score moves no card, so the cards are updated in place: rebuilding them took the focus
+    // out of the score box the operator had just tabbed into. A new draw or a language change lays out anew.
+    private void Apply(List<BracketMatch> matches, bool relayout = false)
     {
+        var sameLayout = !relayout && Sections.Count > 0 &&
+                         matches.Select(m => (m.Id, m.Bracket, m.Round, m.Slot)).SequenceEqual(_matches.Select(m => (m.Id, m.Bracket, m.Round, m.Slot)));
         _matches = matches;
-        Build();
+        if (sameLayout)
+        {
+            foreach (var match in matches)
+            {
+                if (!_cards.TryGetValue(match.Id, out var card)) continue;
+                card.Apply(match);
+                card.IsLive = _liveMatchId == match.Id;
+            }
+        }
+        else Build();
         foreach (var name in new[]
                  {
                      nameof(Title), nameof(IsActive), nameof(StatusText), nameof(SeriesText), nameof(TeamsText),
@@ -401,8 +433,7 @@ public sealed class BracketViewModel : ObservableObject, IClosablePage
 
     internal async Task PutOnAirAsync(MatchCard card)
     {
-        var reply = await _s.Api.PostAsync<GoLiveReply>($"/api/matches/{E(card.Id)}/live", null);
-        Toasts.Info(Loc.F("Bracket.OnAir", reply.Live.GameNo ?? 1));
+        if (!await GoLive.PutOnAirAsync(_s, card.Id, $"{card.TeamAName}  vs  {card.TeamBName}")) return;
         _liveMatchId = card.Id;
         foreach (var other in _cards.Values) other.IsLive = other.Id == card.Id;
 
@@ -495,7 +526,7 @@ public sealed class BracketViewModel : ObservableObject, IClosablePage
         await LoadMatchesAsync();
     }
 
-    private void OnLanguageChanged() => Apply(_matches);
+    private void OnLanguageChanged() => Apply(_matches, relayout: true);
 
     public void OnClosed()
     {
