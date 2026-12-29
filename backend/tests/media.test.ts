@@ -121,7 +121,8 @@ test('the installer never ships images the operator uploaded', () => {
   const stripped = /\$uploadDirs\s*=\s*@\(([^)]*)\)/.exec(script);
   assert.ok(stripped, 'pack.ps1 must list the upload folders it strips');
 
-  (['team-logos', 'skins', 'layout-images'] as const).forEach((folder) => {
+  // user-heroes*: heroes added while running from source are gitignored and must not ship either (audit 2026-12-29)
+  (['team-logos', 'skins', 'layout-images', 'user-heroes', 'user-heroes-icons'] as const).forEach((folder) => {
     assert.ok(
       stripped![1].includes(`'${folder}'`),
       `pack.ps1 must strip public/images/${folder} - uploaded images are the user's own data`
@@ -138,7 +139,7 @@ test('the installer never ships images the operator uploaded', () => {
   // ของที่ต้องติดไปด้วยจริงๆ ห้ามโดนลบตามไปด้วย
   ['heroes', 'sounds'].forEach((keep) => {
     assert.ok(
-      !stripped![1].includes(keep),
+      !stripped![1].includes(`'${keep}'`),
       `${keep} is an app asset and must keep shipping`
     );
   });

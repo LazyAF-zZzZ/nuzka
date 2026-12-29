@@ -20,10 +20,11 @@ public sealed class AppSettings
     public string Language { get; set; } = "th";
     public int Port { get; set; } = DefaultPort;
 
-    // "stable" or "beta". Test versions arrive earlier and break more often, so this is
-    // opt-in and lives here rather than being guessed from the version number.
-    // A beta build's saved "beta" stays: those testers move to stable in Settings (Pro) or with a stable Setup.
-    public string UpdateChannel { get; set; } = "stable";
+    // "stable" or "beta". Test versions arrive earlier and break more often, so on a stable install they are
+    // opt-in. With nothing saved (a fresh install) it follows the running build: a beta Setup starts on beta.
+    // A saved value always wins, so a beta build's saved "beta" stays: those testers move to stable in
+    // Settings (Pro) or with a stable Setup.
+    public string UpdateChannel { get; set; } = Versions.DefaultChannel(Core.AppVersion.Text);
 
     // The Nuzka 3 import was offered once on the first run (yes or no), so it is not asked again.
     public bool Nuzka3ImportOffered { get; set; }
