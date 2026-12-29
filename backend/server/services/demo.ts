@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { PUBLIC_DIR } from '../config';
 import type { Stores } from '../store/index';
+import type { Tournament } from '../store/tournaments';
 import { readSetup, setDemo } from '../store/setup';
 import { soundStatus } from './sound-pages';
 import type { DemoIds } from '../store/setup';
@@ -50,12 +51,23 @@ function liveDemo(stores: Stores): DemoIds | null {
   return { tournamentId: demo.tournamentId, teamIds };
 }
 
+// งานที่หน้า Home แสดง (ShellPages.cs LoadAsync): งานที่ออกอากาศอยู่ ไม่งั้นงานล่าสุดที่ยังแข่ง ไม่งั้นงานล่าสุด
+function homeEvent(stores: Stores): Tournament | null {
+  const events = stores.tournaments.list();
+  const liveId = stores.liveMatch.get().matchId;
+  const onAir = liveId ? stores.matches.get(liveId)?.tournamentId : undefined;
+  const newest = (list: Tournament[]): Tournament | null =>
+    list.reduce<Tournament | null>((best, t) => (!best || t.updatedAt > best.updatedAt ? t : best), null);
+  return events.find((t) => t.id === onAir) ?? newest(events.filter((t) => t.status === 'active')) ?? newest(events);
+}
+
 export function setupStatus(stores: Stores): SetupStatus {
   const demo = liveDemo(stores);
   const tournament = demo ? stores.tournaments.get(demo.tournamentId) : null;
   return {
     eventMade: stores.tournaments.list().length > 0,
-    teamsAdded: stores.teams.count() >= 2,
+    // ทีมในงาน ไม่ใช่ในรายชื่อทีม: มีทีมในรายชื่อแต่งานว่าง สายแข่งยังจับไม่ได้
+    teamsAdded: (homeEvent(stores)?.teamCount ?? 0) >= 2,
     lookPicked: readSetup().lookPicked,
     graphicsInObs: readSetup().obsSeen || soundStatus().graphicsInObs || null,
     demo: demo ? { tournamentId: demo.tournamentId, name: tournament?.name ?? DEMO_NAME, teams: demo.teamIds.length } : null

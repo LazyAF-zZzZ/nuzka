@@ -44,12 +44,12 @@ public sealed partial class Loc
         ["Setup.Count"] = "{0} of 4",
         ["Setup.Name"] = "Setup: {0} of 4 steps done",
         ["Setup.StepEvent"] = "Event made",
-        ["Setup.StepTeams"] = "Two or more teams",
+        ["Setup.StepTeams"] = "Two or more teams in your event",
         ["Setup.StepLook"] = "Look picked",
         ["Setup.StepObs"] = "Graphics in OBS",
         ["Setup.NotChecked"] = "not checked",
         ["Setup.NextEvent"] = "Next: make your event",
-        ["Setup.NextTeams"] = "Next: add two teams",
+        ["Setup.NextTeams"] = "Next: add two teams to your event",
         ["Setup.NextLook"] = "Next: pick a look",
         ["Setup.NextObs"] = "Next: put the graphics in OBS",
         ["Setup.AllDone"] = "All set",
@@ -83,7 +83,6 @@ public sealed partial class Loc
         ["HomeN.ColTeam"] = "Team",
         ["HomeN.ColScore"] = "Score",
 
-        ["OverlayN.Hint"] = "Every graphic for OBS. Copy one's address into an OBS \"Browser\" source. Edit opens that graphic's editor.",
     };
 
     private static readonly Dictionary<string, string> ShellTh = new()
@@ -126,12 +125,12 @@ public sealed partial class Loc
         ["Setup.Count"] = "{0} จาก 4",
         ["Setup.Name"] = "เตรียมงานแล้ว {0} จาก 4 ขั้น",
         ["Setup.StepEvent"] = "สร้างการแข่งแล้ว",
-        ["Setup.StepTeams"] = "มีทีม 2 ทีมขึ้นไป",
+        ["Setup.StepTeams"] = "มีทีมในการแข่ง 2 ทีมขึ้นไป",
         ["Setup.StepLook"] = "เลือกหน้าตาแล้ว",
         ["Setup.StepObs"] = "กราฟิกอยู่ใน OBS",
         ["Setup.NotChecked"] = "ยังไม่ได้ตรวจ",
         ["Setup.NextEvent"] = "ต่อไป: สร้างการแข่ง",
-        ["Setup.NextTeams"] = "ต่อไป: เพิ่มทีม 2 ทีม",
+        ["Setup.NextTeams"] = "ต่อไป: เพิ่มทีม 2 ทีมเข้าการแข่ง",
         ["Setup.NextLook"] = "ต่อไป: เลือกหน้าตา",
         ["Setup.NextObs"] = "ต่อไป: ใส่กราฟิกใน OBS",
         ["Setup.AllDone"] = "พร้อมแล้ว",
@@ -165,6 +164,5 @@ public sealed partial class Loc
         ["HomeN.ColTeam"] = "ทีม",
         ["HomeN.ColScore"] = "สกอร์",
 
-        ["OverlayN.Hint"] = "กราฟิกทุกอันสำหรับ OBS คัดลอกที่อยู่ไปใส่ใน source แบบ \"Browser\" ของ OBS ปุ่ม แก้ไข เปิดหน้าแก้กราฟิกนั้น",
     };
 }

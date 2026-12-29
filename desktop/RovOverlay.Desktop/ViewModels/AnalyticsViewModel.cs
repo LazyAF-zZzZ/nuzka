@@ -59,7 +59,7 @@ public sealed record HeroBar(string Hero, int Count, double Share, string CountT
     public string Spoken => $"{Hero}: {CountText}";
 }
 
-public sealed class AnalyticsViewModel : ObservableObject, IClosablePage
+public sealed class AnalyticsViewModel : ObservableObject
 {
     private readonly AppServices _s;
     private List<HeroStat> _heroes = [];
@@ -304,12 +304,5 @@ public sealed class AnalyticsViewModel : ObservableObject, IClosablePage
     {
         Build();
         OnPropertyChanged(nameof(LiveNote));
-    }
-
-    public void OnClosed()
-    {
-        _s.StateUpdated -= OnState;
-        _s.DataChanged -= OnDataChanged;
-        Loc.Instance.Changed -= OnLanguageChanged;
     }
 }

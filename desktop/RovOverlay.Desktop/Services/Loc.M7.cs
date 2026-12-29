@@ -35,7 +35,6 @@ public sealed partial class Loc
         ["Update.ChannelHint"] = "Test versions arrive earlier and break more often. Leave this alone unless you are helping test.",
         ["Notices.Title"] = "Messages",
         ["Notices.Tip"] = "Messages about the app",
-        ["Notices.Empty"] = "Nothing right now.",
         ["Notices.New"] = "{0} new messages about the app",
         ["Notices.Dismiss"] = "Got it",
         ["Notices.DismissAll"] = "Clear all",
@@ -48,7 +47,6 @@ public sealed partial class Loc
         ["Licence.MayNot"] = "You may not sell it, resell it, rent it, put it in a paid package, charge for access to it, or present it as your own product.",
         ["Licence.Keep"] = "If you change it or pass on a changed copy, keep the licence and the credit, and keep it free for the people who use it.",
         ["Licence.Assets"] = "Game names, hero images, logos and other material belong to the people who own them.",
-        ["Licence.Read"] = "Read the full licence"
     };
 
     private static readonly Dictionary<string, string> M7Th = new()
@@ -83,7 +81,6 @@ public sealed partial class Loc
         ["Update.ChannelHint"] = "เวอร์ชันทดสอบมาถึงเร็วกว่าแต่พังบ่อยกว่า ถ้าไม่ได้ช่วยทดสอบ ปล่อยไว้แบบเดิมดีที่สุด",
         ["Notices.Title"] = "ข้อความถึงคุณ",
         ["Notices.Tip"] = "ข้อความเกี่ยวกับแอป",
-        ["Notices.Empty"] = "ตอนนี้ยังไม่มีอะไร",
         ["Notices.New"] = "มีข้อความเกี่ยวกับแอป {0} เรื่อง",
         ["Notices.Dismiss"] = "รับทราบ",
         ["Notices.DismissAll"] = "ล้างทั้งหมด",
@@ -96,6 +93,5 @@ public sealed partial class Loc
         ["Licence.MayNot"] = "ห้ามนำไปขาย ขายต่อ ให้เช่า รวมในแพ็กเกจเสียเงิน เก็บเงินค่าเข้าใช้ หรืออ้างว่าเป็นผลงานของตัวเอง",
         ["Licence.Keep"] = "ถ้าแก้ไขหรือส่งต่อฉบับที่แก้แล้ว ต้องคงเงื่อนไขและเครดิตไว้ และต้องให้คนที่เอาไปใช้ได้ใช้ฟรีเหมือนกัน",
         ["Licence.Assets"] = "ชื่อเกม รูปฮีโร่ โลโก้ และสื่ออื่น ๆ เป็นของเจ้าของสิทธิ์นั้น ๆ",
-        ["Licence.Read"] = "อ่านเงื่อนไขฉบับเต็ม"
     };
 }
