@@ -168,8 +168,7 @@ test('every element id a page script reaches for exists in its page', () => {
   });
 });
 
-test('the OBS source lists agree on the new overlays', () => {
-  const web = read('js/lib/obs-sources.js');
+test('the OBS source list offers the new overlays', () => {
   const desktop = fs.readFileSync(
     path.join(__dirname, '..', '..', '..', 'desktop', 'RovOverlay.Desktop', 'ViewModels', 'PageViewModels.cs'), 'utf8'
   );
@@ -177,7 +176,6 @@ test('the OBS source lists agree on the new overlays', () => {
     ['/overlay-scene', 'scene=starting'], ['/overlay-scene', 'scene=brb'], ['/overlay-scene', 'scene=ending'],
     ['/overlay-vs', ''], ['/overlay-lower-third', ''], ['/overlay-scoreboard', '']
   ].forEach(([route, query]) => {
-    assert.ok(web.includes(`path: '${route}'`), `obs-sources.js lacks ${route}`);
     assert.ok(desktop.includes(`"${route}${query ? '?' + query : ''}"`), `PageViewModels.cs lacks ${route} ${query}`);
   });
 });

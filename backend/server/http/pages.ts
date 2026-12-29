@@ -3,16 +3,18 @@
 // เพิ่มหน้าใหม่ที่นี่ที่เดียว เช่น หน้าทัวร์นาเมนต์ / รายชื่อทีม / สถิติ
 // แล้วเพิ่มไฟล์ html ใน public/
 
-import fs from 'fs';
 import path from 'path';
 import express, { Response, Router } from 'express';
 import { PUBLIC_DIR } from '../config';
 
-// หน้าของคนคุมงานมีหน้าจอในแอพแทนหมดแล้ว ตัวติดตั้งจึงไม่เอาไฟล์พวกนี้ไปด้วย
-// (ดู $operatorPages ใน scripts/pack.ps1 และ tests/packaging.test.ts)
+// หน้าของคนคุมงานแบบ HTML ของ v2 มีหน้าจอในแอพแทนหมดแล้ว และไฟล์ถูกลบออกจาก repo แล้ว
 //
-// เส้นทางยังอยู่ครบ เพราะคนที่ bookmark /control ไว้ควรได้คำอธิบาย
-// ไม่ใช่ 500 จาก sendFile ที่หาไฟล์ไม่เจอ
+// เส้นทางเก่ายังตอบอยู่ เพราะคนที่ bookmark /control ไว้ควรได้คำอธิบาย ไม่ใช่ 404
+const RETIRED = [
+  '/', '/index.html', '/control', '/teams', '/teams/:id', '/analytics', '/design', '/hotkeys',
+  '/tournament/:id', '/tournament/:id/bracket', '/tournament/:id/drafts'
+];
+
 const MOVED_HTML = `<!doctype html>
 <html lang="th"><meta charset="utf-8">
 <title>ย้ายเข้าแอพแล้ว / Now in the app</title>
@@ -28,34 +30,18 @@ p{max-width:34rem;margin:.5rem 1.5rem}b{color:#e3c07b}small{color:#8b8f98}
 </div>`;
 
 function sendPage(res: Response, file: string): void {
-  const full = path.join(PUBLIC_DIR, file);
-  if (fs.existsSync(full)) {
-    res.setHeader('Cache-Control', 'no-cache');   // เหตุผลเดียวกับ static ใน index.ts
-    res.sendFile(full);
-    return;
-  }
-  res.status(410).type('html').send(MOVED_HTML);
+  res.setHeader('Cache-Control', 'no-cache');   // เหตุผลเดียวกับ static ใน index.ts
+  res.sendFile(path.join(PUBLIC_DIR, file));
 }
 
 // route -> ไฟล์ใน public/
 export const PAGES: Record<string, string> = {
-  // / เป็นหน้าแรกแล้ว ไม่ใช่ control panel
-  // control ย้ายไป /control ส่วน /index.html ทิ้ง redirect ไว้ให้ของเก่าที่ bookmark ไว้
-  '/': 'home.html',
-  // ทะเบียนทีมกลาง อยู่คนละระดับกับทีมในทัวร์นาเมนต์
-  //
-  // ระวัง: overlay รายชื่อทีมใน Phase 7 ห้ามใช้ /teams ซ้ำกับหน้านี้
-  // ให้ไปใช้ /overlay-teams แทน (แผน Appendix A เขียน /teams ไว้ก่อนที่หน้านี้จะมี)
-  '/teams': 'teams.html',
-  '/analytics': 'analytics.html',
-  '/control': 'control.html',
   '/overlay': 'overlay.html',
   '/overlay-1440': 'overlay-1440.html',
   '/result': 'result.html',
-  // รายชื่อทีมสำหรับเปิดก่อนเริ่มงาน ชื่อ /overlay-teams เพราะ /teams เป็นหน้าคนคุมงานแล้ว
+  // รายชื่อทีมสำหรับเปิดก่อนเริ่มงาน ชื่อ /overlay-teams เพราะ /teams เคยเป็นหน้าคนคุมงานของ v2
   '/overlay-teams': 'overlay-teams.html',
-  // กระดานสถิติ pick/ban สำหรับขึ้นจอระหว่างพัก ชื่อขึ้นต้นด้วย overlay- ด้วยเหตุผลเดียวกัน
-  // /analytics เป็นหน้าของคนคุมงานไปแล้ว
+  // กระดานสถิติ pick/ban สำหรับขึ้นจอระหว่างพัก ชื่อขึ้นต้นด้วย overlay- ด้วยเหตุผลเดียวกัน (/analytics)
   '/overlay-analytics': 'overlay-analytics.html',
   // ตารางคะแนนของรอบแบ่งกลุ่ม
   //
@@ -83,9 +69,6 @@ export const PAGES: Record<string, string> = {
   // เคยเป็นสองหน้าแยกกัน (/overlay-prev-picks กับ /overlay-prev-bans)
   // รวมเป็นหน้าเดียวแล้วลบสองหน้านั้นทิ้งตามที่ผู้ใช้สั่ง 2026-09-08
   '/overlay-prev': 'overlay-prev.html',
-  // หน้าตั้งค่าภาพพื้นหลัง แยกจาก Control Panel เพราะเป็นงานก่อนแข่ง
-  '/design': 'design.html',
-  '/hotkeys': 'hotkeys.html',
   // คู่มือผู้ใช้ ไทย/อังกฤษ อยู่ในแอพเพื่อให้เปิดอ่านได้ตอนไม่มีเน็ต
   // และตอนที่กำลังงงอยู่หน้างาน ซึ่งเป็นเวลาที่ไม่มีใครไปเปิดไฟล์ใน docs/
   '/guide': 'guide.html',
@@ -101,38 +84,9 @@ export function pageRoutes(): Router {
     router.get(route, (_req, res) => sendPage(res, file));
   });
 
-  // หน้าเดียวเสิร์ฟทุก id ตัวหน้าเว็บอ่าน id เอาเองจาก URL
-  //
-  // ระวัง: หน้านี้อยู่ลึกกว่าหน้าอื่นหนึ่งชั้น (/tournament/xxxx)
-  // ใน tournament.html ต้องอ้าง /js/... /css/... แบบเต็ม ห้ามใช้ path สัมพัทธ์
-  // ไม่งั้นเบราว์เซอร์จะไปหาที่ /tournament/js/... แล้วได้ 404
-  router.get('/tournament/:id', (_req, res) => {
-    sendPage(res, 'tournament.html');
+  router.get(RETIRED, (_req, res) => {
+    res.status(410).type('html').send(MOVED_HTML);
   });
-
-  // โปรไฟล์ทีม ลึกกว่าหน้าอื่นหนึ่งชั้นเหมือน /tournament/:id
-  // team.html จึงต้องอ้าง /js/... /css/... แบบเต็มเช่นกัน
-  router.get('/teams/:id', (_req, res) => {
-    sendPage(res, 'team.html');
-  });
-
-  // สายการแข่งแบบเห็นภาพ อยู่ลึกสองชั้น (/tournament/:id/bracket)
-  // path ของ asset ยิ่งต้องเป็นแบบเต็ม
-  router.get('/tournament/:id/bracket', (_req, res) => {
-    sendPage(res, 'bracket.html');
-  });
-
-  // ประวัติพิค/แบนของทัวร์นาเมนต์ อยู่ลึกสองชั้นเหมือนหน้าสายการแข่ง
-  //
-  // เป็นหน้าย่อยของทัวร์นาเมนต์ ไม่ได้เพิ่มลงแถบเมนู
-  // แถบเมนูต้องเหมือนกันทุกหน้าและมีเทสต์คุมอยู่ การเพิ่มหนึ่งช่องแปลว่า
-  // ต้องแก้ทุกหน้าพร้อมกัน ส่วนหน้านี้เข้าถึงจากหน้าทัวร์นาเมนต์ก็พอ
-  // (แบบเดียวกับ /tournament/:id/bracket)
-  router.get('/tournament/:id/drafts', (_req, res) => {
-    sendPage(res, 'tournament-drafts.html');
-  });
-
-  router.get('/index.html', (_req, res) => res.redirect('/control'));
 
   return router;
 }

@@ -64,7 +64,7 @@ function restoreDraft(state: GameState, slots: readonly GameSlot[], swapped = fa
 //
 // เดิมเหมาว่าอะไรที่ไม่ใช่ 'main' คือชื่อกลุ่ม แบบแพ้สองครั้งคัดออกจึงออกมาเป็น
 // "Group losers - round 1" กับ "Group grand - round 1" ซึ่งไม่มีกลุ่มไหนชื่อนั้น
-// ตรงกับชื่อที่หน้าโปรไฟล์ทีมใช้อยู่แล้ว (roundLabel ใน public/js/team.js)
+// ตรงกับชื่อที่หน้าโปรไฟล์ทีมของ v2 เคยใช้ (roundLabel)
 function label(bracket: string, round: number): string {
   if (bracket === 'main') return `Round ${round}`;
   if (bracket === 'losers') return `Losers round ${round}`;

@@ -323,18 +323,6 @@ test('a +1 key that ends a series brings back what the Control Panel needs for S
   live.clearLive();
 });
 
-// ---- หน้าตั้งค่า ----
-
-test('the hotkeys page offers the system-wide panel and no longer says it is impossible', async () => {
-  const html = String((await request('GET', '/hotkeys')).body);
-  assert.ok(html.includes('id="globalPanel"'), 'the panel is there to switch on');
-  assert.ok(html.includes('id="globalEnabled"'), 'with a switch of its own');
-  assert.ok(
-    !/cannot register system-wide shortcuts/.test(html),
-    'the page must not still claim this is impossible'
-  );
-});
-
 // รีเซ็ตปุ่ม ไม่ใช่ปิดฟีเจอร์
 //
 // เจอตอนต่อปุ่ม RESET ALL ของแผงนี้เข้ากับคำสั่ง resetGlobalHotkeys ที่มีอยู่แล้ว

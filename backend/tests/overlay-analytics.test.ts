@@ -196,27 +196,16 @@ test('the stats overlay is served, and is a broadcast page rather than an operat
   );
 });
 
-// /analytics เป็นหน้าของคนคุมงานมาตั้งแต่ Phase 8 กระดานที่ขึ้นจอต้องอยู่คนละที่
-// (กฎเดียวกับ /teams กับ /overlay-teams ซึ่งเคยชนกันมาแล้วในแผน Appendix A)
-test('the operator statistics page and the broadcast board stay apart', async () => {
-  const operator = String((await request('GET', '/analytics')).body);
-  const broadcast = String((await request('GET', '/overlay-analytics')).body);
-
-  assert.ok(operator.includes('/js/analytics.js'), '/analytics is still the operator page');
-  assert.ok(!operator.includes('overlay-analytics.js'));
-  assert.ok(!broadcast.includes('/js/analytics.js'));
-});
-
 test('the stats board is offered as an OBS source, carrying its tournament id', () => {
   const source = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'lib', 'obs-sources.js'),
+    path.join(__dirname, '..', '..', '..', 'desktop', 'RovOverlay.Desktop', 'ViewModels', 'PageViewModels.cs'),
     'utf8'
   );
   const entry = must(
-    source.split('\n').find((line) => line.includes("path: '/overlay-analytics'")),
-    'the board is in the shared OBS source list'
+    source.split('\n').find((line) => line.includes('"/overlay-analytics"')),
+    'the board is in the app\'s OBS source list'
   );
   // ไม่แนบ id = กระดานจะไปเดาเอาจากแมตช์ที่ออกอากาศ ซึ่งไม่ใช่สิ่งที่คนก๊อป
   // URL จากหน้าทัวร์นาเมนต์ตั้งใจ (เหตุผลเดียวกับ Team list)
-  assert.ok(entry.includes('perTournament: true'), 'and it is copied with the tournament id');
+  assert.ok(/, true\)/.test(entry), 'and it is copied with the tournament id');
 });

@@ -93,4 +93,4 @@ appears:
   holds tournament logic of its own.
 - `backend/CLAUDE.md` is v2's rulebook. Its rules about the server, the data model and
   the overlays still hold. Its parts about Electron and the HTML operator pages
-  describe the pages v3 is replacing.
+  describe what v3 replaced; those pages were deleted in Nuzka 4.

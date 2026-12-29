@@ -11,8 +11,8 @@ namespace RovOverlay.Desktop.ViewModels;
 
 public sealed class ObsSourceRow : ObservableObject
 {
-    // Same list and order as v2's public/js/lib/obs-sources.js. The per-tournament ones
-    // take ?tournament=<id> when copied from a tournament's own page.
+    // The one OBS source list (v2's obs-sources.js is gone); backend tournament-api.test.ts reads it and
+    // checks every path is served. The per-tournament ones take ?tournament=<id> when copied from a tournament's own page.
     private static readonly (string Name, string Path, string? Size, bool PerTournament)[] Sources =
     [
         ("Draft 1080p", "/overlay", "1920 × 1080", false),

@@ -19,8 +19,6 @@ export type Position = typeof POSITIONS[number];
 export type PositionValue = Position | '';
 
 // ป้ายที่คนอ่าน ใช้ในหน้าทะเบียนทีม
-// ฝั่งหน้าเว็บมีสำเนาของตารางนี้ใน public/js/lib/team-ui.js เพราะเป็นสคริปต์
-// แบบคลาสสิก import จาก server/ ไม่ได้ มีเทสต์กันไว้ว่าสองที่ต้องตรงกัน
 export const POSITION_LABELS: Record<Position, string> = {
   jungle: 'Jungle',
   carry: 'Carry',

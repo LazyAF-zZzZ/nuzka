@@ -290,73 +290,6 @@ test('the media directories are where we think they are', () => {
 });
 
 
-// ตัดคอมเมนต์ออกก่อนตรวจ
-//
-// ไฟล์ที่ทำถูกมักมีคอมเมนต์อธิบายว่า "ห้ามใช้ innerHTML ตรงนี้" ซึ่งเป็นสิ่งที่
-// อยากให้มี การเทียบข้อความดิบจะทำให้คอมเมนต์นั้นเองทำให้เทสต์ตก แล้วทางแก้
-// ที่ง่ายที่สุดคือลบคอมเมนต์ทิ้ง ซึ่งตรงข้ามกับที่เทสต์นี้ต้องการ
-// (พลาดท่านี้มาแล้วกับเทสต์ theme.css ในรอบก่อน)
-function codeOnly(source: string): string {
-  // หั่นสตริงเอา ไม่ใช้ regex และไม่ใช้ escape ของอักขระควบคุม
-  // (กฎเดียวกับ lib/sanitize.ts: เขียนเป็นรหัสอักขระ ไม่ใช่ backslash-n)
-  const NEWLINE = String.fromCharCode(10);
-
-  const noBlocks = source.split('/*').map((part, index) => (
-    index === 0 ? part : part.slice(part.indexOf('*/') + 2)
-  )).join(' ');
-
-  return noBlocks
-    .split(NEWLINE)
-    .map((line) => {
-      const at = line.indexOf('//');
-      return at === -1 ? line : line.slice(0, at);
-    })
-    .join(NEWLINE);
-}
-
-// ---- ชั้นที่ 7: หน้าที่วาดผลจากไฟล์ ต้องไม่ต่อ innerHTML -------------------
-
-// หน้าแรกเป็นที่เดียวในแอพที่วาดข้อความซึ่งมาจากไฟล์ของคนอื่น
-//
-// ต่อ innerHTML ตรงนั้นทีเดียว = ทีมที่ชื่อ <img onerror=...> รันสคริปต์ใน
-// ต้นทางเดียวกับหน้าคุมงาน แล้วอ่านโทเคนควบคุม overlay ไปได้
-// กฎนี้มองไม่เห็นตอนรีวิว เพราะโค้ดที่ผิดอ่านแล้วดูสวยกว่าโค้ดที่ถูก
-test('the page that renders an imported file never builds HTML from strings', () => {
-  const source = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'home.js'), 'utf8'
-  );
-
-  const backupSection = codeOnly(source.slice(source.indexOf('// สำรองข้อมูลและกู้คืน')));
-  assert.ok(backupSection.length > 500, 'the backup section is in this file');
-
-  ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write'].forEach((bad) => {
-    assert.ok(
-      !backupSection.includes(bad),
-      `home.js builds the restore preview with ${bad} - it must use textContent only`
-    );
-  });
-
-  // และต้องวาดผ่าน textContent จริงๆ ไม่ใช่แค่ไม่มี innerHTML เพราะไม่ได้วาดอะไรเลย
-  assert.ok(backupSection.includes('textContent'), 'it does render the file contents');
-});
-
-// ปุ่มกู้คืนต้องถามก่อนเสมอ ไม่ใช่ทำเลยแล้วค่อยบอก
-test('restoring asks before it touches anything', () => {
-  const source = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'home.js'), 'utf8'
-  );
-  const backupSection = codeOnly(source.slice(source.indexOf('// สำรองข้อมูลและกู้คืน')));
-
-  const previewAt = backupSection.indexOf('/api/backup/preview');
-  // หา 'การเรียก' ไม่ใช่ชื่อตัวแปร บรรทัด destructure ที่หัวไฟล์มีชื่อนี้อยู่ก่อนแล้ว
-  const confirmAt = backupSection.indexOf('confirmBox({');
-  const restoreAt = backupSection.indexOf('/api/backup/restore');
-
-  assert.ok(previewAt > -1 && confirmAt > -1 && restoreAt > -1, 'all three steps exist');
-  assert.ok(previewAt < confirmAt, 'the file is read and shown before the question is asked');
-  assert.ok(confirmAt < restoreAt, 'and the question is asked before anything is written');
-});
-
 // คำปฏิเสธที่คนคุมงานได้เห็น ต้องเป็นภาษาที่เขาเลือกไว้
 //
 // ข้อความพวกนี้เกิดที่เซิร์ฟเวอร์ แล้วหน้าเว็บส่งผ่าน t() ซึ่งใช้ทั้งประโยค
@@ -382,26 +315,4 @@ test('every refusal the import can produce has a Thai translation', () => {
       `server refusal has no Thai entry in i18n.js: ${message}`
     );
   });
-});
-
-// ---- ตัวช่วยเรียก API ของหน้าเว็บ ต้องบอกชนิดของ body เสมอ -----------------
-
-// fetch() ตั้ง Content-Type เป็น text/plain ให้เองเมื่อ body เป็นสตริง
-// ส่วน express.json() แกะเฉพาะ application/json มันจึงข้ามไปเงียบๆ
-// req.body กลายเป็น {} แล้วเซิร์ฟเวอร์เดินต่อด้วยค่าเริ่มต้นเหมือนไม่มีอะไรผิด
-//
-// เจอจริงตอนต่อปุ่มจับสายรอบน็อกเอาต์: ส่ง perGroup = 2 ไป เซิร์ฟเวอร์อ่านไม่เจอ
-// เลยได้ค่าต่ำสุดคือ 1 ผ่านเข้ารอบกลุ่มละทีมเดียว โดยไม่มี error ให้เห็น
-test('the shared fetch helper always names the type of a body it sends', () => {
-  const source = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'public', 'js', 'lib', 'app-client.js'), 'utf8'
-  );
-  const helper = source.slice(source.indexOf('async function fetchJson'));
-  const body = codeOnly(helper.slice(0, helper.indexOf('\n  }')));
-
-  assert.ok(body.includes('Content-Type'), 'fetchJson sets a content type');
-  assert.ok(
-    /options\.body/.test(body),
-    'and it decides based on whether there is a body to describe'
-  );
 });
