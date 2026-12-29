@@ -186,16 +186,20 @@
     // already let out is known by its attribute, as its computed overflow no longer says.
     function clippers() {
         const found = new Set();
+        const seen = new Set();   // an ancestor already checked has had all of its own ancestors checked too
         parts().forEach((el) => {
             for (let p = el.parentElement; p && p !== body; p = p.parentElement) {
-                if (found.has(p)) continue;
+                if (seen.has(p)) break;
+                seen.add(p);
                 if (p.hasAttribute('data-layout-overflow') || getComputedStyle(p).overflow !== 'visible') found.add(p);
             }
         });
         return found;
     }
 
+    let placedSig = '';
     function releaseClipped() {
+        const flags = [];
         clippers().forEach((group) => {
             const box = group.getBoundingClientRect();
             const out = Array.from(group.querySelectorAll('[data-layout]')).some((el) => {
@@ -204,8 +208,17 @@
                     || r.right > box.right + 1 || r.bottom > box.bottom + 1);
             });
             group.toggleAttribute('data-layout-overflow', out);
+            flags.push(out ? 1 : 0);
         });
-        // The watermark picks a free corner; tell it things have moved (overlay-size.js).
+        // The watermark picks a free corner; tell it things have moved (overlay-size.js). Only when something did:
+        // this runs twice on every state update (once a second with the draft clock), and each event made the
+        // watermark measure every element on the page. Layout is already fresh here, so reading the boxes is cheap.
+        const sig = flags.join('') + '|' + parts().map((el) => {
+            const r = el.getBoundingClientRect();
+            return Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width) + ',' + Math.round(r.height);
+        }).join(';');
+        if (sig === placedSig) return;
+        placedSig = sig;
         window.dispatchEvent(new Event('rov-layout'));
     }
 

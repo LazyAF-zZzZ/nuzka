@@ -146,11 +146,25 @@ function applyOverlayVisible(visible) {
 // timer runs - makes the image blink on air in OBS.
 // ทีมที่ไม่มีโลโก้: เอาชื่อทีมขึ้นแทนในกล่องเดียวกัน (ผู้ใช้ขอ 2026-09-30)
 // ไม่งั้นกล่อง 138px ตรงนั้นว่างเปล่า และกลางจอไม่มีอะไรบอกเลยว่าฝั่งไหนคือทีมไหน
+// Fits only when the box just lost its logo or the name changed: this runs on every state update, once a second
+// with the draft clock, and each fit measures the name over and over.
 function markNoLogo(el, missing) {
     const holder = el && el.parentElement;
     if (!holder) return;
+    const was = holder.hasAttribute('data-nologo');
     holder.toggleAttribute('data-nologo', missing);
-    if (missing && window.RovFitText) window.RovFitText(holder.querySelector('.team-name'), 0.5);
+    const name = /** @type {HTMLElement | null} */ (holder.querySelector('.team-name'));
+    if (!missing || !name || !window.RovFitText) return;
+    if (was && holder.dataset.fitName === name.textContent) return;
+    holder.dataset.fitName = name.textContent || '';
+    window.RovFitText(name, 0.5);
+}
+
+// Writes only a changed value. The draft clock sends the whole state once a second: rewriting ~20 unchanged texts
+// wakes every observer on the page (the watermark's, the layout's) for nothing.
+function setText(el, value) {
+    const text = String(value ?? '');
+    if (el && el.textContent !== text) el.textContent = text;
 }
 // A style look (css/styles) or a font arriving after the names were fitted changes their width: fit them again
 window.addEventListener('rov-fonts', () => document.fonts.ready.then(() => {
@@ -287,8 +301,8 @@ function applyDraftFx(fx) {
 function updateOverlay(state) {
     applyDraftFx(state.draftFx);
     // Update team names
-    document.getElementById('blueTeamName').textContent = state.teamBlue.name;
-    document.getElementById('redTeamName').textContent = state.teamRed.name;
+    setText(document.getElementById('blueTeamName'), state.teamBlue.name);
+    setText(document.getElementById('redTeamName'), state.teamRed.name);
     // แท็กเป็นชิ้นแยก ไม่แทนที่ชื่อ (ผู้ใช้ขอ) ซ่อนเมื่อปิดไว้หรือทีมไม่มีแท็ก
     [['blueTeamTag', state.teamBlue], ['redTeamTag', state.teamRed]].forEach(([id, team]) => {
         const tagEl = document.getElementById(id);
@@ -306,8 +320,8 @@ function updateOverlay(state) {
     });
     
     // Update center team names
-    document.getElementById('blueCenterName').textContent = state.teamBlue.name;
-    document.getElementById('redCenterName').textContent = state.teamRed.name;
+    setText(document.getElementById('blueCenterName'), state.teamBlue.name);
+    setText(document.getElementById('redCenterName'), state.teamRed.name);
 
     applyTheme(state.theme);
 
@@ -329,8 +343,8 @@ function updateOverlay(state) {
     applyOverlayVisible(state.overlayVisible !== false);
 
     // Update scores
-    document.getElementById('blueScore').textContent = state.teamBlue.score;
-    document.getElementById('redScore').textContent = state.teamRed.score;
+    setText(document.getElementById('blueScore'), state.teamBlue.score);
+    setText(document.getElementById('redScore'), state.teamRed.score);
     
     // Update timer + draft label
     const timerEl = document.getElementById('timer');
@@ -341,11 +355,11 @@ function updateOverlay(state) {
     if (timerEl) timerEl.classList.toggle('draft-done', picksDone && !state.draftRunning);
     if (timerEl) {
         if (state.draftLabel === 'coming soon') {
-            timerEl.textContent = '';
+            setText(timerEl, '');
             timerEl.classList.remove('urgent');
             lastTickSecond = null;
         } else {
-            timerEl.textContent = state.timer || '';
+            setText(timerEl, state.timer || '');
             const seconds = timerToSeconds(state.timer);
             const urgent = seconds > 0 && seconds <= 10;
             timerEl.classList.toggle('urgent', urgent);
@@ -362,28 +376,22 @@ function updateOverlay(state) {
         }
     }
     if (draftLabelEl) {
-        draftLabelEl.textContent = state.draftLabel || '';
+        setText(draftLabelEl, state.draftLabel || '');
     }
     
     // Update match info
     if (state.matchInfo) {
-        document.getElementById('tournamentName').textContent = state.matchInfo.tournament || 'ROV Premier League';
-        document.getElementById('matchTitle').textContent = shortMatchTitle(state.matchInfo.title);
+        setText(document.getElementById('tournamentName'), state.matchInfo.tournament || 'ROV Premier League');
+        setText(document.getElementById('matchTitle'), shortMatchTitle(state.matchInfo.title));
     }
     
     // Update player names
     state.teamBlue.players.forEach((player, index) => {
-        const element = document.getElementById(`bluePlayer${index}`);
-        if (element) {
-            element.textContent = player || `Player ${index + 1}`;
-        }
+        setText(document.getElementById(`bluePlayer${index}`), player || `Player ${index + 1}`);
     });
     
     state.teamRed.players.forEach((player, index) => {
-        const element = document.getElementById(`redPlayer${index}`);
-        if (element) {
-            element.textContent = player || `Player ${index + 1}`;
-        }
+        setText(document.getElementById(`redPlayer${index}`), player || `Player ${index + 1}`);
     });
     
     // Update active slots highlight
