@@ -2962,6 +2962,11 @@ running), driven with UI Automation against throwaway backends on ports 3920 and
   (`ShellViewModel.OnAirFloats`; the user's choice). Pushed aside, Easy's Control panel squeezed its player rows to
   nothing (names and lane boxes gone, Change over the score) in a window under about 1600 px. The panel covers the
   page's right edge until folded with its arrow.
+- Easy had no way to start the Starting soon countdown (found 2026-12-29 by the user, before stable 4.0.0): it lived only
+  in Pro's Control panel (Scenes card), yet the On air tab offered "When the countdown reaches 0, switch OBS to". The
+  On air tab now has a countdown row under Break screens in both modes: minutes, label, Start, Stop and the time left.
+  It binds the same `BroadcastViewModel` as the Scenes card, so nothing new reaches the backend. Checked in snapshots
+  (Easy, Thai and English, 1920 and 1280 wide, idle and running); not clicked in a real window.
 
 **Checked and fine:** the fade on Back (Esc) and on sub-pages, button hover in and out (90/140 ms), the on-air line
 fading in and out, toasts sliding in, the dialog pop-in, Easy/Pro switching on an open sub-page, the Thai pass, the empty
