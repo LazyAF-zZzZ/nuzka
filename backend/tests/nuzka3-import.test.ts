@@ -255,3 +255,33 @@ test('the routes: found, a folder without Nuzka 3 data refused, bad ids change n
   }
   assertSourceUnchanged();
 });
+
+// Nuzka 3 may still be writing while the files are copied (audit 2026-12-29, left-out item d).
+// The database and its WAL are read twice; a copy is kept only when both reads match.
+test('the database is copied only when two reads match: a write in between means read again', () => {
+  const from = path.join(TMP, 'busy-n3');
+  const to = path.join(TMP, 'busy-copy');
+  fs.mkdirSync(from, { recursive: true });
+  fs.copyFileSync(path.join(N3, 'data', 'tournament.db'), path.join(from, 'tournament.db'));
+  fs.copyFileSync(path.join(N3, 'data', 'tournament.db-wal'), path.join(from, 'tournament.db-wal'));
+
+  let calls = 0;
+  const copied = imp.copyDatabaseFiles(from, to, () => {
+    if (calls++ === 0) fs.appendFileSync(path.join(from, 'tournament.db-wal'), 'a commit landing mid-copy');
+  });
+  assert.deepStrictEqual(copied, ['tournament.db', 'tournament.db-wal']);
+  assert.strictEqual(calls, 2, 'the first pair of reads differed, so it read again');
+  for (const f of copied) assert.strictEqual(sha(path.join(to, f)), sha(path.join(from, f)), `${f} matches the source as it is now`);
+
+  // A database that never holds still is refused rather than copied torn.
+  const never = path.join(TMP, 'busy-copy-2');
+  assert.throws(
+    () => imp.copyDatabaseFiles(from, never, () => fs.appendFileSync(path.join(from, 'tournament.db'), 'x')),
+    /Nuzka 3 is still writing its database/
+  );
+  assert.ok(!fs.existsSync(never), 'nothing was written');
+
+  // No WAL at all (Nuzka 3 closed cleanly): only the database.
+  fs.rmSync(path.join(from, 'tournament.db-wal'));
+  assert.deepStrictEqual(imp.copyDatabaseFiles(from, path.join(TMP, 'busy-copy-3'), () => {}), ['tournament.db']);
+});

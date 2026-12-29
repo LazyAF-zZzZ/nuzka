@@ -6,7 +6,7 @@
 //
 //  1. A backup file, in the same format as Settings → Save a backup (logos included), in
 //     <data>/backups/, a minute after any change to teams or tournaments, every 15 minutes
-//     as a safety net, on a clean shutdown, and before any restore.
+//     as a safety net, on a clean shutdown, before any restore, and before a delete or a new bracket.
 //  2. After each backup, a WAL checkpoint, so the main database file stops lagging hours
 //     behind what the operator sees.
 //
@@ -16,6 +16,11 @@
 //    empty backups must not push the good ones out of the rotation.
 // The newest 30 are kept, plus the last one of each day for 14 days: on a busy day a backup
 // a minute fills 30 in half an hour, and a mistake noticed after lunch must still be undoable.
+//
+// Pictures, fonts and themes are stored once, by content hash, in backups/shared, and each automatic
+// backup names them ({ shared: <sha256> } in place of the bytes): 44 kept backups of an event with
+// 60 MB of pictures used to be 44 copies of every picture. Pictures no kept backup names are deleted.
+// Only automatic backups: Save a backup still writes one file with everything in it.
 //
 // Timers start in start() only, never in createApp(), so tests never write backups on
 // their own.
@@ -41,7 +46,7 @@ const EVERY_MS = 15 * 60 * 1000;
 const NAME = /^auto-\d{8}-\d{6}(-\d+)?\.json$/;
 export const isAutoBackupName = (name: string): boolean => NAME.test(name);
 
-export type BackupReason = 'change' | 'interval' | 'start' | 'shutdown' | 'before-restore' | 'manual';
+export type BackupReason = 'change' | 'interval' | 'start' | 'shutdown' | 'before-restore' | 'before-delete' | 'manual';
 
 export interface AutoBackupEntry {
   name: string;
@@ -53,6 +58,7 @@ export interface AutoBackupEntry {
   tournaments: number;
   matches: number;
   drafts: number;
+  shared?: string[];   // the hashes in backups/shared it needs; missing in entries older builds wrote
 }
 
 export type TakeResult =
@@ -62,6 +68,100 @@ export type TakeResult =
 // Worked out on use, not on import: tests point DATA_DIR at a temp folder first.
 export const backupDir = (): string => path.join(DATA_DIR, 'backups');
 const indexPath = (): string => path.join(backupDir(), 'index.json');
+const sharedDir = (): string => path.join(backupDir(), 'shared');
+const HASH = /^[0-9a-f]{64}$/;
+
+type Json = Record<string, unknown>;
+const asObj = (value: unknown): Json => (value && typeof value === 'object' && !Array.isArray(value) ? value as Json : {});
+const sha256 = (body: Buffer | string): string => crypto.createHash('sha256').update(body).digest('hex');
+
+// Every place in a backup's data that holds bytes: picture maps and the font list hold { bytes },
+// a theme is a whole JSON value. put(undefined) removes it.
+interface Spot { value: unknown; json: boolean; put(value: unknown): void }
+function spots(data: unknown): Spot[] {
+  const d = asObj(data);
+  const out: Spot[] = [];
+  for (const name of ['logos', 'skins', 'layoutImages', 'draftThemes']) {
+    const map = asObj(d[name]);
+    for (const key of Object.keys(map)) {
+      out.push({ value: map[key], json: name === 'draftThemes', put: (v) => { if (v === undefined) delete map[key]; else map[key] = v; } });
+    }
+  }
+  const fonts = d.fonts;
+  if (Array.isArray(fonts)) fonts.forEach((v, i) => out.push({ value: v, json: false, put: (nv) => { fonts[i] = nv ?? null; } }));
+  return out;
+}
+
+// Takes the bytes out of data, leaving { shared: hash }; returns what to store under each hash.
+function shareOut(data: unknown): Map<string, Buffer> {
+  const bodies = new Map<string, Buffer>();
+  for (const spot of spots(data)) {
+    const v = asObj(spot.value);
+    const body = spot.json ? Buffer.from(JSON.stringify(spot.value)) : typeof v.bytes === 'string' ? Buffer.from(v.bytes, 'base64') : null;
+    if (!body) continue;
+    const hash = sha256(body);
+    bodies.set(hash, body);
+    if (spot.json) { spot.put({ shared: hash }); continue; }
+    const { bytes: _bytes, ...rest } = v;
+    spot.put({ ...rest, shared: hash });
+  }
+  return bodies;
+}
+
+// The reverse, before readBackup checks the file. A shared file that is gone drops only that picture.
+function shareIn(data: unknown): void {
+  for (const spot of spots(data)) {
+    const v = asObj(spot.value);
+    if (typeof v.shared !== 'string') continue;   // a self-contained (older) backup
+    let body: Buffer | null = null;
+    try { if (HASH.test(v.shared)) body = fs.readFileSync(path.join(sharedDir(), v.shared)); } catch { /* gone */ }
+    if (!body) { spot.put(undefined); continue; }
+    if (spot.json) {
+      try { spot.put(JSON.parse(body.toString('utf8'))); } catch { spot.put(undefined); }
+      continue;
+    }
+    const { shared: _shared, ...rest } = v;
+    spot.put({ ...rest, bytes: body.toString('base64') });
+  }
+}
+
+const refsOf = (data: unknown): string[] =>
+  [...new Set(spots(data).map((s) => asObj(s.value).shared).filter((h): h is string => typeof h === 'string' && HASH.test(h)))];
+
+// An automatic backup as restore reads it: parsed, with its shared pictures put back in.
+export function readAutoBackupFile(name: string): unknown {
+  const parsed = JSON.parse(fs.readFileSync(path.join(backupDir(), name), 'utf8'));
+  shareIn(asObj(parsed).data);
+  return parsed;
+}
+
+// A shared file is written once and never changed, so one already there is the same bytes.
+function writeShared(bodies: Map<string, Buffer>): void {
+  if (bodies.size) fs.mkdirSync(sharedDir(), { recursive: true });
+  for (const [hash, body] of bodies) {
+    const target = path.join(sharedDir(), hash);
+    if (fs.existsSync(target)) continue;
+    fs.writeFileSync(`${target}.tmp`, body);
+    fs.renameSync(`${target}.tmp`, target);
+  }
+}
+
+// Deletes shared files no kept backup names. If what one needs can't be told, nothing is deleted.
+function pruneShared(kept: AutoBackupEntry[]): void {
+  if (!fs.existsSync(sharedDir())) return;
+  const used = new Set<string>();
+  for (const entry of kept) {
+    let refs = entry.shared;
+    if (!refs) {
+      try { refs = refsOf(asObj(JSON.parse(fs.readFileSync(path.join(backupDir(), entry.name), 'utf8'))).data); } catch { return; }
+    }
+    refs.forEach((h) => used.add(h));
+  }
+  for (const name of fs.readdirSync(sharedDir())) {
+    if (used.has(name)) continue;
+    try { fs.rmSync(path.join(sharedDir(), name), { force: true }); } catch { /* next time */ }
+  }
+}
 
 function isEntry(value: unknown): value is AutoBackupEntry {
   const e = value as AutoBackupEntry;
@@ -88,22 +188,22 @@ function describeFile(name: string): AutoBackupEntry | null {
   try {
     const full = path.join(backupDir(), name);
     const text = fs.readFileSync(full, 'utf8');
-    const read = readBackup(JSON.parse(text));
+    const parsed = JSON.parse(text);
+    const read = readBackup(parsed);   // counts only: shared pictures needn't be read for those
     if (read.error !== undefined) return null;
     const s = summarise(read.file);
+    const data = asObj(parsed).data;
     return {
       name, at: Date.parse(read.file.exportedAt) || fs.statSync(full).mtimeMs, reason: 'manual',
-      fingerprint: fingerprint(read.file.data), bytes: Buffer.byteLength(text),
-      teams: s.teams, tournaments: s.tournaments, matches: s.matches, drafts: s.drafts
+      fingerprint: fingerprint(data), bytes: Buffer.byteLength(text),
+      teams: s.teams, tournaments: s.tournaments, matches: s.matches, drafts: s.drafts, shared: refsOf(data)
     };
   } catch {
     return null;
   }
 }
 
-function fingerprint(data: unknown): string {
-  return crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex');
-}
+const fingerprint = (data: unknown): string => sha256(JSON.stringify(data));
 
 // UTC, so the name sorts and never depends on the PC's calendar (a Thai culture writes
 // 2569 for 2026; see docs/PLAN.md §9).
@@ -121,10 +221,11 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
   if (!isDatabaseOpen() && !fs.existsSync(TOURNAMENT_DB_PATH)) return { written: false, skipped: 'empty' };
   try {
     // The overlay design rides along (B1), so going back to this point brings the look back too.
-    const file = getStores().backup.exportAll(APP_VERSION, designOf(getState()));
+    const file = getStores().backup.exportAll(APP_VERSION, designOf(getState()), Infinity);
     const s = summarise(file);
     if (s.teams === 0 && s.tournaments === 0) return { written: false, skipped: 'empty' };
 
+    const bodies = shareOut(file.data);
     const print = fingerprint(file.data);
     const existing = listBackups();
     if (existing[0] && existing[0].fingerprint === print && reason !== 'before-restore') {
@@ -132,6 +233,7 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
     }
 
     fs.mkdirSync(backupDir(), { recursive: true });
+    writeShared(bodies);   // before the file that names them
     const name = fileName(now, new Set(existing.map((e) => e.name)));
     const text = JSON.stringify(file);
     const temp = path.join(backupDir(), `${name}.tmp`);
@@ -140,7 +242,7 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
 
     const entry: AutoBackupEntry = {
       name, at: now, reason, fingerprint: print, bytes: Buffer.byteLength(text),
-      teams: s.teams, tournaments: s.tournaments, matches: s.matches, drafts: s.drafts
+      teams: s.teams, tournaments: s.tournaments, matches: s.matches, drafts: s.drafts, shared: [...bodies.keys()]
     };
     const all = [entry, ...existing].sort((a, b) => b.at - a.at);
     const kept = toKeep(all, now);
@@ -149,6 +251,7 @@ export function takeBackup(reason: BackupReason, now = Date.now()): TakeResult {
       try { fs.rmSync(path.join(backupDir(), old.name), { force: true }); } catch { /* next time */ }
     }
     writeJson(indexPath(), kept);
+    pruneShared(kept);
     checkpoint();
     return { written: true, entry };
   } catch (error) {
@@ -188,7 +291,7 @@ export function restoreBackup(name: string): { report: RestoreReport } | { error
   if (!fs.existsSync(full)) return { error: 'That backup is not there any more', status: 404 };
   let parsed: unknown;
   try {
-    parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
+    parsed = readAutoBackupFile(name);
   } catch {
     return { error: 'That backup file cannot be read', status: 400 };
   }

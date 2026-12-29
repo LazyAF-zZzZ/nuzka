@@ -19,7 +19,7 @@ import { flushState, getState, setState } from '../store/live-state';
 import { readBackup } from '../domain/backup';
 import { sanitizeState } from '../domain/match';
 import { DESIGN_KEYS } from '../domain/settings';
-import { backupDir, isAutoBackupName, listBackups } from './auto-backup';
+import { backupDir, isAutoBackupName, listBackups, readAutoBackupFile } from './auto-backup';
 import { loadJson, writeJson } from '../lib/json';
 import { IMPORT_POINT, UNDO_POINT, applyAtStart } from './nuzka3-import';
 
@@ -169,7 +169,7 @@ function runGoBack(id: string, now: number): GoBackOutcome {
   // Read and check the whole backup before touching today's files.
   let read;
   try {
-    read = readBackup(JSON.parse(fs.readFileSync(path.join(backupDir(), id), 'utf8')));
+    read = readBackup(readAutoBackupFile(id));
   } catch {
     return { id, ok: false, error: 'That backup is not there any more, or cannot be read' };
   }

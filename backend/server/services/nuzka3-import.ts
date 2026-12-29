@@ -1,6 +1,6 @@
 // "Bring my events from Nuzka 3" (docs/PLAN.md "Nuzka 4: its own app, and the Nuzka 3 import").
 //
-// Rule one: Nuzka 3's folder is only ever read, by plain file copies. Not even SQLite opens it:
+// Rule one: Nuzka 3's folder is only ever read, by plain file copies (the database twice, until two reads match). Not even SQLite opens it:
 // opening a WAL database writes a -shm and checkpoints on close (PLAN §9). Everything is copied
 // into <data>/backups/nuzka3-import/<id>/incoming first, and only those copies are ever opened.
 //
@@ -130,6 +130,35 @@ function shippedSounds(): Buffer[] {
   }
 }
 
+const DB_FILES = ['tournament.db', 'tournament.db-wal'];
+
+// Nuzka 3 may still be writing (the app asks first, but the backend can't tell). A plain copy taken
+// mid-write can tear a page, or pair a database and a WAL from either side of a checkpoint. Opening
+// it with SQLite instead, even read-only, would write its -shm (rule one). So: read both files, wait,
+// read them again, and keep the copy only when the two reads match. between: the wait, for tests.
+export function copyDatabaseFiles(fromDir: string, toDir: string, between = (): void => sleep(150), attempts = 5): string[] {
+  const read = (): (Buffer | null)[] => DB_FILES.map((name) => {
+    try { return fs.readFileSync(path.join(fromDir, name)); } catch { return null; }
+  });
+  for (let i = 0; i < attempts; i++) {
+    const first = read();
+    between();
+    const second = read();
+    if (!first.every((b, n) => (b === null ? second[n] === null : second[n] !== null && b.equals(second[n] as Buffer)))) continue;
+    fs.mkdirSync(toDir, { recursive: true });
+    return DB_FILES.filter((name, n) => {
+      if (second[n] === null) return false;
+      fs.writeFileSync(path.join(toDir, name), second[n] as Buffer);
+      return true;
+    });
+  }
+  throw new Error('Nuzka 3 is still writing its database. Close Nuzka 3 and try again.');
+}
+
+function sleep(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 export type PrepareResult =
   | { manifest: ImportManifest; alreadyHere: { teams: number; tournaments: number }; error?: undefined }
   | { error: string; manifest?: undefined };
@@ -154,8 +183,9 @@ export function prepareImport(source: string, installDir: string | null = null, 
   const incoming = path.join(dirOf(id), 'incoming');
   const items: Item[] = [];
   try {
+    for (const name of copyDatabaseFiles(path.join(root, 'data'), path.join(incoming, 'data'))) items.push(['data', name]);
     for (const item of ALL) {
-      if (item[0] === 'sounds') continue;
+      if (item[0] === 'sounds' || DB_FILES.includes(item[1])) continue;
       const from = path.join(root, item[0], item[1]);
       if (!exists(from)) continue;
       fs.cpSync(from, inSet(incoming, item), { recursive: true });

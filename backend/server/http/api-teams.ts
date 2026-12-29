@@ -14,6 +14,7 @@ import { getState } from '../store/live-state';
 import { requireControl } from './auth';
 import { validateUpload, rawImage } from './upload';
 import { notifyData } from '../services/sync';
+import { takeBackup } from '../services/auto-backup';
 import { loadTeamIntoSide, refreshLiveTeamLogo } from '../services/live-match';
 
 const NOT_FOUND = /not found/i;
@@ -169,6 +170,7 @@ export function teamRoutes(): Router {
       res.status(404).json({ error: 'Team not found' });
       return;
     }
+    takeBackup('before-delete');
     // ลบไฟล์ก่อน แล้วค่อยลบแถว ถ้าสลับกันแล้วลบแถวสำเร็จแต่ลบไฟล์พลาด
     // จะเหลือไฟล์กำพร้าที่ไม่มีอะไรอ้างถึงอีกเลย
     removeTeamLogoFiles(req.params.id);
@@ -203,6 +205,7 @@ export function teamRoutes(): Router {
     }
 
     const { teams } = getStores();
+    takeBackup('before-delete');
     const removed: string[] = [];
     const missing: string[] = [];
 

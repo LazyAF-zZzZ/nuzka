@@ -158,8 +158,11 @@ export function createApp(): Express {
       return;
     }
     const status = err.status || err.statusCode || 500;
+    // 413: a body past its route's limit (a backup over MAX_FILE_BYTES, a picture over its upload cap).
     res.status(status).json({
-      error: status === 400 ? 'That request body could not be read' : 'Something went wrong'
+      error: status === 400 ? 'That request body could not be read'
+        : status === 413 ? 'This file is too large to open.'
+          : 'Something went wrong'
     });
   });
 
