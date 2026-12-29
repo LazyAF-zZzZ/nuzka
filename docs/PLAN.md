@@ -8,14 +8,14 @@ session with no conversation history should be able to continue from here and
 
 ## 0. Where things stand
 
-**Last updated 2026-12-29: 4.0.0-beta.3 and beta.4 released as pre-releases on `nuzka4`, beta.3 to beta.4 updated inside the app, and stable 4.0.0 stamped, not yet uploaded (see "Release Nuzka 4.0" at the end). Before that the same day: style looks: five new built-in looks (Studio Glass, Neon Arcade, Riso Zine, Lacquer & Gold, Tactical HUD) that also restyle every broadcast graphic through a style sheet per look (the draft bar, scoreboard, lower third, team list and break scenes since 2026-12-28; VS, result, standings, stats board, head to head, team picks, team card and previous picks since 2026-12-29), UNRELEASED (see "Style looks" at the end). Before that the same day: the Easy overlay editor: a graphic opened in Easy shows one panel on the right instead of the Pro tools, where a click picks one part (never drags) and the panel changes its text, colour (saying whether that changes every graphic, this graphic or this part), picture, size (S/M/L/XL) and Show; looks, colours from the team logo, drag-and-drop pictures, Undo and Start over, UNRELEASED (see "Easy overlay editor" at the end). Before that 2026-12-27: Nuzka 4's new shell: an icon rail (Home, Event, Teams, Overlay, Live, Stats; Help, Support, Settings), an On air panel, a Home of tiles, an app-wide Easy/Pro mode, the coral theme with contrast fixes, Oxanium and Kanit embedded, Hotkeys moved into Settings, UNRELEASED (see "Nuzka 4 shell" at the end). Before that the same day: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
+**Last updated 2026-12-29: fixes from the full audit of the same day merged into `main` (six branches: backups and data safety, live control, shell, overlays, release and install, the retired v2 pages deleted), UNRELEASED, not in the 4.0.0 release notes yet (see "Audit fixes (2026-12-29)" at the end). Before that the same day: 4.0.0-beta.3 and beta.4 released as pre-releases on `nuzka4`, beta.3 to beta.4 updated inside the app, and stable 4.0.0 stamped, not yet uploaded (see "Release Nuzka 4.0" at the end). Before that the same day: style looks: five new built-in looks (Studio Glass, Neon Arcade, Riso Zine, Lacquer & Gold, Tactical HUD) that also restyle every broadcast graphic through a style sheet per look (the draft bar, scoreboard, lower third, team list and break scenes since 2026-12-28; VS, result, standings, stats board, head to head, team picks, team card and previous picks since 2026-12-29), UNRELEASED (see "Style looks" at the end). Before that the same day: the Easy overlay editor: a graphic opened in Easy shows one panel on the right instead of the Pro tools, where a click picks one part (never drags) and the panel changes its text, colour (saying whether that changes every graphic, this graphic or this part), picture, size (S/M/L/XL) and Show; looks, colours from the team logo, drag-and-drop pictures, Undo and Start over, UNRELEASED (see "Easy overlay editor" at the end). Before that 2026-12-27: Nuzka 4's new shell: an icon rail (Home, Event, Teams, Overlay, Live, Stats; Help, Support, Settings), an On air panel, a Home of tiles, an app-wide Easy/Pro mode, the coral theme with contrast fixes, Oxanium and Kanit embedded, Hotkeys moved into Settings, UNRELEASED (see "Nuzka 4 shell" at the end). Before that the same day: one command releases either app (`scripts/release.ps1`: branch, channel, node, output folder and repo checks, a dry run, Latest kept in place), an update never asks while a draft or the overlay is on air, "What's new" once after an update, and notices that compare full SemVer with an optional `channel`, UNRELEASED (see "Release pipeline and update QoL" at the end). Before that the same day: Nuzka 4 is its own app on `main` (pack id Nuzka4, `Nuzka4.exe`, `%APPDATA%\Nuzka4`, port 3100, backend id `nuzka-4`, its own release repo, not yet created) with "Bring my events from Nuzka 3" (copy only, fill or merge, undo), UNRELEASED (see "Nuzka 4: its own app, and the Nuzka 3 import" at the end). Before that the same day: data safety, UNRELEASED and version not bumped: a raw copy of the database at every start, a copy before any migration, a database from a newer version refused, a start check reported in `/api/app-info`, "Go back to this point" (the backend is restarted onto a copy, today's files kept aside), the overlay design and layout pictures in backups, `state.json.bad`, and the Settings backup list as a timeline (see "Data safety" at the end). Before that 2026-12-26: 3.4.1 released (Latest, stable): user sounds in `%APPDATA%\RovOverlayTool3\sounds` with Nuzka's own as a per-name fallback, an every-start rescue from the old folder, an Open sounds folder button, the same three built-in sounds as before (the user's choice: they come from the game, like the hero portraits) and the Guide screen fix (see "Release 3.4.1" and "Fix planned: sounds lost on update" at the end). The 3.4.1 notice is live (`eb022b0`) and the `nuzka-3` branch is cut from `main` at `eb022b0` (local, not pushed). Before that 2026-12-07: theme import guide with pictures on the landing page (`site/theme.html`) and in the in-app guide, in-app part UNRELEASED (see "Theme import guide" at the end). Before that the same day: 3.4.0 (stable) released, everything from 3.4.0-beta.1 to beta.5 (see "3.4.0 released" at the end). Before that the same day: 3.4.0-beta.5 published as a pre-release after an audit (commit `826eb9f`); beta.4 was never uploaded and is superseded (see "3.4.0-beta.5" at the end). Before that the same day: 3.4.0-beta.4 built locally with image parts ("+ Add image") and groups in the layout editor (see "Image parts and groups" at the end). Before that: layout editor panel made easier to read (see "Layout editor panel" at the end); backups keep big skins and the theme library, Ending names a winner only when the series is won, UNRELEASED (see "Known gaps closed" at the end). Before that 2026-12-04: audit fixes to backups, drafts, notices and the key shop, app UNRELEASED, key shop deployed (see "Audit fixes" at the end). Before that 2026-11-26: draft bar theme file (export/import), bar animations, a front image layer and an on-air text-style fix, UNRELEASED (see "Draft bar theme file and bar animations" at the end). Before that 2026-10-01: break scenes, lower third, VS, scoreboard and animated backgrounds added, UNRELEASED (see "Scenes" below). Before that 2026-09-30: 3.2.2 released (see "3.2.2 released" below); 3.2.0 and 3.2.1 released the same day. The app is renamed **Nuzka** (§1). Supporter keys S1-S3 done (§10), ready to ship together once the user has seen the watermark in OBS and chosen prices. Before that, 2026-09-27: S1, S2. Before that, 2026-09-14. M1 `e826fb3`, M2 `6f736b3`, M3 `ab3bdf8`, M4 `c3ac12a`, M5 `3fcb2a9`, M6 `c615d39`, M7 `79c5f41`, M8 `7e13667`, 3.0.6 and 3.0.7 in the commits after those, the flow and UI work in `83e558c`, 3.0.8 in `182ea91`.**
 
 | Area | State |
 |---|---|
 | Backend (`backend/`) | Copied from v2 at `6c69766` (v2.0.2 plus two overlay commits). Builds; **564 tests, all passing, nothing skipped** (2026-12-27). M6 added the v2 importer; M7 revived the "installer never ships uploaded images" guard; M8 added `tests/packaging.test.ts`, which keeps the bundle's page list honest in both directions. |
 | Desktop app (`desktop/`) | WPF on .NET 10. Builds with no warnings. Starts or attaches to the backend, live title strip, icon rail and On air panel (Nuzka 4), OBS source list, toasts, Thai/English, back stack (Esc / mouse back), notice bell, first-run licence. |
-| Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, and since M8 the installer no longer carries the ten HTML operator pages they replaced. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
-| Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the pages the installer drops. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
+| Native screens | **All of them**: Home, tournament detail, team registry, team profile, Control Panel, bracket, analytics, pick/ban history, Design, Hotkeys, Guide, Settings. No screen opens a web page any more, The ten HTML operator pages they replaced were stripped from the installer in M8 and deleted from the repo with their scripts, styles and shared libraries on 2026-12-29 (audit finding 16, about 8,600 lines); their routes answer 410 with a pointer to the app. The manual (`/guide`) and the sound check (`/sfx-test`) still ship: nothing replaced those, and the Guide screen has a button that opens the manual in a browser. |
+| Verified how | Every native screen rendered with seeded data (--snapshot, §3) in both languages; anything in its own window cannot be (§8), which is how 3.0.0 shipped unable to open one at all. 3.0.5 has been **installed from its own Setup and watched opening a real window**, serving its overlays and answering 410 on the retired operator routes. The v2 import runs against a synthetic v2 install in the tests, with the v2 folder asserted byte-identical afterwards. The **game-over flow has been clicked through for real**: on 2026-09-14 with the GAME OVER buttons, and again on 2026-09-15 after they became **+1** on the score - `scripts/uia.ps1` pressed +1 twice and Put on air in a live window against a throwaway backend, checked there was no dialog, that the server recorded 1-0 then 2-0 with the series complete and no game 3, and that the panel read "PSG Esports win the series 2–0". The other clicking flows are still unverified (§8). |
 | Updates / notifications | **Built** (§5). Velopack 1.2.0 against GitHub Releases, applied when the app closes and never on its own; a notice feed with a bell in the title bar. |
 
 Next: whatever the people using it ask for. 3.0.5 through **3.0.9** are published. New
@@ -209,7 +209,7 @@ Settled with the user on 2026-09-11. Do not re-litigate.
   update feed, `APP_ID` `rov-overlay-v3`, so installed copies keep updating and keep their
   data. **"ROV Overlay Tool" stays wherever it names v2**, which really has that name: the
   v2 importer, "most likely ROV Overlay Tool v2" on a busy port, the guide's moving-from-v2
-  section. The unshipped HTML operator pages were left alone.
+  section. The HTML operator pages were deleted on 2026-12-29 (audit finding 16).
 - **The overlays stay HTML/CSS/JS**, served to OBS as browser sources, unchanged from v2.
 - **The operator UI is native C#** (WPF). The user picked native over a React shell
   inside Electron.
@@ -436,6 +436,11 @@ docs/v2/            v2's plan, guide and notes, for reference
 | S5 | **Key shop**: Stripe (PromptPay + card) behind a Cloudflare Worker in `cloud/`; the app's Support → Get a key opens it (§10) | **built and tested locally 2026-09-28** (11 tests, fake Stripe); **not deployed**: waits for the user's Stripe and Cloudflare accounts |
 
 ## 8. Open items
+
+- **Audit fixes 2026-12-29, follow-ups** (see "Audit fixes (2026-12-29)" at the end): the overlay fixes need the user's
+  check in OBS; the draft release flow (`-Publish`, `-UploadOnly`) and the Setup folder rule have only been dry-run;
+  automatic backup files are no longer self-contained (pictures in `backups/shared/`); the smaller leftovers are listed
+  there.
 
 - **The second five style looks are held out of 4.0.0** (the user, 2026-12-29: "Hold them back"). Swiss Block, Ink &
   Brush, Pixel Quest, Chrome Y2K and Comic Panel were merged into main (71a8372) after the stable dry run; main now has a
@@ -698,8 +703,8 @@ docs/v2/            v2's plan, guide and notes, for reference
   `state.theme.teamCard`, default `#3b82f6` — the value that used to be hard-coded in
   `overlay-teams.css`, so a theme nobody has touched draws exactly the card it drew before.
   It shows as "Team card" in Design > Colours and sizes. It is a real theme colour, so it lives
-  in all three default files that `tests/theme-defaults.test.ts` keeps in step
-  (`THEME_DEFAULTS`, `:root` in `overlay.css`, `THEME_DEFAULTS` in `design.js`) and carries over
+  in both default files that `tests/theme-defaults.test.ts` keeps in step
+  (`THEME_DEFAULTS` and `:root` in `overlay.css`; the third copy in `design.js` went with the Design page on 2026-12-29) and carries over
   with the rest of the theme, even though the draft overlay never draws with it — that test
   requires every theme key to own a `--ov-*` token, and a key wired to only one page would fail
   it. `overlay-teams.js` derives two more variables from it: `--ov-team-card-rgb` for the tag's
@@ -901,7 +906,7 @@ to each page title". The app's Design screen, its view model and its menu entry 
   relative unless one of its absolute descendants is anchored outside it. Hidden where a background image is on.
 - Global editor rules (`#layout-editor label` stacks vertically, `input` is full width) are meant for
   the Layout tab's X/Y boxes; Style tick boxes override both.
-- Not done: the Design.*, Fonts.*, Layout.* and TeamList.* strings in Loc.M5.cs are now unused.
+- Done 2026-12-29 (audit fix): the Design.*, Fonts.*, Layout.* and TeamList.* strings were deleted from Loc.M5.cs.
 
 ### Overlay review (2026-09-30, 3.2.2-beta.1)
 
@@ -1006,6 +1011,47 @@ repo called rov_overlay_v3**: that would break those redirects. The local folder
 `rov_overlay_v3` (tests in import-v2 rely on that basename).
 
 ## 9. Traps already paid for
+
+- **A score box must not send per key press** (2026-12-29, audit 1). "Select the 2, type 2" passes through an empty
+  box; sent as 0 it cleared the series winner and the server wiped every later bracket match (or re-credited a game on
+  the Control panel). Score boxes now commit on Enter or leaving the box (`core:Ui.CommitOnEnter`), and `Scores.Parse`
+  returns null for empty or half-typed text, which is put back, never sent. With a LostFocus binding, don't raise
+  PropertyChanged for a box being typed in: WPF puts the old value over the uncommitted text (`MatchCard.Apply` skips
+  ScoreA/ScoreB while editing).
+- **Bracket `Build()` recreates every card container** (`Sections.Clear()`), which takes focus away. A result that
+  changes no layout now updates cards in place; language change and redraw still rebuild.
+- **Going live on the match already on air resets it** (stops the draft clock). `GoLive.PutOnAirAsync` skips the POST
+  when that match is live and unfinished and only opens Live; every "put on air" goes through it and asks before
+  replacing another live match.
+- **A debounced send plus a button press: the next state push wins.** After a swap focus is on a button, so
+  `IsEditing` is false and the 1 s push restored the old names before the 450 ms send. Swaps call
+  `PlayerSlot.SaveNow()`; `ControlView` flushes every typed field when a TextBox loses keyboard focus.
+- **Rail pages are made once and kept, and the shell calls `OnClosed()` on whatever page you leave**, rail pages
+  included. Never implement `IClosablePage` on a rail page or anything it holds (audit 6: Stats and Help went stale).
+- **`Window.Closing` also fires during `Application.Shutdown()`, which ignores a cancel.** The on-air close question in
+  `App.xaml.cs` is skipped through `_quitting` (App's `private new void Shutdown()`, `SessionEnding`) and
+  `Updates.IsApplying`. A `Shutdown()` from outside `App` must set a flag the same way.
+- **The setup ring's "teams" step means teams in the event Home shows**, picked the same way in `services/demo.ts`
+  and `ShellPages.cs LoadAsync` (on air, else newest active, else newest). Change one, change the other.
+- **A backup file's size is the sum of every part's cap.** Fonts 24 MB raw (32 MB base64), themes 16 MB and layout
+  pictures 8 MB already filled most of the 64 MB restore limit before logos and backgrounds. Any new kind of bytes in
+  a backup goes through `fitPictures`' budget (`store/backup.ts`), or the file can pass 64 MB again.
+- **`rov-layout` is a "parts moved" signal only the watermark listens to**, gated by a signature of part boxes and
+  overflow flags in `releaseClipped`. The watermark is never placed while hidden: anything that unhides it calls
+  `placeWatermark()` in the same task. A board's error note is set before its signature early return, or "Could not
+  load" stays on air after the data comes back.
+- **Velopack 1.2.0 reads only the first 10 releases** (`per_page=10&page=1`), betas and stables together. Ten betas
+  after a stable hide that stable from older stable copies. `release.ps1` refuses such a beta; delete old beta
+  releases first.
+- **vpk cannot finish a half-done upload** (even `--merge true` stops at the first asset the release has), so
+  `-UploadOnly` deletes the draft and starts over, and only ever touches drafts. **A draft has no tag until it is
+  published**, and GitHub then tags `target_commitish`: `release.ps1` pins the built commit's sha.
+- **Windows PowerShell 5.1's `ConvertFrom-Json` hands a JSON array on as one object**: unroll with
+  `| ForEach-Object { $_ }` before `Where-Object`.
+- **The OBS source list is the desktop's `ObsSourceRow.Sources` alone** (v2's `obs-sources.js` is gone). Tests
+  regex-read its `("Name", "/path", …)` tuples from `PageViewModels.cs`; changing that tuple shape breaks the tests,
+  not the app. **Page tests that read by route, not file name, hide from a grep**: deleting pages needs a grep for the
+  routes too.
 
 - **Broadcast CSS class names are shared by every broadcast page** (2026-12-28). A new `.bc-footer` on the scene page
   collided with the VS graphic's own `.bc-footer`, and the "hidden unless a style shows it" rule hid VS's footer in
@@ -2275,10 +2321,12 @@ stops there with the plan printed.
 | Tools, repo | no `vpk`, `gh` not logged in, the release repo unreadable, `v<version>` already released |
 | Output folder | a package newer than the version (a rehearsal build); the newest older one on this channel never uploaded (the delta would build on it); the version already packed (`-UploadOnly` uploads it as it is, since vpk can't pack it twice) |
 
-Then: backend tests, the checkout's `pack.ps1`, `vpk upload github` (`--pre` for a beta), the app-named
-Setup/Portable uploaded and the pack-id-named copies deleted, a beta forced to pre-release, GitHub "Latest" put back
-on the previous release after a beta (or on the new one after a stable), and the `notices.json` entry printed with
-the right `minVersion`/`maxVersion` (and `channel` for a Nuzka 4 beta). It never edits `notices.json`. `pack.ps1`
+Then: backend tests, the checkout's `pack.ps1`, `vpk upload github --publish false` (a DRAFT, `--pre` for a beta,
+tag pinned to the built commit), the app-named Setup/Portable uploaded and the pack-id-named copies deleted, and STOP:
+the user installs the Setup from Explorer. Then `release.ps1 -Version X -Publish`: the draft goes live, a beta stays
+pre-release and off Latest, a stable takes Latest, and the `notices.json` entry is printed with the right
+`minVersion`/`maxVersion` (and `channel` for a Nuzka 4 beta) and a real `expires` (since 2026-12-29, audit finding 10;
+before that the upload published at once). It never edits `notices.json`. `pack.ps1`
 lost `-Publish` (uploading is `release.ps1`'s job) and copies the version's release notes into the bundle as
 `release-notes.md`. Missing release notes are a warning, not a refusal.
 
@@ -2981,3 +3029,82 @@ first run (licence, server-down screen, Retry, every empty state).
 **Not verified:** a real mouse (hover after a dialog closes, the mouse's back button, Ctrl+K and Tab order need a
 person at the keyboard); smoothness at 180 Hz (captures are about 25 ms apart). The open questions are in §8.
 
+### Audit fixes (2026-12-29, merged into main, UNRELEASED)
+
+A full audit the same day (report kept outside the repo, in the coordinating session's notes folder as
+`AUDIT-2026-12-29.md`) found 20 problems and 5 smaller ones. The user said "Fix all"; six side sessions fixed them on
+their own branches, which were merged into `main` together (merge commits `09ffb89` to `6828ba0`). The merged tree was
+tested as one: `npm test` 611 of 612 (the 1 failure is the import-v2 folder-name test, which only fails outside a folder
+named `rov_overlay_v3`), `typecheck:web` clean, desktop build 0 warnings, Checks pass. They are not in the 4.0.0 release
+notes (`docs/release-notes/4.0.0.md`) yet.
+
+- **Backups and data safety** (`fix-backups`, findings 2, 3, 9, (d)). A saved backup always fits under the 64 MB restore
+  limit: `fitPictures` in `store/backup.ts` leaves out logos, then backgrounds, past the room fonts, themes and layout
+  pictures leave, counts them (`logosLeftOut`, `skinsLeftOut`, no `BACKUP_VERSION` bump) and the restore preview says so;
+  a 413 now reads "This file is too large to open.". `takeBackup('before-delete')` runs first in DELETE tournament,
+  DELETE tournament team, draw/redraw bracket, playoffs, clear bracket, DELETE team and bulk-delete (skipped when nothing
+  changed since the newest backup). Automatic backups keep each picture, font and theme once in `backups/shared/<sha256>`
+  and reference it; shared files no kept backup names are pruned; `readAutoBackupFile` puts the bytes back for restore
+  and Go back; Save a backup still writes one self-contained file. The Nuzka 3 import copies `tournament.db` and `-wal`
+  only when two reads 150 ms apart match (5 tries, then "close Nuzka 3"). Tests: `backup-size`, `auto-backup-shared`,
+  one more in `nuzka3-import`.
+- **Live control** (`fix-live-control`, findings 1, 5, 8, 17, (a)). Score boxes on the bracket and the Control panel send
+  on Enter or leaving the box, never an empty box (`Services/Scores.cs`); the bracket updates cards in place so focus
+  stays. Every "put on air" (bracket, Home, Event, On air panel) goes through `Services/GoLive.cs`, which asks before
+  replacing another live match and only opens Live for the match already on air. Swaps send both names at once and typed
+  fields send when the box loses focus. A send while the socket is down shows "Not connected" (`Control.NotConnected`)
+  instead of "Saved". An empty Enter in Easy sends nothing. Proven in a test window driven by UI Automation (a retyped
+  round-1 score no longer wipes round 2).
+- **Shell** (`fix-shell`, findings 6, 7, 18, (b), (c)). Stats, Help and the Hotkeys tab no longer implement
+  `IClosablePage`, so they keep updating and follow the language after you come back. ✕ and Alt+F4 ask "You are on air"
+  while broadcasting (not when the app quits itself, an update applies, or Windows logs off). The setup ring's teams step
+  counts teams in the event Home shows and opens it. `Common.Remove` added; 121 unused keys per language deleted
+  (`Loc.M5.cs` now holds only Hotkeys and Guide).
+- **Overlays** (`fix-overlays`, findings 11-14). A missing skin file is looked up once per version (was 4 failed requests
+  per slot per tick); `rov-layout` fires only when a part box or overflow flag changed; the watermark is not placed while
+  hidden; the draft overlay and result screen write texts only on change; standings and stats skip unchanged `?refresh=`
+  data; the lower third's swap is no longer cut short by the clock. Measured over 10 s of draft clock: `/overlay` style
+  reads 3460 → 280, failed skin requests 80 → 0; boards with `?refresh=5` 3 redraws → 0. Test: `overlay-churn`.
+- **Release and install** (`fix-release`, findings 4, 10, 15, 19, 20, (e)). Releases upload as drafts and go live with
+  `-Publish` after the user's install check (see "Release pipeline and update QoL"). The Setup wizard installs into
+  `<chosen>\Nuzka4` when the chosen folder has files and is not our install, or is a drive root, and never passes a
+  trailing `\` (self-check `scripts/setup-wizard/check-dir.ps1`, 9 cases). A fresh install of a beta build defaults to the
+  beta channel (`Versions.DefaultChannel`; a saved value still wins). Untracked files fail the "committed" check;
+  `pack.ps1` strips `user-heroes` and `user-heroes-icons`; `-UploadOnly` re-uploads a half-made draft; a beta that would
+  push the newest stable out of Velopack's 10-release page is refused; `release.test.ts` type-checks every
+  `notices.json` field (a bad `expires` fails).
+- **Retired v2 pages deleted** (`fix-lean-v2-pages`, finding 16). The 10 HTML operator pages and the 18 scripts and styles
+  only they used are gone (9,169 lines removed). `pages.ts` answers 410 with the "now in the app" page for every retired
+  route (`/index.html` included, which used to redirect). Tests that only checked those pages were dropped; the OBS source
+  list checks now read the desktop's `ObsSourceRow.Sources`.
+
+**To check by hand:**
+- OBS (refresh the cache on each source first): the draft banner watermark still sits left of the red bans and moves
+  when a part is dragged over it; the full-screen watermark still picks a free corner on `/result`, standings and stats; a
+  side with no logo still shows its team name fitted in the logo box, also after a rename mid-draft; the lower third
+  slides fully out and back in when its text changes during a draft; a standings or stats board with `?refresh=30` stays
+  still when nothing changed and redraws after a result.
+- Next release: run without `-Publish`, confirm GitHub shows a Draft, install the printed Setup from Explorer, then
+  `-Publish`; check the tag lands on the built commit. `-UploadOnly` has only been dry-run.
+- Setup wizard, on a test account (it installs the same pack id): pick a folder with a file in it; the progress page must
+  say `<folder>\Nuzka4`, and the file must survive an uninstall.
+- A fresh beta install (no `%APPDATA%\Nuzka4\settings.json`) shows "Test versions too" ticked in Settings (Pro).
+- Not tested live: the Enter key in score boxes, Easy's empty Enter, the Home and Event go-live buttons (same helper as
+  the bracket), applying a real update and a Windows logoff with the close question in place.
+
+**Open, smaller (not done):**
+- An automatic backup file copied out of `backups/` on its own is no longer complete (its pictures stay in
+  `backups/shared/`); restoring it brings the data back without logos, backgrounds, fonts or themes. Save a backup is the
+  way to move PCs; a "Save a copy" on the timeline would close this. Older builds reading the new automatic backups (a
+  downgrade) restore them without pictures too.
+- Fonts past 24 MB and themes past 16 MB are still left out of automatic backups, although only the 64 MB file needs
+  those caps.
+- `SocketIoClient.EmitAsync` can still throw silently if the socket dies between the check and the send; Hotkeys and
+  Sound still send without the offline toast; Broadcast scene fields are not flushed on leaving the box.
+- `releaseClipped` still reads part boxes twice per update (about 150 cheap reads per tick on `/overlay`): left on purpose.
+- Velopack reads 10 releases per check: before a long beta run on top of a stable, delete old betas (or subclass
+  `GithubSource` with `per_page=100`).
+- `guide.html`'s top nav still links the retired routes (they answer 410); `lib/i18n.js` carries strings only the deleted
+  pages used; comments in `css/overlay.css`, `js/overlay.js`, `js/lib/overlay-common.js`, `css/theme.css` still name
+  `control.js` or `team-ui.js`.
+- `AppSettings.cs` holds a few Thai comments stored as mojibake (double-encoded UTF-8); harmless.
