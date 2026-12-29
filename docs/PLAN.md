@@ -2859,6 +2859,11 @@ feedback fixes (focus ring only from the keyboard, animations at the monitor's r
 Easy, a lane box on every Control panel player row) and the five style looks. A delta from beta.2 (about 1.2 MB) plus
 the full package. **Waiting on the user:** beta.2 offering beta.3 inside the app (the first Nuzka 4 to Nuzka 4 update).
 
+**4.0.0-beta.4 stamped (2026-12-29, the user asked for it):** from `main` `441f0d5`, notes in
+`docs/release-notes/4.0.0-beta.4.md`: the app audit fixes, the On air panel lying over Live, and the style looks on the
+draft bar, break scenes and the other eight graphics. Uploaded only on the user's yes. The in-app update check carries
+over as beta.3 offering beta.4.
+
 **Stable 4.0.0 prepared (2026-12-28, after the user's install OK):** `UpdateChannel` defaults to `stable` and
 `GithubSource` reads pre-releases only on the beta channel (the two N1 `shortcut:` lines are gone). Stamped `4.0.0`,
 notes in `docs/release-notes/4.0.0.md`. **Trap:** a beta build saved `"beta"` in settings.json, and that stays, so a
