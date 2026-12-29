@@ -79,7 +79,7 @@ function builtIn(
 }
 
 // A built-in look never touches the draft bar's layout editor positions, pictures or sizes. The first five are
-// colours on the standard style (picking one also brings back the standard style); the last five each bring their
+// colours on the standard style (picking one also brings back the standard style); the other ten each bring their
 // own overlay style (public/css/styles). The draft bar follows through the shared blue, red, text and label.
 // Ids are fixed: the app names them (Loc "Look.<id>").
 export const BUILT_IN_LOOKS: readonly BuiltInLook[] = [
@@ -117,7 +117,23 @@ export const BUILT_IN_LOOKS: readonly BuiltInLook[] = [
   }, 'lacquer', 'aurora'),
   builtIn('hud', 'Tactical HUD', {
     blue: '#5cc8ff', red: '#ff7a59', accent: '#ffc24b', text: '#ffffff', label: '#b9c7bd', teamCard: '#7dffa1', teamCardBg: '#080c0a'
-  }, 'hud', 'hexpulse')
+  }, 'hud', 'hexpulse'),
+  // The second five (2026-12-29)
+  builtIn('swiss', 'Swiss Block', {
+    blue: '#0047ff', red: '#e8261b', accent: '#ffe600', text: '#ffffff', label: '#f2f2ee', teamCard: '#0047ff', teamCardBg: '#000000'
+  }, 'swiss', 'speedlines'),
+  builtIn('ink', 'Ink & Brush', {
+    blue: '#27406b', red: '#c0392b', accent: '#c0392b', text: '#f1ead9', label: '#c9bfa9', teamCard: '#27406b', teamCardBg: '#1a1a1a'
+  }, 'ink', 'waves'),
+  builtIn('pixel', 'Pixel Quest', {
+    blue: '#3fa9f5', red: '#ff5c5c', accent: '#ffd23f', text: '#f4f4f4', label: '#c9cdf0', teamCard: '#ffd23f', teamCardBg: '#141a46'
+  }, 'pixel', 'bokeh'),
+  builtIn('chrome', 'Chrome Y2K', {
+    blue: '#4aa8ff', red: '#ff5fa2', accent: '#c6ff7a', text: '#ffffff', label: '#d9dde5', teamCard: '#4aa8ff', teamCardBg: '#1b1640'
+  }, 'chrome', 'aurora'),
+  builtIn('comic', 'Comic Panel', {
+    blue: '#1f6fe5', red: '#e3262f', accent: '#ffe14d', text: '#ffffff', label: '#fff6d6', teamCard: '#ffe14d', teamCardBg: '#111111'
+  }, 'comic', 'speedlines')
 ];
 
 export function findBuiltInLook(id: unknown): BuiltInLook | undefined {

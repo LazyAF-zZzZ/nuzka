@@ -1,0 +1,275 @@
+/* Comic Panel: a comic-book page. Thick black outlines, halftone dots, slightly tilted panels, yellow caption boxes,
+ * a starburst timer, a red splat on every ban, a speech bubble for the lower third. Impact and Comic Sans ship
+ * with Windows; Kanit carries the Thai. Built-in look "comic" (server/domain/look.ts). */
+@import url('base.css');
+
+html[data-style="comic"] {
+    --st-display: Impact, 'Kanit', 'Arial Black', sans-serif;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: 'Comic Sans MS', 'Kanit', 'Segoe UI', sans-serif;
+    --cm-ink: #111111;
+    --cm-yellow: #ffe14d;
+    --cm-paper: #fff6d6;
+    --cm-blue: rgb(var(--ov-blue-rgb, 31, 111, 229));
+    --cm-red: rgb(var(--ov-red-rgb, 227, 38, 47));
+    --cm-line: 6px solid var(--cm-ink);
+    --cm-drop: 8px 8px 0 var(--cm-ink);
+    --cm-dots: radial-gradient(circle, rgba(17, 17, 17, 0.22) 2px, transparent 2.5px) 0 0 / 12px 12px;
+    --cm-burst: polygon(50% 0, 61% 18%, 82% 7%, 80% 30%, 100% 34%, 86% 50%, 100% 66%, 80% 70%, 82% 93%, 61% 82%,
+        50% 100%, 39% 82%, 18% 93%, 20% 70%, 0 66%, 14% 50%, 0 34%, 20% 30%, 18% 7%, 39% 18%);
+}
+
+/* ---- Draft bar: a strip of comic panels on a dotted page ---- */
+html[data-style="comic"] .pick-section { border-radius: 0; background: var(--cm-dots), var(--cm-paper); border-top: var(--cm-line); }
+html[data-style="comic"] .ban-left,
+html[data-style="comic"] .ban-right { padding: 6px 14px 0; gap: 8px; background: none; }
+html[data-style="comic"] .ban-label {
+    padding: 2px 12px; border: 3px solid var(--cm-ink); border-radius: 0; background: var(--cm-yellow); color: var(--cm-ink);
+    font-family: var(--st-display); letter-spacing: 0.06em; rotate: -3deg;
+}
+html[data-style="comic"] .ban-slot { border: 3px solid var(--cm-ink); border-radius: 0; background: #ffffff; overflow: visible; }
+html[data-style="comic"] .ban-slot .ban-icon { filter: grayscale(1) contrast(1.3); opacity: 0.6; }
+/* a ban is a red X splat */
+html[data-style="comic"] .ban-slot.filled::after {
+    content: '\2716'; position: absolute; inset: -6px; z-index: 1; display: flex; align-items: center; justify-content: center;
+    font: 40px/1 var(--st-display); color: var(--cm-red); -webkit-text-stroke: 2px var(--cm-ink);
+}
+html[data-style="comic"] .tournament-name {
+    width: fit-content; margin: 0 auto; padding: 6px 24px; white-space: nowrap; border: 4px solid var(--cm-ink); border-radius: 0;
+    background: var(--cm-yellow); color: var(--cm-ink); box-shadow: 5px 5px 0 var(--cm-ink); rotate: -2deg;
+    font-family: var(--st-display); letter-spacing: 0.04em; text-transform: uppercase;
+}
+html[data-style="comic"] .rov-watermark.in-banner { color: var(--cm-ink); text-shadow: none; }
+
+/* picks are panels, each tilted a little differently */
+html[data-style="comic"] .pick-slot,
+html[data-style="comic"] .blue-team .pick-slot,
+html[data-style="comic"] .red-team .pick-slot { border: 5px solid var(--cm-ink); border-radius: 0; background: var(--cm-dots), #ffffff; }
+html[data-style="comic"] .pick-slot:nth-child(odd) { rotate: -1.5deg; }
+html[data-style="comic"] .pick-slot:nth-child(even) { rotate: 1.5deg; }
+html[data-style="comic"] .blue-team .pick-slot.filled { box-shadow: 6px 6px 0 var(--cm-blue); }
+html[data-style="comic"] .red-team .pick-slot.filled { box-shadow: -6px 6px 0 var(--cm-red); }
+html[data-style="comic"] .pick-slot:is(.active, .picking),
+html[data-style="comic"] .blue-team .pick-slot:is(.active, .picking),
+html[data-style="comic"] .red-team .pick-slot:is(.active, .picking) { border: 5px solid var(--cm-ink); box-shadow: 0 0 0 5px var(--cm-yellow); }
+html[data-style="comic"] .pick-slot:not(.filled) .hero-image { background-color: transparent; }
+html[data-style="comic"] .pick-slot:not(.filled) .hero-image::before { display: none; }
+html[data-style="comic"] .player-info { padding: 4px; background: var(--cm-yellow); border: none; border-top: 4px solid var(--cm-ink); }
+html[data-style="comic"] .player-name { color: var(--cm-ink); font-family: var(--st-name); letter-spacing: 0.03em; text-transform: uppercase; }
+
+html[data-style="comic"] .score-number {
+    border: none !important; border-radius: 0; background: none; color: #ffffff; -webkit-text-stroke: 2px var(--cm-ink);
+    text-shadow: 4px 4px 0 var(--cm-ink); font-family: var(--st-num);
+}
+html[data-style="comic"] .score-separator { color: var(--cm-ink); }
+html[data-style="comic"] #draftLabel { color: var(--cm-ink); opacity: 1; font-family: var(--st-body); font-weight: 700; letter-spacing: 0.08em; }
+/* the timer is a starburst */
+html[data-style="comic"] .timer {
+    display: flex; align-items: center; justify-content: center; width: 120px; height: 110px; min-width: 0; padding: 0; box-sizing: border-box;
+    border: none; border-radius: 0; background: var(--cm-yellow); clip-path: var(--cm-burst); box-shadow: none;
+    color: var(--cm-ink); font-family: var(--st-num);
+    filter: drop-shadow(0 0 0 var(--cm-ink));
+}
+html[data-style="comic"] .timer.urgent { background: var(--cm-red); color: #ffffff; }
+html[data-style="comic"] .match-title { background: none; color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; letter-spacing: 0.04em; }
+html[data-style="comic"] .team-logo-score { border: 5px solid var(--cm-ink); border-radius: 50%; box-shadow: 5px 5px 0 var(--cm-ink); background: #ffffff; }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="comic"] .team-logo-score .team-name { color: var(--cm-ink); text-shadow: none; font-family: var(--st-display); }
+
+/* ---- Scoreboard: three panels, the scores in the side's colour with a hard shadow ---- */
+html[data-style="comic"] .bc-board { gap: 8px; background: none; filter: none; }
+html[data-style="comic"] .bc-cut-l,
+html[data-style="comic"] .bc-cut-r,
+html[data-style="comic"] .bc-cut { clip-path: none; }
+html[data-style="comic"] :is(.bc-team, .bc-score, .bc-mid) { border: 5px solid var(--cm-ink); box-shadow: 5px 5px 0 var(--cm-ink); }
+html[data-style="comic"] .bc-team { background: var(--cm-dots), #ffffff; color: var(--cm-ink); }
+html[data-style="comic"] .bc-team.blue { rotate: -1deg; }
+html[data-style="comic"] .bc-team.red { rotate: 1deg; }
+html[data-style="comic"] .bc-team::after { height: 8px; }
+html[data-style="comic"] .bc-names .tag { letter-spacing: 0.02em; }
+html[data-style="comic"] .bc-names .full { color: #444444; opacity: 1; font-family: var(--st-body); font-weight: 700; letter-spacing: 0.02em; }
+html[data-style="comic"] .bc-score { color: #ffffff; -webkit-text-stroke: 2px var(--cm-ink); text-shadow: 3px 3px 0 var(--cm-ink); }
+html[data-style="comic"] .bc-score.blue { background: var(--bc-blue) !important; }
+html[data-style="comic"] .bc-score.red { background: var(--bc-red) !important; }
+html[data-style="comic"] .bc-mid { background: var(--cm-yellow); }
+html[data-style="comic"] .bc-mid .stage { color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; letter-spacing: 0.06em; }
+html[data-style="comic"] .bc-mid .game { background: none; color: var(--cm-ink); }
+html[data-style="comic"] .bc-event-tab { border: 4px solid var(--cm-ink); background: #ffffff; color: var(--cm-ink); box-shadow: 4px 4px 0 var(--cm-ink); rotate: -2deg; }
+
+/* ---- Lower third: a speech bubble, tail pointing down-left at the speaker ---- */
+html[data-style="comic"] .bc-lt { filter: none; overflow: visible; }
+html[data-style="comic"] .bc-lt .stripe { display: none; }
+html[data-style="comic"] .bc-lt .body {
+    position: relative; padding: 40px 80px 40px 84px; border: 6px solid var(--cm-ink); border-radius: 140px / 84px;
+    background: #ffffff; color: var(--cm-ink); box-shadow: var(--cm-drop);
+}
+html[data-style="comic"] .bc-lt .body::after {
+    content: ''; position: absolute; left: 60px; bottom: -34px; width: 40px; height: 36px;
+    background: var(--cm-ink); clip-path: polygon(0 0, 100% 0, 10% 100%);
+}
+html[data-style="comic"] .bc-lt .name { text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-style="comic"] .bc-lt .meta { margin-top: 8px; }
+html[data-style="comic"] .bc-lt .title { padding: 2px 10px; border: 3px solid var(--cm-ink); background: var(--cm-yellow); color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; text-transform: uppercase; }
+html[data-style="comic"] .bc-lt .handle { color: #444444; opacity: 1; font-family: var(--st-body); font-weight: 700; }
+
+/* ---- Starting soon / BRB / Ending: a comic page, three panels on a dotted ground, speed lines behind the title ---- */
+html[data-style="comic"] .bc-shade { background: var(--cm-dots), var(--cm-paper); }
+html[data-style="comic"] .bc-scene { color: var(--cm-ink); }
+html[data-style="comic"] .bc-content {
+    position: absolute; left: 90px; top: 90px; width: 1080px; height: 640px; max-width: none; box-sizing: border-box; padding: 60px 64px;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; text-align: left;
+    border: 8px solid var(--cm-ink); box-shadow: 12px 12px 0 var(--cm-ink); rotate: -1deg;
+    background: repeating-conic-gradient(from 0deg at 70% 50%, rgba(255, 255, 255, 0) 0 4deg, rgba(255, 255, 255, 0.55) 4deg 7deg), var(--cm-blue);
+}
+html[data-style="comic"] .bc-kicker {
+    order: -1; margin-bottom: 24px; padding: 6px 20px; border: 4px solid var(--cm-ink); background: var(--cm-yellow);
+    font: 700 24px/1.2 var(--st-body); letter-spacing: 0.06em; color: var(--cm-ink); box-shadow: 5px 5px 0 var(--cm-ink); rotate: -2deg;
+}
+html[data-style="comic"] .bc-headline {
+    --fit-width: 940px; margin: 0; font: 150px/1.05 var(--st-display); letter-spacing: 0.01em; text-transform: uppercase;
+    color: var(--cm-yellow); -webkit-text-stroke: 5px var(--cm-ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--cm-ink);
+}
+html[data-style="comic"] .bc-subline {
+    margin-top: 22px; padding: 8px 22px; border: 4px solid var(--cm-ink); border-radius: 50% / 45%; background: #ffffff;
+    font: 700 40px/1.2 var(--st-body); color: var(--cm-ink); opacity: 1; box-shadow: 5px 5px 0 var(--cm-ink);
+}
+html[data-style="comic"] #extra { margin-top: 36px; }
+html[data-style="comic"] .bc-count {
+    display: inline-flex; align-items: baseline; gap: 14px; margin: 0; padding: 12px 30px; border: 5px solid var(--cm-ink); border-radius: 0;
+    background: var(--cm-red); box-shadow: 6px 6px 0 var(--cm-ink); font: 72px/1 var(--st-num); color: #ffffff; -webkit-text-stroke: 2px var(--cm-ink); rotate: 2deg;
+}
+html[data-style="comic"] .bc-count-unit { font: 700 22px/1 var(--st-body); color: #ffffff; -webkit-text-stroke: 0; }
+html[data-style="comic"] .bc-next,
+html[data-style="comic"] .bc-later {
+    position: absolute; right: 90px; width: 560px; box-sizing: border-box; padding: 28px 36px;
+    border: 7px solid var(--cm-ink); box-shadow: 10px 10px 0 var(--cm-ink); font-family: var(--st-body); color: var(--cm-ink);
+}
+html[data-style="comic"] .bc-next { display: flex; flex-direction: column; gap: 14px; top: 90px; background: var(--cm-dots), #ffffff; rotate: 1.5deg; }
+html[data-style="comic"] .bc-next-label {
+    align-self: flex-start; padding: 2px 14px; border: 3px solid var(--cm-ink); background: var(--cm-yellow);
+    font-size: 20px; font-weight: 700; letter-spacing: 0.06em;
+}
+html[data-style="comic"] .bc-next-teams { display: flex; align-items: center; justify-content: space-between; }
+html[data-style="comic"] .bc-next-team { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 190px; }
+html[data-style="comic"] .bc-next-team .badge {
+    display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border: 5px solid var(--cm-ink); border-radius: 50%;
+    background: #ffffff; box-shadow: 5px 5px 0 var(--cm-ink); font: 30px/1 var(--st-display); color: var(--cm-ink);
+}
+html[data-style="comic"] .bc-next-team .badge img { inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); border-radius: 50%; }
+html[data-style="comic"] .bc-next-team.blue .badge { background: var(--bc-blue); }
+html[data-style="comic"] .bc-next-team.red .badge { background: var(--bc-red); }
+html[data-style="comic"] .bc-next-team .name { font: 26px/1.1 var(--st-display); text-align: center; text-transform: uppercase; }
+html[data-style="comic"] .bc-next-vs { font: 52px/1 var(--st-display); color: var(--cm-red); -webkit-text-stroke: 2px var(--cm-ink); rotate: -8deg; }
+html[data-style="comic"] .bc-next-info { font-size: 18px; font-weight: 700; color: #444444; text-align: center; }
+html[data-style="comic"] .bc-later { display: flex; flex-direction: column; top: 520px; background: var(--cm-yellow); font: 700 24px/1.3 var(--st-body); rotate: -1.5deg; }
+html[data-style="comic"] .bc-later .row { display: flex; gap: 16px; padding: 8px 0; border-bottom: 3px solid var(--cm-ink); }
+html[data-style="comic"] .bc-later .row:last-child { border-bottom: none; }
+html[data-style="comic"] .bc-later .time { order: -1; font-family: var(--st-display); font-weight: 400; color: var(--cm-red); }
+html[data-style="comic"] .bc-scene-foot {
+    display: flex; align-items: center; gap: 16px; position: absolute; left: 90px; bottom: 90px; padding: 8px 24px;
+    border: 5px solid var(--cm-ink); background: #ffffff; box-shadow: 6px 6px 0 var(--cm-ink); font: 700 26px/1 var(--st-body); color: var(--cm-ink);
+}
+html[data-style="comic"] .bc-scene-foot .note { display: none; }
+html[data-style="comic"] .bc-next[hidden],
+html[data-style="comic"] .bc-later[hidden],
+html[data-style="comic"] .bc-scene-foot[hidden] { display: none; }
+html[data-style="comic"] .bc-score-line { margin-top: 0; }
+html[data-style="comic"] .bc-score-line > * { border: 5px solid var(--cm-ink); border-radius: 0; box-shadow: 5px 5px 0 var(--cm-ink); }
+html[data-style="comic"] .bc-score-line .mid { background: var(--cm-yellow); color: var(--cm-ink); }
+html[data-style="comic"] .bc-winner { align-items: flex-start; }
+html[data-style="comic"] .bc-winner .label { padding: 2px 14px; border: 4px solid var(--cm-ink); background: var(--cm-yellow); color: var(--cm-ink); letter-spacing: 0.06em; }
+html[data-style="comic"] .bc-winner .team { clip-path: none; border: 6px solid var(--cm-ink); box-shadow: var(--cm-drop); text-transform: uppercase; }
+
+/* ---- Team list: comic panels, each team's tag in a caption box ---- */
+html[data-style="comic"] .tl-head { align-self: flex-start; padding: 10px 30px; border: 6px solid var(--cm-ink); background: var(--cm-yellow); box-shadow: var(--cm-drop); rotate: -1.5deg; }
+html[data-style="comic"] .tl-title { color: var(--cm-ink); text-shadow: none; font-family: var(--st-display); text-transform: uppercase; }
+html[data-style="comic"] .tl-sub { color: var(--cm-ink); text-shadow: none; font-family: var(--st-body); font-weight: 700; letter-spacing: 0.1em; }
+html[data-style="comic"] .tl-card { background: var(--cm-dots), #ffffff; border: 5px solid var(--cm-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--cm-ink); }
+html[data-style="comic"] .tl-card:nth-child(odd) { rotate: -0.6deg; }
+html[data-style="comic"] .tl-card:nth-child(even) { rotate: 0.6deg; }
+html[data-style="comic"] .tl-name { color: var(--cm-ink); text-shadow: none; font-family: var(--st-display); text-transform: uppercase; }
+html[data-style="comic"] .tl-tag { background: var(--cm-yellow); color: var(--cm-ink); border: 2px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .tl-player { color: #333333; border-bottom-color: rgba(17, 17, 17, 0.3); font-family: var(--st-body); font-weight: 700; }
+html[data-style="comic"] .tl-player.captain { color: var(--cm-red); }
+html[data-style="comic"] .tl-note { padding: 4px 14px; border: 3px solid var(--cm-ink); background: #ffffff; color: var(--cm-ink); text-shadow: none; }
+
+/* ---- Info boards: white panels outlined in ink, captions in yellow, the side's colour as the panel's shadow ---- */
+html[data-style="comic"] :is(.pv-title, .st-title, .mu-title, .tc-name, .an-title) { color: var(--cm-ink); font-family: var(--st-display); text-transform: uppercase; letter-spacing: 0.01em; text-shadow: none; }
+html[data-style="comic"] :is(.pv-sub, .st-sub, .mu-sub, .an-sub) { color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; letter-spacing: 0.1em; }
+html[data-style="comic"] :is(.pv-head, .st-head, .an-titles, .tc-head) { align-self: flex-start; padding: 12px 32px; border: 6px solid var(--cm-ink); background: var(--cm-yellow); box-shadow: var(--cm-drop); rotate: -1deg; }
+html[data-style="comic"] .tc-head { padding-left: 14px; }
+html[data-style="comic"] .mu-head { align-self: center; padding: 12px 40px; border: 6px solid var(--cm-ink); background: var(--cm-yellow); box-shadow: var(--cm-drop); rotate: -1deg; }
+html[data-style="comic"] .an-meta { padding: 6px 16px; border: 4px solid var(--cm-ink); background: #ffffff; color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; }
+html[data-style="comic"] .tc-head .mu-sub { color: var(--cm-ink); }
+html[data-style="comic"] .tc-logo { background: #ffffff; border: 5px solid var(--cm-ink); border-radius: 50%; }
+html[data-style="comic"] .tc-side { color: var(--cm-ink); }
+
+html[data-style="comic"] :is(.pv-round, .st-group, .mu-score, .mu-side, .mu-meetings, .tc-tile, .tc-card, .an-row) {
+    background: var(--cm-dots), #ffffff; border: 5px solid var(--cm-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--cm-ink);
+}
+html[data-style="comic"] :is(.mu-side.blue, .tc-tile.blue) { box-shadow: 8px 8px 0 var(--ov-blue); }
+html[data-style="comic"] :is(.mu-side.red, .tc-tile.red) { box-shadow: 8px 8px 0 var(--ov-red); }
+html[data-style="comic"] .an-row.top { background: var(--cm-yellow); }
+
+html[data-style="comic"] :is(.pv-name, .st-table td, .mu-name, .mu-side-name, .mu-meeting-where, .mu-meeting-score, .mu-num, .tc-tile-value, .tc-player-name, .an-name, .an-value) { color: var(--cm-ink); }
+html[data-style="comic"] :is(.mu-name, .pv-name, .mu-side-name, .tc-player-name, .an-name, .st-group-name) { font-family: var(--st-name); text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-style="comic"] :is(.pv-no-word, .st-table th, .st-group-note, .st-table td.st-rank, .mu-vs, .mu-scope, .mu-label, .mu-meeting-winner, .tc-tile-label, .tc-player-games, .an-label, .an-rank) { color: #555555; font-family: var(--st-body); font-weight: 700; }
+html[data-style="comic"] :is(.pv-no-value, .mu-num.lead, .st-table td.st-points, .st-row.st-through td.st-rank, .mu-meeting-score .won, .mu-rate, .tc-rate, .tc-tile-detail, .an-row.top .an-rank, .an-stat.lead .an-value) { color: var(--cm-red); }
+html[data-style="comic"] :is(.mu-rate.low, .tc-rate.low) { color: #555555; }
+html[data-style="comic"] :is(.mu-num, .pv-no-value, .tc-tile-value, .an-value) { font-family: var(--st-num); }
+html[data-style="comic"] .st-table td { border-top: 3px solid var(--cm-ink); }
+html[data-style="comic"] .st-row.st-through td { background: rgba(255, 225, 77, 0.5); }
+html[data-style="comic"] .st-group-name { color: var(--cm-ink); }
+html[data-style="comic"] .pv-no { border-right: 4px solid var(--cm-ink); }
+html[data-style="comic"] .pv-win { background: var(--cm-yellow); color: var(--cm-ink); border: 3px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .pv-slot { background: #ffffff; border: 3px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] :is(.pv-side.blue, .pv-side.red) .pv-slot .pv-art { border-radius: 0; }
+html[data-style="comic"] .pv-side.blue .pv-slot .pv-art { box-shadow: inset 0 -6px 0 var(--ov-blue); }
+html[data-style="comic"] .pv-side.red .pv-slot .pv-art { box-shadow: inset 0 -6px 0 var(--ov-red); }
+html[data-style="comic"] :is(.mu-art, .an-face) { border: 4px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .mu-meeting { border-top: 3px solid var(--cm-ink); }
+html[data-style="comic"] .tc-chip { border: 2px solid var(--cm-ink); border-radius: 0; background: var(--cm-yellow); color: var(--cm-ink); }
+html[data-style="comic"] .tc-chip.loss { background: #ffffff; color: #555555; }
+html[data-style="comic"] .tc-card .tc-player { border-top: 3px solid var(--cm-ink); }
+html[data-style="comic"] .an-meter { border: 2px solid var(--cm-ink); border-radius: 0; background: #ffffff; }
+html[data-style="comic"] .an-fill { border-radius: 0; background: var(--cm-blue); }
+html[data-style="comic"] .an-row.top .an-fill { background: var(--cm-red); }
+html[data-style="comic"] .an-stat.lead .an-label { color: var(--cm-red); }
+html[data-style="comic"] .an-stat.win .an-value.good { color: #1a7f37; }
+html[data-style="comic"] .an-stat.win .an-value.bad { color: var(--cm-red); }
+html[data-style="comic"] :is(.pv-note, .st-note, .mu-note, .an-note) { align-self: flex-start; padding: 4px 14px; border: 3px solid var(--cm-ink); background: #ffffff; color: var(--cm-ink); font-family: var(--st-body); font-weight: 700; }
+
+/* ---- Result: two coloured panels with speed lines, hero cards outlined in ink, the score in a burst ---- */
+html[data-style="comic"] .team-section.blue,
+html[data-style="comic"] .team-section.red { border: 6px solid var(--cm-ink); }
+html[data-style="comic"] .team-section.blue { background: repeating-conic-gradient(from 0deg at 10% 50%, transparent 0 5deg, rgba(255, 255, 255, 0.25) 5deg 8deg), var(--ov-blue, #1f6fe5); }
+html[data-style="comic"] .team-section.red { background: repeating-conic-gradient(from 0deg at 10% 50%, transparent 0 5deg, rgba(255, 255, 255, 0.25) 5deg 8deg), var(--ov-red, #e3262f); }
+html[data-style="comic"] .team-name-text { color: #ffffff; font-family: var(--st-name); text-transform: uppercase; -webkit-text-stroke: 2px var(--cm-ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--cm-ink); }
+html[data-style="comic"] .series-score { background: var(--cm-yellow); color: var(--cm-ink); border: none; border-radius: 0; clip-path: var(--cm-burst); padding: 10px 18px; font-family: var(--st-num); }
+html[data-style="comic"] .ban-label-badge { background: var(--cm-yellow); color: var(--cm-ink); border: 3px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .ban-icon-slot { background: #ffffff; border: 3px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .team-section .pick-card { background: #ffffff; border: 5px solid var(--cm-ink); border-radius: 0; box-shadow: 6px 6px 0 var(--cm-ink); }
+html[data-style="comic"] .team-section .pick-card:nth-child(odd) { rotate: -1deg; }
+html[data-style="comic"] .team-section .pick-card:nth-child(even) { rotate: 1deg; }
+html[data-style="comic"] .pick-card .hero-art { border-radius: 0; }
+html[data-style="comic"] .pick-card-footer { background: var(--cm-yellow); border-top: 4px solid var(--cm-ink); border-radius: 0; }
+html[data-style="comic"] .pick-player-name { color: var(--cm-ink); font-family: var(--st-name); text-transform: uppercase; }
+html[data-style="comic"] .center-divider { background: var(--cm-ink); box-shadow: none; height: 8px; }
+html[data-style="comic"] .game-tag { background: var(--cm-yellow); color: var(--cm-ink); border: 4px solid var(--cm-ink); border-radius: 0; box-shadow: 4px 4px 0 var(--cm-ink); }
+
+/* ---- VS: a split page, speed lines on both halves, a burst behind the VS ---- */
+html[data-style="comic"] .bc-side.blue { background: repeating-conic-gradient(from 0deg at 50% 45%, transparent 0 5deg, rgba(255, 255, 255, 0.22) 5deg 8deg), var(--bc-blue); }
+html[data-style="comic"] .bc-side.red { background: repeating-conic-gradient(from 0deg at 50% 45%, transparent 0 5deg, rgba(255, 255, 255, 0.22) 5deg 8deg), var(--bc-red); }
+html[data-style="comic"] .bc-side img { padding: 22px; box-sizing: border-box; border: 8px solid var(--cm-ink); border-radius: 50%; background: #ffffff; box-shadow: var(--cm-drop); filter: none; }
+html[data-style="comic"] .bc-side .tag { color: #ffffff; font-family: var(--st-display); -webkit-text-stroke: 4px var(--cm-ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--cm-ink); }
+html[data-style="comic"] .bc-side .name { color: var(--cm-ink); padding: 2px 14px; border: 4px solid var(--cm-ink); background: var(--cm-yellow); text-transform: uppercase; opacity: 1; }
+html[data-style="comic"] body[data-layout-scene="vs"] .bc-vs {
+    width: 300px; height: 280px; display: flex; align-items: center; justify-content: center;
+    background: var(--cm-yellow); clip-path: var(--cm-burst);
+    font: 130px/1 var(--st-display); color: var(--cm-red); -webkit-text-stroke: 4px var(--cm-ink); paint-order: stroke fill; text-shadow: none;
+    animation-name: st-vs-pop; transform: translate(-50%, -50%);
+}
+html[data-style="comic"] .bc-footer > * { clip-path: none; border: 4px solid var(--cm-ink); text-transform: uppercase; }
+html[data-style="comic"] .bc-footer .e { background: var(--cm-yellow); color: var(--cm-ink); }
+html[data-style="comic"] .bc-footer .bc-panel { background: #ffffff; color: var(--cm-ink); }

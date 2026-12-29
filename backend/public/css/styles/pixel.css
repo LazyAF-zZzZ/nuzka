@@ -1,0 +1,266 @@
+/* Pixel Quest: an old console RPG. Navy windows with a white frame and stepped corners, a yellow cursor on the pick
+ * being made, KO on bans, a starfield behind the break scenes, a quest log for the schedule. Monospace system fonts
+ * stand in for a pixel font, so nothing has to be downloaded. Built-in look "pixel" (server/domain/look.ts). */
+@import url('base.css');
+
+html[data-style="pixel"] {
+    --st-display: 'Lucida Console', Consolas, 'Kanit', monospace;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: var(--st-display);
+    --px-navy: #141a46;
+    --px-deep: #0b0f2e;
+    --px-white: #f4f4f4;
+    --px-yellow: #ffd23f;
+    --px-green: #5ee07a;
+    --px-blue: rgb(var(--ov-blue-rgb, 63, 169, 245));
+    --px-red: rgb(var(--ov-red-rgb, 255, 92, 92));
+    /* a window: white frame, a dark line inside it, corners cut in one 6px step */
+    --px-frame: inset 0 0 0 6px var(--px-white), inset 0 0 0 10px var(--px-deep);
+    --px-steps: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px),
+        calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px));
+    --px-stars: radial-gradient(circle, #ffffff 1.5px, transparent 2px) 0 0 / 140px 120px,
+        radial-gradient(circle, rgba(255, 255, 255, 0.6) 1px, transparent 1.5px) 70px 50px / 90px 110px,
+        radial-gradient(circle, rgba(255, 210, 63, 0.8) 1.5px, transparent 2px) 30px 80px / 230px 190px;
+}
+
+/* ---- Draft bar: one long window ---- */
+html[data-style="pixel"] .pick-section { border-radius: 0; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .ban-left,
+html[data-style="pixel"] .ban-right { padding: 4px 16px; gap: 8px; background: none; }
+html[data-style="pixel"] .ban-label { padding: 0; border: none; background: none; color: var(--px-yellow); font-family: var(--st-display); font-weight: 700; letter-spacing: 0.1em; }
+html[data-style="pixel"] .ban-slot { border: 3px solid var(--px-white); border-radius: 0; background: var(--px-deep); overflow: hidden; }
+html[data-style="pixel"] .ban-slot .ban-icon { filter: grayscale(1) contrast(1.2); opacity: 0.45; }
+html[data-style="pixel"] .ban-slot.filled::after {
+    content: 'KO'; position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+    font: 700 22px/1 var(--st-display); color: var(--px-red); text-shadow: 2px 2px 0 var(--px-deep);
+}
+html[data-style="pixel"] .tournament-name {
+    width: fit-content; margin: 0 auto; padding: 10px 26px; white-space: nowrap; border-radius: 0;
+    background: var(--px-navy); color: var(--px-white); box-shadow: var(--px-frame); clip-path: var(--px-steps);
+    font-family: var(--st-display); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+html[data-style="pixel"] .pick-slot,
+html[data-style="pixel"] .blue-team .pick-slot,
+html[data-style="pixel"] .red-team .pick-slot { border: 4px solid rgba(244, 244, 244, 0.35); border-radius: 0; background: var(--px-deep); overflow: visible; }
+html[data-style="pixel"] .blue-team .pick-slot.filled { border-color: var(--px-blue); }
+html[data-style="pixel"] .red-team .pick-slot.filled { border-color: var(--px-red); }
+html[data-style="pixel"] .pick-slot:is(.active, .picking),
+html[data-style="pixel"] .blue-team .pick-slot:is(.active, .picking),
+html[data-style="pixel"] .red-team .pick-slot:is(.active, .picking) { border: 4px solid var(--px-yellow); box-shadow: none; }
+html[data-style="pixel"] .pick-slot:not(.filled) .hero-image { background-color: transparent; }
+html[data-style="pixel"] .pick-slot:not(.filled) .hero-image::before { display: none; }
+/* the cursor: a yellow arrow inside the tile being picked, nudging left and right */
+html[data-style="pixel"] .pick-slot:is(.active, .picking) .hero-image::after {
+    content: '\25B6'; position: absolute; left: 8px; top: 8px; z-index: 2;
+    font: 700 30px/1 var(--st-display); color: var(--px-yellow); text-shadow: 2px 2px 0 var(--px-deep);
+    animation: px-cursor 0.6s steps(2) infinite;
+}
+@keyframes px-cursor { 50% { transform: translateX(6px); } }
+html[data-style="pixel"] .player-info { padding: 6px 4px; background: var(--px-deep); border: none; }
+html[data-style="pixel"] .player-name { color: var(--px-white); font-family: var(--st-name); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+html[data-style="pixel"] .score-number {
+    border: none !important; border-radius: 0; background: none; color: var(--px-white); text-shadow: 3px 3px 0 var(--px-deep);
+    font-family: var(--st-num); font-weight: 700;
+}
+html[data-style="pixel"] .score-separator { color: var(--px-yellow); }
+html[data-style="pixel"] #draftLabel { color: var(--px-yellow); opacity: 1; font-family: var(--st-body); letter-spacing: 0.16em; }
+/* the timer as a little HP window: a label, the number, a green bar under it */
+html[data-style="pixel"] .timer {
+    padding: 12px 20px 16px; border: none; border-radius: 0; min-width: 0; background: var(--px-deep);
+    box-shadow: var(--px-frame); clip-path: var(--px-steps); color: var(--px-white);
+    font-family: var(--st-num); font-weight: 700;
+}
+html[data-style="pixel"] .timer::before { content: 'TIME '; font-size: 0.4em; color: var(--px-yellow); }
+html[data-style="pixel"] .timer::after {
+    content: ''; position: absolute; left: 18px; right: 18px; bottom: 10px; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--px-green) 0 10px, transparent 10px 12px);
+}
+html[data-style="pixel"] .timer.urgent { color: var(--px-red); }
+html[data-style="pixel"] .timer.urgent::after { background: repeating-linear-gradient(90deg, var(--px-red) 0 10px, transparent 10px 12px); right: 60%; }
+html[data-style="pixel"] .match-title { background: none; color: var(--px-white); font-family: var(--st-body); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-style="pixel"] .team-logo-score { border: 4px solid var(--px-white); border-radius: 0; box-shadow: none; background: var(--px-deep); }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="pixel"] .team-logo-score .team-name { color: var(--px-white); text-shadow: none; font-family: var(--st-display); font-weight: 700; }
+
+/* ---- Scoreboard: three windows in a row, the middle one names the stage ---- */
+html[data-style="pixel"] .bc-board { gap: 10px; background: none; filter: none; }
+html[data-style="pixel"] .bc-cut-l,
+html[data-style="pixel"] .bc-cut-r,
+html[data-style="pixel"] .bc-cut { clip-path: var(--px-steps); }
+html[data-style="pixel"] :is(.bc-team, .bc-score, .bc-mid) { background: var(--px-navy) !important; box-shadow: var(--px-frame); clip-path: var(--px-steps); color: var(--px-white); }
+/* the side's colour as a bar inside the outer edge: along the bottom it ran through the team's full name */
+html[data-style="pixel"] .bc-team::after { top: 10px; bottom: 10px; height: auto; width: 10px; }
+html[data-style="pixel"] .bc-team.blue::after { left: 10px; right: auto; }
+html[data-style="pixel"] .bc-team.red::after { left: auto; right: 10px; }
+html[data-style="pixel"] .bc-names .tag { font-weight: 700; letter-spacing: 0.04em; }
+html[data-style="pixel"] .bc-names .full { color: #c9cdf0; opacity: 1; letter-spacing: 0.08em; }
+html[data-style="pixel"] .bc-score { font-weight: 700; text-shadow: 3px 3px 0 var(--px-deep); }
+html[data-style="pixel"] .bc-score.blue { color: var(--bc-blue); }
+html[data-style="pixel"] .bc-score.red { color: var(--bc-red); }
+html[data-style="pixel"] .bc-mid .stage { color: var(--px-yellow); letter-spacing: 0.1em; }
+html[data-style="pixel"] .bc-mid .game { background: none; color: var(--px-white); letter-spacing: 0.06em; }
+html[data-style="pixel"] .bc-event-tab { padding: 8px 18px; border-radius: 0; background: var(--px-yellow); color: var(--px-deep); clip-path: var(--px-steps); letter-spacing: 0.1em; }
+
+/* ---- Lower third: an RPG dialogue box, the speaker's name on a tab above it ---- */
+html[data-style="pixel"] .bc-lt { filter: none; }
+html[data-style="pixel"] .bc-lt .stripe { display: none; }
+html[data-style="pixel"] .bc-lt .body { padding: 26px 44px 26px 30px; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); color: var(--px-white); }
+html[data-style="pixel"] .bc-lt .name { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-lt .meta { margin-top: 12px; }
+html[data-style="pixel"] .bc-lt .title { padding: 0; background: none; color: var(--px-white); letter-spacing: 0.06em; text-transform: uppercase; }
+html[data-style="pixel"] .bc-lt .title::before { content: '\25B6  '; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-lt .handle { color: #c9cdf0; opacity: 1; }
+
+/* ---- Starting soon / BRB / Ending: a starfield, the title in a big window, the next battle and a quest log ---- */
+html[data-style="pixel"] .bc-shade { background: var(--px-stars), linear-gradient(180deg, #0b0f2e, #1b2366 70%, #2b3590); }
+html[data-style="pixel"] .bc-scene { color: var(--px-white); }
+html[data-style="pixel"] .bc-content {
+    position: absolute; left: 110px; top: 110px; width: 1020px; max-width: none; box-sizing: border-box; padding: 54px 60px 60px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left;
+    background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps);
+}
+html[data-style="pixel"] .bc-kicker { order: -1; margin-bottom: 26px; font: 700 24px/1.2 var(--st-body); letter-spacing: 0.14em; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-headline { --fit-width: 900px; margin: 0; font: 700 96px/1.15 var(--st-display); letter-spacing: 0.02em; text-transform: uppercase; color: var(--px-white); text-shadow: 6px 6px 0 var(--px-deep); }
+html[data-style="pixel"] .bc-subline { margin-top: 18px; font: 700 40px/1.3 var(--st-body); letter-spacing: 0.04em; color: #c9cdf0; opacity: 1; }
+html[data-style="pixel"] #extra { margin-top: 40px; }
+html[data-style="pixel"] .bc-count {
+    display: inline-flex; align-items: baseline; gap: 14px; margin: 0; padding: 16px 26px; border-radius: 0;
+    background: var(--px-deep); box-shadow: inset 0 0 0 4px var(--px-yellow); font: 700 64px/1 var(--st-num); letter-spacing: 0.04em; color: var(--px-yellow);
+}
+html[data-style="pixel"] .bc-count-unit { font: 700 22px/1 var(--st-body); color: var(--px-white); letter-spacing: 0.08em; }
+html[data-style="pixel"] .bc-next,
+html[data-style="pixel"] .bc-later {
+    position: absolute; right: 110px; width: 560px; box-sizing: border-box; padding: 34px 40px;
+    background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); font-family: var(--st-body); color: var(--px-white);
+}
+html[data-style="pixel"] .bc-next { display: flex; flex-direction: column; gap: 18px; top: 110px; }
+html[data-style="pixel"] .bc-next-label { font-size: 20px; letter-spacing: 0.14em; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-next-label::before { content: '\25B6  '; }
+html[data-style="pixel"] .bc-next-teams { display: flex; align-items: center; justify-content: space-between; }
+html[data-style="pixel"] .bc-next-team { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 190px; }
+html[data-style="pixel"] .bc-next-team .badge {
+    display: flex; align-items: center; justify-content: center; width: 104px; height: 104px; border-radius: 0;
+    background: var(--px-deep); font: 700 28px/1 var(--st-display); color: var(--px-white);
+}
+html[data-style="pixel"] .bc-next-team .badge img { inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); border-radius: 0; }
+html[data-style="pixel"] .bc-next-team.blue .badge { box-shadow: inset 0 0 0 5px var(--bc-blue); }
+html[data-style="pixel"] .bc-next-team.red .badge { box-shadow: inset 0 0 0 5px var(--bc-red); }
+html[data-style="pixel"] .bc-next-team .name { font-size: 22px; font-weight: 700; text-align: center; text-transform: uppercase; }
+html[data-style="pixel"] .bc-next-vs { font: 700 36px/1 var(--st-display); color: var(--px-yellow); }
+html[data-style="pixel"] .bc-next-info { font-size: 18px; color: #c9cdf0; text-align: center; letter-spacing: 0.06em; }
+html[data-style="pixel"] .bc-later { display: flex; flex-direction: column; top: 560px; padding-top: 30px; font: 700 24px/1.3 var(--st-body); }
+html[data-style="pixel"] .bc-later::before { content: 'QUEST LOG'; margin-bottom: 8px; font-size: 20px; letter-spacing: 0.14em; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-later .row { display: flex; gap: 18px; padding: 10px 0; border-bottom: 2px dashed rgba(244, 244, 244, 0.25); }
+html[data-style="pixel"] .bc-later .row:last-child { border-bottom: none; }
+html[data-style="pixel"] .bc-later .time { order: -1; color: var(--px-green); }
+html[data-style="pixel"] .bc-scene-foot {
+    display: flex; align-items: center; gap: 18px; position: absolute; left: 110px; bottom: 80px;
+    font: 700 26px/1 var(--st-body); color: var(--px-white); letter-spacing: 0.04em;
+}
+html[data-style="pixel"] .bc-scene-foot::before { content: '\25B6'; color: var(--px-yellow); }
+html[data-style="pixel"] .bc-scene-foot .note { display: none; }
+html[data-style="pixel"] .bc-next[hidden],
+html[data-style="pixel"] .bc-later[hidden],
+html[data-style="pixel"] .bc-scene-foot[hidden] { display: none; }
+html[data-style="pixel"] .bc-score-line { margin-top: 0; }
+html[data-style="pixel"] .bc-score-line > * { border-radius: 0; }
+html[data-style="pixel"] .bc-score-line .mid { background: var(--px-deep); color: var(--px-yellow); }
+html[data-style="pixel"] .bc-winner { align-items: flex-start; }
+html[data-style="pixel"] .bc-winner .label { color: var(--px-yellow); letter-spacing: 0.14em; }
+html[data-style="pixel"] .bc-winner .team { clip-path: var(--px-steps); text-transform: uppercase; }
+
+/* ---- Team list: a party screen, one window per team ---- */
+html[data-style="pixel"] .tl-head { align-self: flex-start; padding: 18px 32px; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .tl-title { color: var(--px-white); text-shadow: 4px 4px 0 var(--px-deep); font-family: var(--st-display); font-weight: 700; text-transform: uppercase; }
+html[data-style="pixel"] .tl-sub { color: var(--px-yellow); text-shadow: none; letter-spacing: 0.14em; }
+html[data-style="pixel"] .tl-card { background: var(--px-navy); border: none; border-radius: 0; box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .tl-name { color: var(--px-white); text-shadow: none; font-family: var(--st-display); font-weight: 700; text-transform: uppercase; }
+html[data-style="pixel"] .tl-tag { background: var(--px-yellow); color: var(--px-deep); border-radius: 0; }
+html[data-style="pixel"] .tl-player { color: #c9cdf0; border-bottom-color: rgba(244, 244, 244, 0.2); }
+html[data-style="pixel"] .tl-player.captain { color: var(--px-yellow); }
+html[data-style="pixel"] .tl-note { color: var(--px-white); text-shadow: 2px 2px 0 var(--px-deep); }
+
+/* ---- Info boards: every panel is a window, the heading in a window of its own ---- */
+html[data-style="pixel"] :is(.pv-title, .st-title, .mu-title, .tc-name, .an-title) { color: var(--px-white); font-family: var(--st-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; text-shadow: 4px 4px 0 var(--px-deep); }
+html[data-style="pixel"] :is(.pv-sub, .st-sub, .mu-sub, .an-sub) { color: var(--px-yellow); letter-spacing: 0.14em; }
+html[data-style="pixel"] :is(.pv-head, .st-head, .an-titles) { align-self: flex-start; padding: 18px 34px; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .mu-head { align-self: center; padding: 18px 40px; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .tc-head { align-self: flex-start; padding: 18px 40px 18px 18px; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .tc-head .mu-sub { color: var(--px-yellow); }
+html[data-style="pixel"] .an-meta { padding: 10px 18px; background: var(--px-navy); color: #c9cdf0; box-shadow: var(--px-frame); clip-path: var(--px-steps); }
+html[data-style="pixel"] .tc-logo { background: var(--px-deep); border: 4px solid var(--tc-accent); border-radius: 0; }
+html[data-style="pixel"] .tc-side { color: var(--tc-accent); }
+
+html[data-style="pixel"] :is(.pv-round, .st-group, .mu-score, .mu-side, .mu-meetings, .tc-tile, .tc-card, .an-row) {
+    background: var(--px-navy); border: none; border-radius: 0; box-shadow: var(--px-frame); clip-path: var(--px-steps);
+}
+html[data-style="pixel"] :is(.mu-side.blue, .tc-tile.blue) { box-shadow: var(--px-frame), inset 0 16px 0 var(--ov-blue); }
+html[data-style="pixel"] :is(.mu-side.red, .tc-tile.red) { box-shadow: var(--px-frame), inset 0 16px 0 var(--ov-red); }
+html[data-style="pixel"] .an-row.top { box-shadow: inset 0 0 0 6px var(--px-yellow), inset 0 0 0 10px var(--px-deep); }
+
+html[data-style="pixel"] :is(.pv-name, .st-table td, .mu-name, .mu-side-name, .mu-meeting-where, .mu-meeting-score, .mu-num, .tc-tile-value, .tc-player-name, .an-name, .an-value) { color: var(--px-white); }
+html[data-style="pixel"] :is(.mu-name, .pv-name, .mu-side-name, .tc-player-name, .an-name, .st-group-name) { font-family: var(--st-name); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; }
+html[data-style="pixel"] :is(.pv-no-word, .st-table th, .st-group-note, .st-table td.st-rank, .mu-vs, .mu-scope, .mu-label, .mu-meeting-winner, .tc-tile-label, .tc-player-games, .an-label, .an-rank) { color: #9aa0d8; }
+html[data-style="pixel"] :is(.pv-no-value, .mu-num.lead, .st-table td.st-points, .st-row.st-through td.st-rank, .mu-meeting-score .won, .mu-rate, .tc-rate, .tc-tile-detail, .an-row.top .an-rank, .an-stat.lead .an-value) { color: var(--px-yellow); }
+html[data-style="pixel"] :is(.mu-rate.low, .tc-rate.low) { color: #9aa0d8; }
+html[data-style="pixel"] :is(.mu-num, .pv-no-value, .tc-tile-value, .an-value) { font-family: var(--st-num); font-weight: 700; }
+html[data-style="pixel"] .st-table td { border-top: 2px dashed rgba(244, 244, 244, 0.18); }
+html[data-style="pixel"] .st-row.st-through td { background: rgba(255, 210, 63, 0.1); }
+html[data-style="pixel"] .st-group-name { color: var(--px-yellow); }
+html[data-style="pixel"] .pv-no { border-right: 2px dashed rgba(244, 244, 244, 0.25); }
+html[data-style="pixel"] .pv-win { background: var(--px-yellow); color: var(--px-deep); border-radius: 0; }
+html[data-style="pixel"] .pv-slot { background: var(--px-deep); border: none; border-radius: 0; }
+html[data-style="pixel"] :is(.pv-side.blue, .pv-side.red) .pv-slot .pv-art { border-radius: 0; }
+html[data-style="pixel"] .pv-side.blue .pv-slot .pv-art { box-shadow: inset 0 -5px 0 var(--ov-blue); }
+html[data-style="pixel"] .pv-side.red .pv-slot .pv-art { box-shadow: inset 0 -5px 0 var(--ov-red); }
+html[data-style="pixel"] :is(.mu-art, .an-face) { border: 3px solid var(--px-white); border-radius: 0; }
+html[data-style="pixel"] .mu-meeting { border-top: 2px dashed rgba(244, 244, 244, 0.18); }
+html[data-style="pixel"] .tc-chip { border-radius: 0; background: var(--px-green); color: var(--px-deep); }
+html[data-style="pixel"] .tc-chip.loss { background: var(--px-red); color: var(--px-deep); }
+html[data-style="pixel"] .tc-card .tc-player { border-top: 2px dashed rgba(244, 244, 244, 0.18); }
+html[data-style="pixel"] .an-meter { border-radius: 0; background: var(--px-deep); }
+html[data-style="pixel"] .an-fill { border-radius: 0; background: repeating-linear-gradient(90deg, var(--px-green) 0 10px, transparent 10px 12px); }
+html[data-style="pixel"] .an-row.top .an-fill { background: repeating-linear-gradient(90deg, var(--px-yellow) 0 10px, transparent 10px 12px); }
+html[data-style="pixel"] .an-stat.lead .an-label { color: var(--px-yellow); }
+html[data-style="pixel"] .an-stat.win .an-value.good { color: var(--px-green); }
+html[data-style="pixel"] .an-stat.win .an-value.bad { color: var(--px-red); }
+html[data-style="pixel"] :is(.pv-note, .st-note, .mu-note, .an-note) { color: #c9cdf0; text-shadow: 2px 2px 0 var(--px-deep); }
+
+/* ---- Result: two windows, framed cards in the side's colour, the score in yellow ---- */
+html[data-style="pixel"] .team-section.blue,
+html[data-style="pixel"] .team-section.red { background: var(--px-navy); border: none; box-shadow: var(--px-frame); }
+html[data-style="pixel"] .team-section.blue { background: linear-gradient(90deg, rgba(var(--ov-blue-rgb, 63, 169, 245), 0.25), transparent 40%), var(--px-navy); }
+html[data-style="pixel"] .team-section.red { background: linear-gradient(90deg, rgba(var(--ov-red-rgb, 255, 92, 92), 0.25), transparent 40%), var(--px-navy); }
+html[data-style="pixel"] .team-name-text { color: var(--px-white); font-family: var(--st-name); font-weight: 700; text-transform: uppercase; text-shadow: 3px 3px 0 var(--px-deep); }
+html[data-style="pixel"] .series-score { background: var(--px-deep); color: var(--px-yellow); border: 4px solid var(--px-yellow); border-radius: 0; font-family: var(--st-num); }
+html[data-style="pixel"] .ban-label-badge { background: none; color: var(--px-yellow); border-radius: 0; }
+html[data-style="pixel"] .ban-icon-slot { background: var(--px-deep); border: 3px solid var(--px-white); border-radius: 0; }
+html[data-style="pixel"] .team-section .pick-card { background: var(--px-deep); border: 4px solid var(--px-white); border-radius: 0; box-shadow: none; }
+html[data-style="pixel"] .team-section.blue .pick-card { border-color: var(--ov-blue, #3fa9f5); }
+html[data-style="pixel"] .team-section.red .pick-card { border-color: var(--ov-red, #ff5c5c); }
+html[data-style="pixel"] .pick-card .hero-art { border-radius: 0; }
+html[data-style="pixel"] .pick-card-footer { background: var(--px-deep); border-radius: 0; }
+html[data-style="pixel"] .pick-player-name { color: var(--px-white); font-family: var(--st-name); font-weight: 700; text-transform: uppercase; }
+html[data-style="pixel"] .center-divider { background: var(--px-white); box-shadow: none; height: 6px; }
+html[data-style="pixel"] .game-tag { background: var(--px-yellow); color: var(--px-deep); border: none; border-radius: 0; clip-path: var(--px-steps); }
+
+/* ---- VS: the starfield, each team in a window, a big flashing VS ---- */
+html[data-style="pixel"] .bc-side.blue,
+html[data-style="pixel"] .bc-side.red { background: none; }
+html[data-style="pixel"] .bc-side img { padding: 26px; box-sizing: border-box; border-radius: 0; background: var(--px-navy); box-shadow: var(--px-frame); clip-path: var(--px-steps); filter: none; }
+html[data-style="pixel"] .bc-side.blue img { box-shadow: inset 0 0 0 6px var(--bc-blue), inset 0 0 0 10px var(--px-deep); }
+html[data-style="pixel"] .bc-side.red img { box-shadow: inset 0 0 0 6px var(--bc-red), inset 0 0 0 10px var(--px-deep); }
+html[data-style="pixel"] .bc-side .tag { font-family: var(--st-display); font-weight: 700; letter-spacing: 0.02em; text-shadow: 6px 6px 0 var(--px-deep); }
+html[data-style="pixel"] .bc-side.blue .tag { color: var(--bc-blue); }
+html[data-style="pixel"] .bc-side.red .tag { color: var(--bc-red); }
+html[data-style="pixel"] .bc-side .name { color: var(--px-white); text-transform: uppercase; letter-spacing: 0.1em; opacity: 1; }
+html[data-style="pixel"] body[data-layout-scene="vs"] .bc-vs {
+    font: 700 150px/1 var(--st-display); color: var(--px-yellow); text-shadow: 8px 8px 0 var(--px-deep), -4px -4px 0 #b3401f;
+    animation-name: st-vs-pop; transform: translate(-50%, -50%);
+}
+html[data-style="pixel"] .bc-footer > * { clip-path: var(--px-steps); letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-style="pixel"] .bc-footer .e { background: var(--px-yellow); color: var(--px-deep); }
+html[data-style="pixel"] .bc-footer .bc-panel { background: var(--px-navy); color: var(--px-white); box-shadow: inset 0 0 0 4px var(--px-white); }

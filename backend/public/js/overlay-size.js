@@ -507,7 +507,7 @@
     // state.broadcast.style names a sheet in css/styles/ that reshapes the graphics (cards, fonts, positions).
     // Its rules all start with html[data-style="<name>"], so a page the sheet says nothing about stays as it is.
     // '' is the standard look: no sheet at all. Names must match OVERLAY_STYLES in server/domain/broadcast.ts.
-    const STYLE_NAMES = ['studio', 'arcade', 'riso', 'lacquer', 'hud'];
+    const STYLE_NAMES = ['studio', 'arcade', 'riso', 'lacquer', 'hud', 'swiss', 'ink', 'pixel', 'chrome', 'comic'];
     const styleSheet = document.createElement('link');
     styleSheet.rel = 'stylesheet';
     // New shapes and fonts change how wide names are: let the pages fit their text again, as after a font change

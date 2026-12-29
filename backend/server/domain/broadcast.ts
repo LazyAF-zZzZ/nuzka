@@ -94,7 +94,7 @@ export interface SceneText {
 // Overlay style (Nuzka 4 style looks, 2026-12-28): one name for a whole set of shapes, fonts and positions on the
 // draft bar, scoreboard, lower third, team list and break scenes. '' is the standard look every page always had.
 // Each name has its own sheet, public/css/styles/<name>.css (a test checks they exist).
-export const OVERLAY_STYLES = ['', 'studio', 'arcade', 'riso', 'lacquer', 'hud'] as const;
+export const OVERLAY_STYLES = ['', 'studio', 'arcade', 'riso', 'lacquer', 'hud', 'swiss', 'ink', 'pixel', 'chrome', 'comic'] as const;
 export type OverlayStyle = typeof OVERLAY_STYLES[number];
 
 export function sanitizeOverlayStyle(value: unknown): OverlayStyle {

@@ -1,0 +1,288 @@
+/* Chrome Y2K: polished chrome capsules, frosted bubbles and four-point sparkles over an iridescent night haze.
+ * Heavy italic type, everything rounded. Built-in look "chrome" (server/domain/look.ts). Segoe UI Black ships
+ * with Windows; Kanit carries the Thai. */
+@import url('base.css');
+
+html[data-style="chrome"] {
+    --st-display: 'Segoe UI Black', 'Segoe UI', 'Kanit', Arial, sans-serif;
+    --st-name: var(--st-display);
+    --st-num: var(--st-display);
+    --st-body: 'Segoe UI', 'Kanit', Arial, sans-serif;
+    --cr-navy: #1b1640;
+    --cr-ink: #10132a;
+    --cr-lime: #c6ff7a;
+    --cr-blue: rgb(var(--ov-blue-rgb, 74, 168, 255));
+    --cr-red: rgb(var(--ov-red-rgb, 255, 95, 162));
+    --cr-metal: linear-gradient(180deg, #ffffff 0%, #d9dde5 30%, #6f7889 50%, #e8ecf2 64%, #a9b0bd 100%);
+    --cr-rim: inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+    --cr-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0.16));
+    /* info panels sit over whatever the scene shows, so their glass is nearly solid: white text must hold on a light picture */
+    --cr-panel: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0.06)), rgba(27, 22, 64, 0.94);
+    --cr-haze: radial-gradient(ellipse 900px 500px at 15% 20%, rgba(74, 168, 255, 0.45), transparent 70%),
+        radial-gradient(ellipse 800px 500px at 85% 80%, rgba(255, 95, 162, 0.40), transparent 70%),
+        radial-gradient(ellipse 700px 400px at 60% 35%, rgba(198, 255, 122, 0.22), transparent 70%), var(--cr-navy);
+    /* a four-point sparkle, as a mask-free clip-path */
+    --cr-star: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+
+/* ---- Draft bar: a dark glass shelf with a chrome lip along the top ---- */
+html[data-style="chrome"] .pick-section {
+    border-radius: 40px 40px 0 0; background: linear-gradient(180deg, rgba(27, 22, 64, 0.92), rgba(16, 19, 42, 0.97));
+    box-shadow: inset 0 6px 0 #e8ecf2, inset 0 9px 0 #6f7889;
+}
+html[data-style="chrome"] .ban-left,
+html[data-style="chrome"] .ban-right { padding: 8px 18px 0; gap: 8px; background: none; }
+html[data-style="chrome"] .ban-label {
+    padding: 4px 14px; border: none; border-radius: 999px; background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim);
+    font-family: var(--st-display); font-style: italic; letter-spacing: 0.06em;
+}
+/* bans are frosted bubbles: the hero greyed behind glass */
+html[data-style="chrome"] .ban-slot { border: 2px solid rgba(255, 255, 255, 0.7); border-radius: 50%; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+html[data-style="chrome"] .ban-slot .ban-icon { border-radius: 50%; filter: grayscale(1) blur(1px); opacity: 0.55; }
+html[data-style="chrome"] .ban-slot.filled::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 50%; background: var(--cr-glass); }
+html[data-style="chrome"] .tournament-name {
+    width: fit-content; margin: 0 auto; padding: 8px 30px; border-radius: 999px; white-space: nowrap;
+    background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim);
+    font-family: var(--st-display); font-style: italic; letter-spacing: 0.04em;
+}
+
+/* picks are tall capsules, gently stepping down to the centre like an arc */
+html[data-style="chrome"] .pick-slot,
+html[data-style="chrome"] .blue-team .pick-slot,
+html[data-style="chrome"] .red-team .pick-slot { border: 3px solid rgba(255, 255, 255, 0.28); border-radius: 999px 999px 30px 30px; background: rgba(255, 255, 255, 0.05); }
+html[data-style="chrome"] .blue-team .pick-slot.filled { border-color: var(--cr-blue); box-shadow: 0 0 18px rgba(var(--ov-blue-rgb, 74, 168, 255), 0.55); }
+html[data-style="chrome"] .red-team .pick-slot.filled { border-color: var(--cr-red); box-shadow: 0 0 18px rgba(var(--ov-red-rgb, 255, 95, 162), 0.55); }
+html[data-style="chrome"] .pick-slot:is(.active, .picking),
+html[data-style="chrome"] .blue-team .pick-slot:is(.active, .picking),
+html[data-style="chrome"] .red-team .pick-slot:is(.active, .picking) { border: 3px solid var(--cr-lime); box-shadow: 0 0 24px rgba(198, 255, 122, 0.7); }
+html[data-style="chrome"] .blue-team .pick-slot:nth-child(2),
+html[data-style="chrome"] .red-team .pick-slot:nth-child(4) { translate: 0 4px; }
+html[data-style="chrome"] .blue-team .pick-slot:nth-child(3),
+html[data-style="chrome"] .red-team .pick-slot:nth-child(3) { translate: 0 8px; }
+html[data-style="chrome"] .blue-team .pick-slot:nth-child(4),
+html[data-style="chrome"] .red-team .pick-slot:nth-child(2) { translate: 0 12px; }
+html[data-style="chrome"] .blue-team .pick-slot:nth-child(5),
+html[data-style="chrome"] .red-team .pick-slot:nth-child(1) { translate: 0 16px; }
+html[data-style="chrome"] .pick-slot:not(.filled) .hero-image { background-color: transparent; }
+html[data-style="chrome"] .pick-slot:not(.filled) .hero-image::before { display: none; }
+/* a shine across the top of each filled capsule */
+html[data-style="chrome"] .pick-slot.filled .hero-image::after {
+    content: ''; position: absolute; left: 12%; right: 12%; top: 4%; height: 22%; z-index: 2; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+}
+html[data-style="chrome"] .player-info { padding: 6px 4px 14px; background: none; border: none; }
+html[data-style="chrome"] .player-name { color: #ffffff; font-family: var(--st-name); font-style: italic; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
+
+html[data-style="chrome"] .score-number {
+    border: none !important; border-radius: 999px; background: none; color: #ffffff; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    font-family: var(--st-num); font-style: italic;
+}
+html[data-style="chrome"] .score-separator { color: var(--cr-lime); }
+html[data-style="chrome"] #draftLabel { color: #d9dde5; opacity: 1; font-family: var(--st-body); font-style: italic; letter-spacing: 0.16em; }
+/* the timer is a chrome orb */
+html[data-style="chrome"] .timer {
+    display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; min-width: 0; padding: 0; box-sizing: border-box;
+    border: none; border-radius: 50%; color: var(--cr-ink); font-family: var(--st-num); font-style: italic;
+    background: radial-gradient(circle at 35% 28%, #ffffff 0 12%, #d9dde5 30%, #6f7889 62%, #e8ecf2 82%, #a9b0bd 100%);
+    box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+html[data-style="chrome"] .timer.urgent { color: #ffffff; background: radial-gradient(circle at 35% 28%, #ffd0e4 0 12%, var(--cr-red) 45%, #7a1747 100%); }
+html[data-style="chrome"] .match-title { background: none; color: #ffffff; font-family: var(--st-body); font-style: italic; letter-spacing: 0.06em; }
+html[data-style="chrome"] .team-logo-score { border: 3px solid #e8ecf2; border-radius: 50%; box-shadow: var(--cr-rim); background: rgba(255, 255, 255, 0.1); }
+/* .team-logo-score: the no-logo name rule in overlay.css is more specific than a bare .team-name */
+html[data-style="chrome"] .team-logo-score .team-name { color: #ffffff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); font-family: var(--st-display); font-style: italic; }
+
+/* ---- Scoreboard: one chrome capsule, team glass inside it, the scores in bubbles ---- */
+html[data-style="chrome"] .bc-board { border-radius: 999px; padding: 8px; background: var(--cr-metal); box-shadow: var(--cr-rim); filter: none; }
+html[data-style="chrome"] .bc-cut-l,
+html[data-style="chrome"] .bc-cut-r,
+html[data-style="chrome"] .bc-cut { clip-path: none; }
+html[data-style="chrome"] .bc-team { background: var(--cr-navy); color: #ffffff; }
+html[data-style="chrome"] .bc-team.blue { border-radius: 999px 0 0 999px; }
+html[data-style="chrome"] .bc-team.red { border-radius: 0 999px 999px 0; }
+html[data-style="chrome"] .bc-team::after { display: none; }
+html[data-style="chrome"] .bc-names .tag { font-style: italic; letter-spacing: 0.02em; }
+html[data-style="chrome"] .bc-names .full { color: #d9dde5; opacity: 1; font-style: italic; }
+html[data-style="chrome"] .bc-score { color: #ffffff; font-style: italic; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+html[data-style="chrome"] .bc-score.blue { background: var(--bc-blue) !important; }
+html[data-style="chrome"] .bc-score.red { background: var(--bc-red) !important; }
+html[data-style="chrome"] .bc-score::after { content: ''; position: absolute; left: 10%; right: 10%; top: 6%; height: 30%; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent); }
+html[data-style="chrome"] .bc-mid { background: var(--cr-navy); }
+html[data-style="chrome"] .bc-mid .stage { color: var(--cr-lime); font-style: italic; letter-spacing: 0.1em; }
+html[data-style="chrome"] .bc-mid .game { background: none; color: #ffffff; font-style: italic; }
+html[data-style="chrome"] .bc-event-tab { border-radius: 999px; background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim); font-style: italic; }
+
+/* ---- Lower third: a chrome capsule with a glass name plate inside ---- */
+html[data-style="chrome"] .bc-lt { padding: 8px; border-radius: 999px; background: var(--cr-metal); box-shadow: var(--cr-rim); filter: none; }
+html[data-style="chrome"] .bc-lt .stripe { width: 46px; margin: 0 -10px 0 0; border-radius: 999px 0 0 999px; transform: none; z-index: 1; }
+html[data-style="chrome"] .bc-lt .body { padding: 20px 60px 22px 40px; border-radius: 0 999px 999px 0; background: var(--cr-navy); color: #ffffff; }
+html[data-style="chrome"] .bc-lt .name { font-style: italic; letter-spacing: 0; text-transform: none; }
+html[data-style="chrome"] .bc-lt .title { padding: 2px 14px; border-radius: 999px; background: var(--cr-lime); color: var(--cr-ink); font-style: italic; }
+html[data-style="chrome"] .bc-lt .handle { color: #d9dde5; opacity: 1; font-style: italic; }
+
+/* ---- Starting soon / BRB / Ending: iridescent haze, sparkles, chrome type, glass cards ---- */
+html[data-style="chrome"] .bc-shade { background: var(--cr-haze); }
+html[data-style="chrome"] .bc-shade::before,
+html[data-style="chrome"] .bc-shade::after { content: ''; position: absolute; background: #ffffff; clip-path: var(--cr-star); filter: drop-shadow(0 0 12px #ffffff); }
+html[data-style="chrome"] .bc-shade::before { width: 90px; height: 90px; left: 1180px; top: 120px; }
+html[data-style="chrome"] .bc-shade::after { width: 54px; height: 54px; left: 90px; top: 880px; background: var(--cr-lime); }
+html[data-style="chrome"] .bc-scene { color: #ffffff; }
+html[data-style="chrome"] .bc-content {
+    position: absolute; left: 120px; top: 150px; width: 1040px; max-width: none;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left;
+}
+html[data-style="chrome"] .bc-kicker {
+    order: -1; margin-bottom: 22px; padding: 6px 22px; border-radius: 999px; background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim);
+    font: italic 900 22px/1.2 var(--st-display); letter-spacing: 0.08em;
+}
+/* chrome lettering: the metal gradient painted into the text */
+html[data-style="chrome"] .bc-headline {
+    --fit-width: 1040px; margin: 0; font: italic 900 136px/1.1 var(--st-display); letter-spacing: -0.02em; text-transform: none;
+    background: var(--cr-metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 0 rgba(16, 19, 42, 0.6)) drop-shadow(0 0 18px rgba(74, 168, 255, 0.5));
+}
+html[data-style="chrome"] .bc-subline { margin-top: 14px; font: italic 600 48px/1.2 var(--st-body); color: var(--cr-lime); opacity: 1; }
+html[data-style="chrome"] #extra { margin-top: 44px; }
+html[data-style="chrome"] .bc-count {
+    display: inline-flex; align-items: baseline; gap: 14px; margin: 0; padding: 18px 40px; border-radius: 999px;
+    background: var(--cr-glass), rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.6);
+    font: italic 900 72px/1 var(--st-num); color: #ffffff;
+}
+html[data-style="chrome"] .bc-count-unit { font: italic 600 22px/1 var(--st-body); color: #d9dde5; }
+html[data-style="chrome"] .bc-next,
+html[data-style="chrome"] .bc-later {
+    position: absolute; right: 120px; width: 560px; box-sizing: border-box; padding: 30px 40px; border-radius: 36px;
+    background: var(--cr-glass), rgba(16, 19, 42, 0.45); border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); font-family: var(--st-body); color: #ffffff;
+}
+html[data-style="chrome"] .bc-next { display: flex; flex-direction: column; gap: 16px; top: 170px; }
+html[data-style="chrome"] .bc-next-label { font-size: 18px; font-style: italic; font-weight: 700; letter-spacing: 0.16em; color: var(--cr-lime); }
+html[data-style="chrome"] .bc-next-teams { display: flex; align-items: center; justify-content: space-between; }
+html[data-style="chrome"] .bc-next-team { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 190px; }
+html[data-style="chrome"] .bc-next-team .badge {
+    display: flex; align-items: center; justify-content: center; width: 110px; height: 110px; border-radius: 50%;
+    background: var(--cr-metal); box-shadow: var(--cr-rim); font: italic 900 30px/1 var(--st-display); color: var(--cr-ink);
+}
+html[data-style="chrome"] .bc-next-team .badge img { inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); border-radius: 50%; background: var(--cr-navy); }
+html[data-style="chrome"] .bc-next-team .name { font-size: 24px; font-weight: 700; font-style: italic; text-align: center; }
+html[data-style="chrome"] .bc-next-team.blue .name { color: var(--bc-blue); }
+html[data-style="chrome"] .bc-next-team.red .name { color: var(--bc-red); }
+html[data-style="chrome"] .bc-next-vs { font: italic 900 40px/1 var(--st-display); color: #ffffff; }
+html[data-style="chrome"] .bc-next-info { font-size: 18px; font-style: italic; color: #d9dde5; text-align: center; }
+html[data-style="chrome"] .bc-later { display: flex; flex-direction: column; top: 590px; font: italic 700 26px/1.3 var(--st-body); }
+html[data-style="chrome"] .bc-later .row { display: flex; gap: 18px; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+html[data-style="chrome"] .bc-later .row:last-child { border-bottom: none; }
+html[data-style="chrome"] .bc-later .time { order: -1; color: var(--cr-lime); }
+html[data-style="chrome"] .bc-scene-foot {
+    display: flex; align-items: center; gap: 16px; position: absolute; left: 120px; bottom: 90px; padding: 10px 28px; border-radius: 999px;
+    background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim); font: italic 900 26px/1 var(--st-display);
+}
+html[data-style="chrome"] .bc-scene-foot .note { display: none; }
+html[data-style="chrome"] .bc-next[hidden],
+html[data-style="chrome"] .bc-later[hidden],
+html[data-style="chrome"] .bc-scene-foot[hidden] { display: none; }
+html[data-style="chrome"] .bc-score-line { margin-top: 0; }
+html[data-style="chrome"] .bc-score-line > * { border-radius: 999px; font-style: italic; }
+html[data-style="chrome"] .bc-score-line .mid { background: var(--cr-metal); color: var(--cr-ink); }
+html[data-style="chrome"] .bc-winner { align-items: flex-start; }
+html[data-style="chrome"] .bc-winner .label { color: var(--cr-lime); font-style: italic; letter-spacing: 0.16em; }
+html[data-style="chrome"] .bc-winner .team { clip-path: none; border-radius: 999px; font-style: italic; text-transform: none; }
+
+/* ---- Team list: glass capsules ---- */
+html[data-style="chrome"] :is(.tl-head, .pv-head, .st-head, .an-titles, .tc-head) { align-self: flex-start; padding: 14px 40px 16px; border-radius: 999px; background: var(--cr-panel); border: 2px solid rgba(255, 255, 255, 0.5); }
+html[data-style="chrome"] .mu-head { align-self: center; padding: 14px 44px 16px; border-radius: 999px; background: var(--cr-panel); border: 2px solid rgba(255, 255, 255, 0.5); }
+html[data-style="chrome"] .tc-head { padding-left: 16px; }
+html[data-style="chrome"] .tl-title {
+    font-family: var(--st-display); font-style: italic; text-transform: none; text-shadow: none;
+    background: var(--cr-metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 rgba(16, 19, 42, 0.6));
+}
+html[data-style="chrome"] .tl-sub { color: var(--cr-lime); text-shadow: none; font-style: italic; letter-spacing: 0.14em; }
+html[data-style="chrome"] .tl-card { background: var(--cr-panel); border: 2px solid rgba(255, 255, 255, 0.5); border-radius: 999px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); }
+html[data-style="chrome"] .tl-name { color: #ffffff; text-shadow: none; font-family: var(--st-display); font-style: italic; }
+html[data-style="chrome"] .tl-tag { background: var(--cr-metal); color: var(--cr-ink); border-radius: 999px; font-style: italic; }
+html[data-style="chrome"] .tl-player { color: #d9dde5; border-bottom-color: rgba(255, 255, 255, 0.18); font-style: italic; }
+html[data-style="chrome"] .tl-player.captain { color: var(--cr-lime); }
+html[data-style="chrome"] .tl-note { color: #ffffff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); font-style: italic; }
+
+/* ---- Info boards: glass panels, chrome headings, a team-coloured glow on each side ---- */
+html[data-style="chrome"] :is(.pv-title, .st-title, .mu-title, .tc-name, .an-title) {
+    font-family: var(--st-display); font-style: italic; text-transform: none; letter-spacing: -0.01em;
+    background: var(--cr-metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 0 rgba(16, 19, 42, 0.6));
+}
+html[data-style="chrome"] :is(.pv-sub, .st-sub, .mu-sub, .an-sub) { color: var(--cr-lime); font-style: italic; letter-spacing: 0.14em; }
+html[data-style="chrome"] .an-meta { padding: 8px 20px; border-radius: 999px; background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim); font-style: italic; }
+html[data-style="chrome"] .tc-head .mu-sub { color: var(--cr-lime); }
+html[data-style="chrome"] .tc-logo { background: var(--cr-metal); border: none; border-radius: 50%; box-shadow: var(--cr-rim); }
+html[data-style="chrome"] .tc-side { color: var(--tc-accent); font-style: italic; }
+
+html[data-style="chrome"] :is(.pv-round, .st-group, .mu-score, .mu-side, .mu-meetings, .tc-tile, .tc-card, .an-row) {
+    background: var(--cr-panel); border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 28px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+html[data-style="chrome"] .an-row { border-radius: 999px; }
+html[data-style="chrome"] :is(.mu-side.blue, .tc-tile.blue) { border-color: var(--ov-blue); box-shadow: 0 0 22px rgba(var(--ov-blue-rgb), 0.45); }
+html[data-style="chrome"] :is(.mu-side.red, .tc-tile.red) { border-color: var(--ov-red); box-shadow: 0 0 22px rgba(var(--ov-red-rgb), 0.45); }
+html[data-style="chrome"] .an-row.top { border-color: var(--cr-lime); }
+
+html[data-style="chrome"] :is(.pv-name, .st-table td, .mu-name, .mu-side-name, .mu-meeting-where, .mu-meeting-score, .mu-num, .tc-tile-value, .tc-player-name, .an-name, .an-value) { color: #ffffff; }
+html[data-style="chrome"] :is(.mu-name, .pv-name, .mu-side-name, .tc-player-name, .an-name, .st-group-name) { font-family: var(--st-name); font-style: italic; text-transform: none; letter-spacing: 0; }
+html[data-style="chrome"] :is(.pv-no-word, .st-table th, .st-group-note, .st-table td.st-rank, .mu-vs, .mu-scope, .mu-label, .mu-meeting-winner, .tc-tile-label, .tc-player-games, .an-label, .an-rank) { color: #a9b0bd; font-style: italic; }
+html[data-style="chrome"] :is(.pv-no-value, .mu-num.lead, .st-table td.st-points, .st-row.st-through td.st-rank, .mu-meeting-score .won, .mu-rate, .tc-rate, .tc-tile-detail, .an-row.top .an-rank, .an-stat.lead .an-value) { color: var(--cr-lime); }
+html[data-style="chrome"] :is(.mu-rate.low, .tc-rate.low) { color: #a9b0bd; }
+html[data-style="chrome"] :is(.mu-num, .pv-no-value, .tc-tile-value, .an-value) { font-family: var(--st-num); font-style: italic; }
+html[data-style="chrome"] .st-table td { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+html[data-style="chrome"] .st-row.st-through td { background: rgba(198, 255, 122, 0.08); }
+html[data-style="chrome"] .st-group-name { color: #ffffff; }
+html[data-style="chrome"] .pv-no { border-right: 1px solid rgba(255, 255, 255, 0.2); }
+html[data-style="chrome"] .pv-win { background: var(--cr-lime); color: var(--cr-ink); border-radius: 999px; }
+html[data-style="chrome"] .pv-slot { background: rgba(255, 255, 255, 0.08); border: none; border-radius: 50%; }
+html[data-style="chrome"] :is(.pv-side.blue, .pv-side.red) .pv-slot .pv-art { border-radius: 50%; }
+html[data-style="chrome"] .pv-side.blue .pv-slot .pv-art { box-shadow: 0 0 0 3px var(--ov-blue); }
+html[data-style="chrome"] .pv-side.red .pv-slot .pv-art { box-shadow: 0 0 0 3px var(--ov-red); }
+html[data-style="chrome"] :is(.mu-art, .an-face) { border: 2px solid #e8ecf2; border-radius: 50%; }
+html[data-style="chrome"] .mu-meeting { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+html[data-style="chrome"] .tc-chip { border-radius: 999px; background: var(--cr-lime); color: var(--cr-ink); }
+html[data-style="chrome"] .tc-chip.loss { background: rgba(255, 255, 255, 0.14); color: #d9dde5; }
+html[data-style="chrome"] .tc-card .tc-player { border-top: 1px solid rgba(255, 255, 255, 0.14); }
+html[data-style="chrome"] .an-meter { border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+html[data-style="chrome"] .an-fill { border-radius: 999px; background: var(--cr-metal); }
+html[data-style="chrome"] .an-row.top .an-fill { background: linear-gradient(90deg, var(--cr-lime), #ffffff); }
+html[data-style="chrome"] .an-stat.lead .an-label { color: var(--cr-lime); }
+html[data-style="chrome"] .an-stat.win .an-value.good { color: var(--cr-lime); }
+html[data-style="chrome"] .an-stat.win .an-value.bad { color: #ff9cc6; }
+html[data-style="chrome"] :is(.pv-note, .st-note, .mu-note, .an-note) { color: #d9dde5; font-style: italic; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7); }
+
+/* ---- Result: two glass halves glowing in each side's colour, capsule cards, the score in a chrome bubble ---- */
+html[data-style="chrome"] .team-section.blue,
+html[data-style="chrome"] .team-section.red { border: none; }
+html[data-style="chrome"] .team-section.blue { background: radial-gradient(ellipse at 10% 50%, rgba(var(--ov-blue-rgb, 74, 168, 255), 0.45), transparent 60%), var(--cr-navy); }
+html[data-style="chrome"] .team-section.red { background: radial-gradient(ellipse at 10% 50%, rgba(var(--ov-red-rgb, 255, 95, 162), 0.45), transparent 60%), var(--cr-navy); }
+html[data-style="chrome"] .team-name-text { color: #ffffff; font-family: var(--st-name); font-style: italic; text-transform: none; }
+html[data-style="chrome"] .series-score { background: var(--cr-metal); color: var(--cr-ink); border: none; border-radius: 50%; box-shadow: var(--cr-rim); font-family: var(--st-num); font-style: italic; }
+html[data-style="chrome"] .ban-label-badge { background: var(--cr-metal); color: var(--cr-ink); border-radius: 999px; font-style: italic; }
+html[data-style="chrome"] .ban-icon-slot { background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 50%; }
+html[data-style="chrome"] .team-section .pick-card { background: var(--cr-ink); border: 3px solid #e8ecf2; border-radius: 999px 999px 40px 40px; box-shadow: var(--cr-rim); overflow: hidden; }
+html[data-style="chrome"] .pick-card .hero-art { border-radius: 0; }
+html[data-style="chrome"] .pick-card-footer { background: linear-gradient(to top, rgba(16, 19, 42, 0.95) 50%, transparent); border-radius: 0; }
+html[data-style="chrome"] .pick-player-name { color: #ffffff; font-family: var(--st-name); font-style: italic; text-transform: none; }
+html[data-style="chrome"] .center-divider { background: var(--cr-metal); box-shadow: var(--cr-rim); height: 8px; border-radius: 999px; }
+html[data-style="chrome"] .game-tag { background: var(--cr-metal); color: var(--cr-ink); border: none; border-radius: 999px; box-shadow: var(--cr-rim); font-style: italic; }
+
+/* ---- VS: the haze and sparkles, logos in chrome rings, a chrome VS ---- */
+html[data-style="chrome"] .bc-side.blue,
+html[data-style="chrome"] .bc-side.red { background: none; }
+html[data-style="chrome"] .bc-side img { padding: 18px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle, var(--cr-navy) 62%, transparent 63%), var(--cr-metal); box-shadow: var(--cr-rim); filter: none; }
+html[data-style="chrome"] .bc-side .tag { font-family: var(--st-display); font-style: italic; letter-spacing: -0.01em; }
+html[data-style="chrome"] .bc-side.blue .tag { color: var(--bc-blue); text-shadow: 0 0 28px var(--bc-blue); }
+html[data-style="chrome"] .bc-side.red .tag { color: var(--bc-red); text-shadow: 0 0 28px var(--bc-red); }
+html[data-style="chrome"] .bc-side .name { color: #ffffff; font-style: italic; text-transform: none; opacity: 1; }
+html[data-style="chrome"] body[data-layout-scene="vs"] .bc-vs {
+    font: italic 900 170px/1 var(--st-display); text-shadow: none;
+    background: var(--cr-metal); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 8px 0 rgba(16, 19, 42, 0.6)); animation-name: st-vs-pop; transform: translate(-50%, -50%);
+}
+html[data-style="chrome"] .bc-footer > * { clip-path: none; border-radius: 999px; font-style: italic; text-transform: none; }
+html[data-style="chrome"] .bc-footer .e { background: var(--cr-metal); color: var(--cr-ink); box-shadow: var(--cr-rim); }
+html[data-style="chrome"] .bc-footer .bc-panel { background: rgba(16, 19, 42, 0.7); color: #ffffff; border: 2px solid rgba(255, 255, 255, 0.5); }
