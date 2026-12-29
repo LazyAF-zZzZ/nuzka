@@ -17,7 +17,7 @@ public sealed class GuideSection
 // The user guide, read from the same Markdown that ships with the backend
 // (backend/docs/USER_GUIDE.md). Each section holds an English half and a Thai half; the
 // screen shows the half matching the app's language.
-public sealed class GuideViewModel : ObservableObject, IClosablePage
+public sealed class GuideViewModel : ObservableObject
 {
     private readonly AppServices _s;
     private string _markdown = "";
@@ -157,6 +157,4 @@ public sealed class GuideViewModel : ObservableObject, IClosablePage
     private static string Clean(string line) =>
         Regex.Replace(Regex.Replace(line.Trim(), @"\*\*(.+?)\*\*", "$1"), @"`(.+?)`", "$1")
             .Replace("&nbsp;", " ");
-
-    public void OnClosed() => Loc.Instance.Changed -= Build;
 }

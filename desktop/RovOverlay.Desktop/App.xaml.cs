@@ -16,6 +16,7 @@ public partial class App : Application
 
     private Mutex? _singleInstance;
     private AppServices? _services;
+    private bool _quitting;
 
     // WPF animates at 60 fps unless told otherwise, which steps visibly on a 144-240 Hz monitor. A higher cap lets
     // each monitor run at its own rate (rendering still waits for the monitor). Static: before any Timeline is used.
@@ -86,6 +87,15 @@ public partial class App : Application
             window.Height = size.Height;
         }
         MainWindow = window;
+        // ✕ or Alt+F4 on air would stop the backend and blank every OBS graphic: ask first. Never when the app
+        // itself quits (an update going in, a snapshot run, Windows logging off): Shutdown ignores a cancel anyway.
+        window.Closing += (_, ev) =>
+        {
+            if (_quitting || _services.Updates.IsApplying || !shell.IsBroadcasting) return;
+            ev.Cancel = !Dialogs.Confirm(Loc.T("App.CloseOnAirTitle"), [Loc.T("App.CloseOnAirBody")],
+                Loc.T("App.CloseOnAirButton"), danger: true);
+        };
+        SessionEnding += (_, _) => _quitting = true;
         window.Show();
 
         // The licence, once, and only after the window exists.
@@ -129,6 +139,13 @@ public partial class App : Application
             if (!await DataQol.SnapshotDialogAsync(_services, args.SnapshotPath)) SaveSnapshot(window, args.SnapshotPath);
             Shutdown();
         }
+    }
+
+    // Every Shutdown() in this class goes through here, so the on-air question above never blocks one.
+    private new void Shutdown()
+    {
+        _quitting = true;
+        base.Shutdown();
     }
 
     protected override void OnExit(ExitEventArgs e)

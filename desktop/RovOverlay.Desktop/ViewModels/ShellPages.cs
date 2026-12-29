@@ -355,7 +355,7 @@ public sealed class HomeDashboardViewModel : ObservableObject
         switch (NextStep)
         {
             case "event": OpenEvent(create: true); break;
-            case "teams": _shell.NavigateTo("Teams"); break;
+            case "teams": OpenEventCommand.Execute(null); break; // teams join the event on its page (the backend counts the event's teams)
             case "look" or "obs": _shell.NavigateTo("Overlay"); break;
         }
     }

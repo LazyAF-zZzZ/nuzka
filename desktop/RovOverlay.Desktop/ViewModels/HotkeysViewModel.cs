@@ -115,7 +115,7 @@ public sealed class HotkeyRow : ObservableObject
 // Which key does what: on the Control Panel, and system-wide while another program has
 // focus. v2's /hotkeys, rebuilt, with the system-wide half backed by Win32 rather than
 // Electron.
-public sealed class HotkeysViewModel : ObservableObject, IClosablePage
+public sealed class HotkeysViewModel : ObservableObject
 {
     private static readonly (string Action, string Label, string? Note)[] LocalActions =
     [
@@ -336,11 +336,5 @@ public sealed class HotkeysViewModel : ObservableObject, IClosablePage
     private void OnLanguageChanged()
     {
         foreach (var row in Local.Concat(Global)) row.RefreshText();
-    }
-
-    public void OnClosed()
-    {
-        _s.StateUpdated -= OnState;
-        Loc.Instance.Changed -= OnLanguageChanged;
     }
 }

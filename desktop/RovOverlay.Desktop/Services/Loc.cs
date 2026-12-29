@@ -123,10 +123,10 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Lang.Tip"] = "Switch language",
 
         ["Common.Copy"] = "Copy",
-        ["Common.CopyUrl"] = "Copy URL",
         ["Common.OpenBrowser"] = "Open in browser",
         ["Common.Create"] = "Create",
         ["Common.Cancel"] = "Cancel",
+        ["Common.Remove"] = "Remove",
         ["Common.Open"] = "Open",
         ["Common.Refresh"] = "Refresh",
         ["Common.Retry"] = "Retry",
@@ -145,7 +145,6 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Home.EmptyHint"] = "A tournament holds your teams, bracket and drafts. Start one, then run its matches from the Control page.",
         ["Home.NoMatch"] = "No tournament matches the search.",
         ["Home.Created"] = "Created {0}",
-        ["Home.OpenTip"] = "Opens in the browser until this screen moves into the app",
 
         ["Col.Name"] = "NAME",
         ["Col.Format"] = "FORMAT",
@@ -165,7 +164,6 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Format.round_robin"] = "Round robin",
         ["Format.group_stage"] = "Group stage",
 
-        ["Legacy.Body"] = "This screen hasn't moved into the new app yet. The web version still has every feature and runs on the same server, so anything you change there shows up here straight away.",
 
         ["Settings.Language"] = "LANGUAGE",
         ["Settings.Server"] = "SERVER",
@@ -188,7 +186,10 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Error.Crashed"] = "The server stopped while starting. The last lines it wrote:",
         ["Error.Timeout"] = "The server didn't answer within 20 seconds.",
         ["Error.Exited"] = "The server stopped. The overlays in OBS are offline until it runs again.",
-        ["App.AlreadyOpen"] = "Nuzka 4 is already open."
+        ["App.AlreadyOpen"] = "Nuzka 4 is already open.",
+        ["App.CloseOnAirTitle"] = "You are on air",
+        ["App.CloseOnAirBody"] = "Closing Nuzka takes every graphic in OBS offline until you open it again. Close anyway?",
+        ["App.CloseOnAirButton"] = "Close Nuzka"
     };
 
     private static readonly Dictionary<string, string> Th = new()
@@ -230,10 +231,10 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Lang.Tip"] = "เปลี่ยนภาษา",
 
         ["Common.Copy"] = "คัดลอก",
-        ["Common.CopyUrl"] = "คัดลอก URL",
         ["Common.OpenBrowser"] = "เปิดในเบราว์เซอร์",
         ["Common.Create"] = "สร้าง",
         ["Common.Cancel"] = "ยกเลิก",
+        ["Common.Remove"] = "เอาออก",
         ["Common.Open"] = "เปิด",
         ["Common.Refresh"] = "รีเฟรช",
         ["Common.Retry"] = "ลองใหม่",
@@ -252,7 +253,6 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Home.EmptyHint"] = "ทัวร์นาเมนต์เก็บทีม สายการแข่ง และดราฟต์ไว้ด้วยกัน สร้างขึ้นมาแล้วเล่นแมตช์จากหน้าควบคุม",
         ["Home.NoMatch"] = "ไม่มีทัวร์นาเมนต์ที่ตรงกับคำค้น",
         ["Home.Created"] = "สร้าง {0} แล้ว",
-        ["Home.OpenTip"] = "เปิดในเบราว์เซอร์ไปก่อน จนกว่าหน้านี้จะย้ายมาอยู่ในแอป",
 
         ["Col.Name"] = "ชื่อ",
         ["Col.Format"] = "รูปแบบ",
@@ -272,7 +272,6 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Format.round_robin"] = "พบกันหมด",
         ["Format.group_stage"] = "แบ่งกลุ่ม",
 
-        ["Legacy.Body"] = "หน้านี้ยังไม่ได้ย้ายมาอยู่ในแอปใหม่ ใช้เวอร์ชันเว็บไปก่อนได้ ฟังก์ชันครบเหมือนเดิมและใช้เซิร์ฟเวอร์ตัวเดียวกัน แก้อะไรที่นั่นก็เห็นที่นี่ทันที",
 
         ["Settings.Language"] = "ภาษา",
         ["Settings.Server"] = "เซิร์ฟเวอร์",
@@ -295,7 +294,10 @@ public sealed partial class Loc : INotifyPropertyChanged
         ["Error.Crashed"] = "เซิร์ฟเวอร์หยุดทำงานระหว่างเปิด บรรทัดสุดท้ายที่มันเขียนไว้:",
         ["Error.Timeout"] = "เซิร์ฟเวอร์ไม่ตอบภายใน 20 วินาที",
         ["Error.Exited"] = "เซิร์ฟเวอร์หยุดทำงาน overlay ใน OBS จะดับจนกว่าจะเปิดใหม่",
-        ["App.AlreadyOpen"] = "Nuzka 4 เปิดอยู่แล้ว"
+        ["App.AlreadyOpen"] = "Nuzka 4 เปิดอยู่แล้ว",
+        ["App.CloseOnAirTitle"] = "กำลังออกอากาศอยู่",
+        ["App.CloseOnAirBody"] = "ถ้าปิด Nuzka กราฟิกทุกอันใน OBS จะดับจนกว่าจะเปิดใหม่ ปิดเลยไหม",
+        ["App.CloseOnAirButton"] = "ปิด Nuzka"
     };
 }
 

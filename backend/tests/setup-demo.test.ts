@@ -60,15 +60,24 @@ test('a fresh machine: nothing done, OBS not checked, no demo', async () => {
   });
 });
 
-test('the steps tick from real data: an event, then two teams (one is not enough)', async () => {
+test('the steps tick from real data: an event, then two teams in it (one is not enough)', async () => {
   const s = getStores();
   const t = must(s.tournaments.create({ name: 'School Cup' }).tournament);
   assert.strictEqual((await setup()).eventMade, true);
 
   const a = must(s.teams.create({ name: 'Alpha' }).team);
-  assert.strictEqual((await setup()).teamsAdded, false, 'one team is not two');
   const b = must(s.teams.create({ name: 'Bravo' }).team);
+  assert.strictEqual((await setup()).teamsAdded, false, 'teams in the list but not in the event');
+  assert.strictEqual(s.tournaments.addTeam(t.id, a.id, 1).error, undefined);
+  assert.strictEqual((await setup()).teamsAdded, false, 'one team is not two');
+  assert.strictEqual(s.tournaments.addTeam(t.id, b.id, 2).error, undefined);
   assert.strictEqual((await setup()).teamsAdded, true);
+
+  // Home shows the newest running event: a new empty one takes the step back until it has teams.
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const empty = must(s.tournaments.create({ name: 'Second Cup' }).tournament);
+  assert.strictEqual((await setup()).teamsAdded, false, 'the newest event is empty');
+  s.tournaments.remove(empty.id);
 
   // เก็บกวาดให้เทสต์ถัดไปเริ่มจากเครื่องเปล่า
   s.tournaments.remove(t.id);
