@@ -173,6 +173,40 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
 
+                <!-- Starting soon countdown: the same one as the Control panel's Scenes card (Pro), so Easy can start it too -->
+                <Border Style="{StaticResource ShellCard}" Margin="{DynamicResource GapTopSmall}" DataContext="{Binding Broadcast}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T Scenes.Countdown}" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource ShellText}" Text="{Binding CountdownText}" FontSize="16" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T Scenes.Minutes}"/>
+                            <TextBox Style="{StaticResource ShellTextBox}" Text="{Binding Minutes, UpdateSourceTrigger=PropertyChanged}" MaxLength="6"
+                                     Margin="0,4,0,0" AutomationProperties.Name="{svc:T Scenes.Minutes}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Style="{StaticResource ShellLabel}" Text="{svc:T Scenes.CountLabel}"/>
+                            <TextBox Style="{StaticResource ShellTextBox}" Text="{Binding CountdownLabel, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"
+                                     Margin="0,4,0,0" AutomationProperties.Name="{svc:T Scenes.CountLabel}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Button Style="{StaticResource ShellPrimaryButton}" Content="{svc:T Scenes.StartCount}" Command="{Binding StartCountdownCommand}" Padding="18,0"/>
+                            <Button Style="{StaticResource ShellButton}" Content="{svc:T Scenes.StopCount}" Command="{Binding StopCountdownCommand}"
+                                    Margin="8,0,0,0" Padding="18,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <!-- Pro: OBS's own scenes, one click to put one on air -->
                 <StackPanel Visibility="{Binding IsPro, Converter={StaticResource BoolToVis}}">
                     <TextBlock Style="{StaticResource ShellCardHeading}" Text="{svc:T Live.Scenes}" Margin="{DynamicResource GapTop}"
