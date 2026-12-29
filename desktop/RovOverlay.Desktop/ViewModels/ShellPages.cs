@@ -162,19 +162,7 @@ public sealed class OnAirPanelViewModel : ObservableObject
     // Viewers see this at once, so it asks first while another match is still on air (docs/PLAN.md §3).
     private async Task PutOnAirAsync(UpNextRow row)
     {
-        if (IsMatchLive && !Dialogs.Confirm(Loc.T("OnAir.ReplaceTitle"),
-                [Loc.F("OnAir.ReplaceBody", _live?.MatchLabel ?? "", row.Teams)], Loc.T("OnAir.PutOnAir")))
-            return;
-        try
-        {
-            var reply = await _services.Api.PostAsync<GoLiveReply>($"/api/matches/{Uri.EscapeDataString(row.Id)}/live", null);
-            Toasts.Info(Loc.F("Bracket.OnAir", reply.Live.GameNo ?? 1));
-            _shell.NavigateTo("Live");
-        }
-        catch (Exception error)
-        {
-            Toasts.Error(error.Message);
-        }
+        if (await GoLive.PutOnAirAsync(_services, row.Id, row.Teams)) _shell.NavigateTo("Live");
     }
 
     private JsonNode? _lastState;

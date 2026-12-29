@@ -30,7 +30,7 @@ public sealed class NextMatchRow
     {
         Id = id;
         Label = $"{teamA}  vs  {teamB}";
-        PlayCommand = new AsyncRelayCommand(() => owner.PutOnAirAsync(id));
+        PlayCommand = new AsyncRelayCommand(() => owner.PutOnAirAsync(id, Label));
     }
 
     public string Id { get; }
@@ -564,18 +564,9 @@ public sealed class TournamentViewModel : ObservableObject, IClosablePage
 
     // On air and straight into the Control Panel, the same as double-clicking the card in
     // the bracket.
-    internal async Task PutOnAirAsync(string matchId)
+    internal async Task PutOnAirAsync(string matchId, string teams)
     {
-        try
-        {
-            var reply = await _s.Api.PostAsync<GoLiveReply>($"/api/matches/{E(matchId)}/live", null);
-            Toasts.Info(Loc.F("Bracket.OnAir", reply.Live.GameNo ?? 1));
-            _shell.NavigateTo("Control");
-        }
-        catch (Exception error)
-        {
-            Toasts.Error(error.Message);
-        }
+        if (await GoLive.PutOnAirAsync(_s, matchId, teams)) _shell.NavigateTo("Control");
     }
 
     private async Task LoadStandingsAsync()

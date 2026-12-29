@@ -39,7 +39,7 @@ public sealed partial class ControlViewModel : ObservableObject
         Blue = new SideViewModel(this, "teamBlue");
         Red = new SideViewModel(this, "teamRed");
         foreach (var key in SfxKeys) SfxRows.Add(new SfxRow(this, key));
-        Broadcast = new BroadcastViewModel(Emit);
+        Broadcast = new BroadcastViewModel((command, payload) => Emit(command, payload));
 
         OpenBracketCommand = new RelayCommand(OpenBracket);
         StartCommand = new RelayCommand(() => Emit("draftStart"));
@@ -152,9 +152,24 @@ public sealed partial class ControlViewModel : ObservableObject
 
     public string MatchSaveText => Loc.T(_matchSaved ? "Control.Saved" : "Control.AutoSaves");
 
-    private void SaveMatchInfo()
+    // "Saved" shows once the change has really gone out, not when it was typed.
+    private void SaveMatchInfo() =>
+        _matchSave.Run(() =>
+        {
+            if (Emit("updateMatchInfo", new { tournament = Tournament, title = MatchTitle })) FlashMatchSaved();
+        });
+
+    // Leaving a typed field sends it now. Waiting out the delay let the next state push (every second
+    // while the draft clock runs) put the old text back, and the delayed send then sent that.
+    public void FlushEdits()
     {
-        _matchSave.Run(() => Emit("updateMatchInfo", new { tournament = Tournament, title = MatchTitle }));
+        _matchSave.Flush();
+        Blue.FlushEdits();
+        Red.FlushEdits();
+    }
+
+    private void FlashMatchSaved()
+    {
         _matchSaved = true;
         OnPropertyChanged(nameof(MatchSaveText));
         var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.4) };
@@ -433,7 +448,25 @@ public sealed partial class ControlViewModel : ObservableObject
 
     // ---- wiring -----------------------------------------------------------
 
-    public void Emit(string command, object? payload = null) => _ = Services.Socket?.EmitAsync(command, payload);
+    private DateTime _offlineToastAt;
+
+    // False, with a short toast, while the socket reconnects: the command would otherwise vanish while
+    // the field said "Saved" and the next push put the old value back.
+    public bool Emit(string command, object? payload = null)
+    {
+        if (Services.Socket is { IsConnected: true } socket)
+        {
+            _ = socket.EmitAsync(command, payload);
+            return true;
+        }
+        // One toast for a burst: leaving a field can flush several sends at once.
+        if (DateTime.UtcNow - _offlineToastAt > TimeSpan.FromSeconds(2))
+        {
+            _offlineToastAt = DateTime.UtcNow;
+            Toasts.Error(Loc.T("Control.NotConnected"));
+        }
+        return false;
+    }
 
     private async Task LoadAsync()
     {

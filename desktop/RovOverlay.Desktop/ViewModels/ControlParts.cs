@@ -187,7 +187,9 @@ public sealed class HeroSlot : ObservableObject
         var typed = Text.Trim();
         if (typed.Length == 0)
         {
-            if (Hero is null && !preferMatch) return;
+            // Nothing to clear: Enter again on an empty box (Easy moves the box to the turn's second,
+            // empty slot after the first hero) used to send an empty pick and use up an Undo step.
+            if (Hero is null) return;
             Hero = null;
             Text = "";
             _owner.SendHero(this, null);
@@ -248,10 +250,15 @@ public sealed class PlayerSlot : ObservableObject
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(PositionName));
             OnPropertyChanged(nameof(MoveName));
-            _save.Run(() => _side.Owner.Emit("updatePlayerName", new { team = _side.Key, index = Index, name = Name }));
-            _side.FlashSaved();
+            _save.Run(() =>
+            {
+                if (_side.Owner.Emit("updatePlayerName", new { team = _side.Key, index = Index, name = Name })) _side.FlashSaved();
+            });
         }
     }
+
+    // Sends a waiting name now (a swap, or leaving the box).
+    public void SaveNow() => _save.Flush();
 
     public string Position
     {
@@ -319,7 +326,6 @@ public sealed class SideViewModel : ObservableObject
     private readonly Debouncer _nameSave = new();
     private readonly Debouncer _tagSave = new();
     private string _tag = "";
-    private readonly Debouncer _scoreSave = new();
     private string _name = "";
     private string _scoreText = "0";
     private string? _logoUrl;
@@ -380,8 +386,10 @@ public sealed class SideViewModel : ObservableObject
             if (!Set(ref _name, value ?? "")) return;
             OnPropertyChanged(nameof(AddPointName));
             OnPropertyChanged(nameof(RemovePointName));
-            _nameSave.Run(() => Owner.Emit("updateTeamName", new { team = Key, name = Name }));
-            FlashSaved();
+            _nameSave.Run(() =>
+            {
+                if (Owner.Emit("updateTeamName", new { team = Key, name = Name })) FlashSaved();
+            });
         }
     }
 
@@ -392,21 +400,37 @@ public sealed class SideViewModel : ObservableObject
         set
         {
             if (!Set(ref _tag, value ?? "")) return;
-            _tagSave.Run(() => Owner.Emit("updateTeamTag", new { team = Key, tag = Tag }));
-            FlashSaved();
+            _tagSave.Run(() =>
+            {
+                if (Owner.Emit("updateTeamTag", new { team = Key, tag = Tag })) FlashSaved();
+            });
         }
     }
 
+    // Sent on Enter or when the box is left (the binding's LostFocus trigger), never per key press: an
+    // empty box between two digits used to go out as 0, which cleared a game's winner and then gave it to
+    // whichever side gained the point. An empty or unreadable box goes back to the server's score.
     public string ScoreText
     {
         get => _scoreText;
         set
         {
             if (!Set(ref _scoreText, value ?? "")) return;
-            var score = int.TryParse(_scoreText.Trim(), out var n) ? Math.Clamp(n, 0, 99) : 0;
-            _scoreSave.Run(() => Owner.Emit("updateScore", new { team = Key, score }));
-            FlashSaved();
+            if (Scores.Parse(_scoreText) is not { } score)
+            {
+                _scoreText = _serverScore.ToString();
+                OnPropertyChanged(nameof(ScoreText));
+                return;
+            }
+            if (Owner.Emit("updateScore", new { team = Key, score })) FlashSaved();
         }
+    }
+
+    public void FlushEdits()
+    {
+        _nameSave.Flush();
+        _tagSave.Flush();
+        foreach (var player in Players) player.SaveNow();
     }
 
     public string? LogoUrl
@@ -562,8 +586,11 @@ public sealed class SideViewModel : ObservableObject
     // Names swap; lanes stay with the row.
     public void SwapPlayers(PlayerSlot from, PlayerSlot to)
     {
+        // Sent at once: focus is on a button, so a state push inside the usual delay put the old names back.
         (from.Name, to.Name) = (to.Name, from.Name);
-        Toasts.Info(Loc.F("Control.PlayerSwapped", from.Number, to.Number));
+        from.SaveNow();
+        to.SaveNow();
+        if (Owner.Services.Socket?.IsConnected == true) Toasts.Info(Loc.F("Control.PlayerSwapped", from.Number, to.Number));
     }
 
     // The server swaps the picks with their confirmed state (domain/match.ts swapPicks); an empty slot works too.
