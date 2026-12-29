@@ -233,3 +233,89 @@ html[data-style="riso"] .tl-name { color: var(--riso-ink); font-family: var(--st
 html[data-style="riso"] .tl-tag { background: var(--riso-blue); color: #ffffff; border-radius: 0; }
 html[data-style="riso"] .tl-player { color: #3a3632; }
 html[data-style="riso"] .tl-player.captain { color: var(--riso-pink); }
+
+/* ---- Info boards: previous games, standings, head to head, team picks and bans, team card, stats board.
+   Dotted paper cards pinned at slight angles, Impact headings with a pink offset print, the subtitle on tape. ---- */
+html[data-style="riso"] :is(.pv-title, .st-title, .mu-title, .tc-name, .an-title) {
+    color: #ffffff; font-family: var(--st-display); font-weight: 400; letter-spacing: 0.02em; text-shadow: 5px 4px 0 var(--riso-pink);
+}
+html[data-style="riso"] :is(.pv-sub, .st-sub, .mu-sub, .an-sub) {
+    display: inline-block; padding: 3px 14px; background: var(--riso-tape); color: var(--riso-ink); letter-spacing: 0.2em; rotate: -1deg;
+}
+html[data-style="riso"] .tc-side { display: inline-block; padding: 2px 10px; background: var(--riso-ink); color: #ffffff; }
+html[data-style="riso"] :is(.pv-round, .st-group, .mu-score, .mu-side, .mu-meetings, .tc-tile, .an-row) {
+    background: var(--riso-dots), var(--riso-paper); border: none; border-radius: 0; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+html[data-style="riso"] :is(.pv-round, .mu-side, .tc-tile):nth-child(odd) { rotate: -0.5deg; }
+html[data-style="riso"] :is(.pv-round, .mu-side, .tc-tile):nth-child(even) { rotate: 0.5deg; }
+html[data-style="riso"] :is(.mu-side.blue, .tc-tile.blue) { border-top: 8px solid var(--riso-blue); }
+html[data-style="riso"] :is(.mu-side.red, .tc-tile.red) { border-top: 8px solid var(--riso-red); }
+html[data-style="riso"] :is(.tc-tile, .tc-card) { border-top: 8px solid var(--tc-accent); }
+html[data-style="riso"] .an-row { border-left: 10px solid var(--accent, var(--riso-blue)); }
+html[data-style="riso"] .an-row.top { border-color: transparent; border-left-color: var(--riso-pink); }
+html[data-style="riso"] .tc-logo { background: #ffffff; border: none; border-radius: 0; padding: 8px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3); rotate: -3deg; }
+
+html[data-style="riso"] :is(.pv-name, .st-table td, .mu-name, .mu-side-name, .mu-meeting-where, .mu-meeting-score, .mu-num, .tc-tile-value, .tc-player-name, .an-name, .an-value) { color: var(--riso-ink); }
+html[data-style="riso"] :is(.mu-name, .pv-name, .mu-side-name, .an-name, .tc-player-name, .st-group-name) { font-family: var(--st-display); font-weight: 400; letter-spacing: 0.03em; }
+html[data-style="riso"] :is(.mu-num, .pv-no-value, .tc-tile-value, .an-rank) { font-family: var(--st-num); font-weight: 400; }
+html[data-style="riso"] :is(.pv-no-word, .st-table th, .st-group-note, .st-table td.st-rank, .mu-vs, .mu-scope, .mu-label, .mu-meeting-winner, .tc-tile-label, .tc-player-games, .an-label, .an-rank) { color: #6b645a; }
+html[data-style="riso"] :is(.pv-no-value, .mu-num.lead, .st-table td.st-points, .st-row.st-through td.st-rank, .mu-meeting-score .won, .mu-rate, .tc-rate, .tc-tile-detail, .an-row.top .an-rank) { color: var(--riso-pink); }
+html[data-style="riso"] :is(.mu-rate.low, .tc-rate.low) { color: #6b645a; }
+html[data-style="riso"] .st-group-name { color: var(--riso-ink); }
+html[data-style="riso"] .st-table td { border-top: 1px dashed rgba(27, 27, 27, 0.25); }
+html[data-style="riso"] .st-row.st-through td { background: rgba(255, 226, 140, 0.55); }
+html[data-style="riso"] .pv-no { border-right: 2px dashed rgba(27, 27, 27, 0.3); }
+html[data-style="riso"] .pv-win { background: var(--riso-pink); color: #ffffff; border-radius: 0; rotate: -3deg; }
+html[data-style="riso"] :is(.pv-slot, .mu-art, .an-face) { border: 3px solid var(--riso-ink); border-radius: 0; }
+html[data-style="riso"] :is(.pv-side.blue, .pv-side.red) .pv-slot .pv-art { box-shadow: none; }
+html[data-style="riso"] .mu-meeting { border-top: 1px dashed rgba(27, 27, 27, 0.25); }
+html[data-style="riso"] .tc-chip { border-radius: 50%; background: var(--riso-pink); color: #ffffff; }
+html[data-style="riso"] .tc-chip.loss { background: transparent; color: var(--riso-ink); box-shadow: inset 0 0 0 3px var(--riso-ink); }
+html[data-style="riso"] .tc-card .tc-player { border-top: 1px dashed rgba(27, 27, 27, 0.25); }
+html[data-style="riso"] .an-meter { border-radius: 0; background: rgba(27, 27, 27, 0.12); }
+html[data-style="riso"] .an-fill { border-radius: 0; background: var(--accent, var(--riso-blue)); }
+html[data-style="riso"] .an-stat.lead .an-label { color: var(--riso-pink); }
+html[data-style="riso"] .an-stat.win .an-value.good { color: #1f7a3a; }
+html[data-style="riso"] .an-stat.win .an-value.bad { color: var(--riso-pink); }
+html[data-style="riso"] .an-meta { color: #ffffff; }
+html[data-style="riso"] :is(.pv-note, .st-note, .mu-note, .an-note) { align-self: flex-start; padding: 3px 14px; background: var(--riso-tape); color: var(--riso-ink); }
+
+/* ---- Result: two sheets of paper, each team's ink as a thick bar, the hero cards as polaroids pinned slightly askew ---- */
+html[data-style="riso"] .team-section.blue,
+html[data-style="riso"] .team-section.red { background: var(--riso-dots), var(--riso-paper); border: none; }
+html[data-style="riso"] .team-section.blue { box-shadow: inset 18px 0 0 var(--riso-blue); }
+html[data-style="riso"] .team-section.red { box-shadow: inset 18px 0 0 var(--riso-red); border-top: 3px dashed rgba(27, 27, 27, 0.3); }
+html[data-style="riso"] .team-name-text { color: var(--riso-ink); font-family: var(--st-display); font-weight: 400; }
+html[data-style="riso"] .team-section.blue .team-name-text { text-shadow: 3px 3px 0 color-mix(in srgb, var(--riso-blue) 45%, transparent); }
+html[data-style="riso"] .team-section.red .team-name-text { text-shadow: 3px 3px 0 color-mix(in srgb, var(--riso-red) 45%, transparent); }
+html[data-style="riso"] .series-score { font-family: var(--st-num); font-weight: 400; color: #ffffff; border: none; border-radius: 50%; min-width: 76px; background: var(--riso-ink); rotate: -6deg; }
+html[data-style="riso"] .series-score.blue { background: var(--riso-blue); }
+html[data-style="riso"] .series-score.red { background: var(--riso-red); }
+html[data-style="riso"] .ban-label-badge { background: var(--riso-ink); border-radius: 0; }
+html[data-style="riso"] .ban-icon-slot { border: 2px solid var(--riso-ink); border-radius: 0; background: #ffffff; }
+html[data-style="riso"] .team-section .pick-card { background: #ffffff; border: 10px solid #ffffff; border-bottom-width: 50px; border-radius: 0; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28); overflow: visible; }
+html[data-style="riso"] .pick-card:nth-child(odd) { rotate: -1.2deg; }
+html[data-style="riso"] .pick-card:nth-child(even) { rotate: 1deg; }
+html[data-style="riso"] .pick-card-footer { background: none; bottom: -46px; padding: 8px 4px; }
+html[data-style="riso"] .pick-player-name { color: var(--riso-ink); font-family: var(--st-display); font-weight: 400; letter-spacing: 0.04em; }
+html[data-style="riso"] .center-divider { background: none; box-shadow: none; }
+html[data-style="riso"] .game-tag { background: var(--riso-tape); color: var(--riso-ink); border: none; border-radius: 0; rotate: -2deg; }
+
+/* ---- VS: the break scenes' paper; tags in Impact with an offset print in the team colour, logos as polaroids,
+   VS stamped in a pink circle ---- */
+html[data-style="riso"] .bc-side.blue,
+html[data-style="riso"] .bc-side.red { background: none; }
+html[data-style="riso"] .bc-side img { padding: 14px 14px 46px; background: #ffffff; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28); filter: none; }
+html[data-style="riso"] .bc-side.blue img { rotate: -4deg; }
+html[data-style="riso"] .bc-side.red img { rotate: 3deg; }
+html[data-style="riso"] .bc-side .tag { font-family: var(--st-display); font-weight: 400; color: var(--riso-ink); }
+html[data-style="riso"] .bc-side.blue .tag { text-shadow: 8px 7px 0 var(--bc-blue); }
+html[data-style="riso"] .bc-side.red .tag { text-shadow: 8px 7px 0 var(--bc-red); }
+html[data-style="riso"] .bc-side .name { display: inline-block; padding: 4px 16px; background: var(--riso-tape); color: var(--riso-ink); opacity: 1; letter-spacing: 0.12em; }
+html[data-style="riso"] body[data-layout-scene="vs"] .bc-vs {
+    width: 230px; height: 230px; display: grid; place-items: center; border-radius: 50%; background: var(--riso-pink);
+    color: #ffffff; font: 400 110px/1 var(--st-display); text-shadow: none; animation-name: st-vs-pop; transform: translate(-50%, -50%); rotate: -8deg;
+}
+html[data-style="riso"] .bc-footer > * { clip-path: none; }
+html[data-style="riso"] .bc-footer .e { background: var(--riso-tape); color: var(--riso-ink); rotate: -1.5deg; }
+html[data-style="riso"] .bc-footer .bc-panel { background: var(--riso-ink); color: #ffffff; }

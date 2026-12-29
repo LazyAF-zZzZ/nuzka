@@ -62,3 +62,20 @@ html[data-style] .bc-next-team .badge img { position: absolute; inset: 0; width:
 html[data-style] .bc-next,
 html[data-style] .bc-later,
 html[data-style] .bc-scene-foot { text-transform: none; letter-spacing: 0; }
+
+/* The info boards (previous games, standings, head to head, team picks and bans, team card, stats board) and the
+   result screen: each style draws its own panels, so the standard dark-glass shadows and glows go. Positions and
+   sizes stay the page's own, so the layout editor's moves still land where the operator put them. */
+html[data-style] :is(.pv-title, .st-title, .mu-title, .tc-name, .an-title, .pv-sub, .st-sub, .an-sub, .an-meta) { text-shadow: none; }
+html[data-style] :is(.pv-round, .st-group, .mu-score, .mu-side, .mu-meetings, .tc-tile, .tc-logo, .an-row) { box-shadow: none; }
+html[data-style] :is(.team-name-text, .pick-player-name, .series-score) { text-shadow: none; }
+html[data-style] .team-section::before,
+html[data-style] .pick-card::after { display: none; }
+/* VS: the break scenes' start-up log and corner marks belong to the scene page */
+html[data-style] body[data-layout-scene="vs"] .bc-scene::before,
+html[data-style] body[data-layout-scene="vs"] .bc-scene::after { content: none; }
+/* the standard VS mark slams in skewed; a style that draws it upright uses this instead */
+@keyframes st-vs-pop {
+    from { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
